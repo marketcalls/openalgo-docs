@@ -45,6 +45,10 @@ curl https://<your-custom-domain>/.well-known/openalgo-device
     "state_endpoint": "https://<your-custom-domain>/chart-sync/api/state",
     "module_endpoint": "https://<your-custom-domain>/chart-sync/api/modules/",
     "instrument_endpoint": "https://<your-custom-domain>/chart-sync/api/instrument"
+  },
+  "watchlists": {
+    "version": 1,
+    "lists_endpoint": "https://<your-custom-domain>/watchlist/api/device/lists"
   }
 }
 ```
@@ -77,6 +81,7 @@ curl https://<your-custom-domain>/.well-known/openalgo-device
 | `websocket.auth_field` | `access_token`, the field the `authenticate` message carries |
 | `websocket.reachable_from_network` | `false` only when `WEBSOCKET_HOST` is a loopback address, so the app can say "Set WEBSOCKET_HOST to 0.0.0.0 in .env and restart OpenAlgo" |
 | `chart_sync` | Where a device with `read:charts` reads the chart setup, its modules and instrument facts. See [Chart Sync Device Reads](chart-sync.md) |
+| `watchlists` | From OpenAlgo 2.0.3.9: where a device with `read:charts` reads the web's watchlists. `version` is the reply's version (`1`) and `lists_endpoint` is the route, built from the address the app used. A server older than 2.0.3.9 has no such block, and an app should then not call the route. See [Watchlists for Devices](watchlists.md) |
 
 ## Notes
 

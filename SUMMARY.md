@@ -229,6 +229,7 @@
     * [Bearer Tokens on /api/v1](api-documentation/v1/device-sign-in-api/bearer-tokens.md)
     * [WebSocket with a Device Token](api-documentation/v1/device-sign-in-api/websocket.md)
     * [Chart Sync Device Reads](api-documentation/v1/device-sign-in-api/chart-sync.md)
+    * [Watchlists for Devices](api-documentation/v1/device-sign-in-api/watchlists.md)
   * [Order Constants](api-documentation/v1/order-constants.md)
   * [HTTP Status Codes](api-documentation/v1/http-status-codes.md)
   * [Rate Limiting](api-documentation/v1/rate-limiting.md)
@@ -474,6 +475,7 @@
 ## Change Log
 
 * [release](change-log/release/README.md)
+  * [Version 2.0.3.9 Released](change-log/release/version-2.0.3.9-released.md)
   * [Version 2.0.3.8 Released](change-log/release/version-2.0.3.8-released.md)
   * [Version 2.0.3.7 Released](change-log/release/version-2.0.3.7-released.md)
   * [Version 2.0.3.6 Released](change-log/release/version-2.0.3.6-released.md)

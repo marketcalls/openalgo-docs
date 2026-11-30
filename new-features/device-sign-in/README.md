@@ -30,7 +30,7 @@ Device sign-in is an extra way in for the apps, not a replacement.
 | **Market data**: quotes, depth, history, option chains and Greeks, symbol search, the live feed | Yes |
 | **Account**: orders, trades, positions, holdings, funds, margin, strategy runs, live order updates | Yes |
 | **Trading**: place, modify and cancel orders, close positions, GTT orders, start and stop strategies | **Never**. Tick it yourself, only for a device that should trade |
-| **Charts**: read the chart setup you save on `/trading` | Yes |
+| **Charts**: read the chart setup you save on `/trading` and, from OpenAlgo 2.0.3.9, your web watchlists (read only; OpenAlgo TV shows them) | Yes |
 
 Orders from a device follow your server's settings like any other order: analyzer
 mode, semi-auto mode with the Action Center, and the order logs all apply.

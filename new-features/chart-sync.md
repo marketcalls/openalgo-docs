@@ -43,6 +43,8 @@ that browser already holds, so nothing you set up before is lost.
 
 ## What reaches the phone or TV
 
+From OpenAlgo 2.0.3.9, **Charts** also lets a device read your OpenAlgo web watchlists, read only: OpenAlgo TV shows them, and on 2.0.3.8 and older it shows a default list. A device cannot create, rename, reorder or delete a list. Untick Charts, or sign the device out on Connected devices, to withhold them. See [Approve a Device](device-sign-in/approve-a-device.md).
+
 | Shared with a device | Stays on the web |
 | --- | --- |
 | Built-in studies and their settings | **Custom JavaScript indicators** from `strategies/indicators/`: in this release they are not sent to any device. A study that comes from one is left out on the phone |

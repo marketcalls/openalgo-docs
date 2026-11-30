@@ -118,4 +118,6 @@ requests a minute.
 A device approved before Charts could be given, or with Charts unticked, signs
 in again to get it: a refresh never adds a permission.
 
+From OpenAlgo 2.0.3.9 Charts also lets a device read the web's watchlists: see [Watchlists for Devices](watchlists.md).
+
 **Back to**: [Device Sign-in API](README.md)

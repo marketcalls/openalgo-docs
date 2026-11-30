@@ -25,7 +25,7 @@ admin turns it on in **Admin**, **Device sign-in**.
 2. **Device code.** The app calls `POST /oauth/device/code` and shows the user code (for example `BDKF-QRTW`) and a QR code of `verification_uri_complete`.
 3. **Approval.** The trader opens `/device` on the OpenAlgo web, signed in, and approves with the permissions they tick. This is a web page, not an API.
 4. **Token.** Meanwhile the app polls `POST /oauth/device/token` every `interval` seconds. After approval it receives an access token and a refresh token.
-5. **Use.** The app calls `/api/v1/*` with `Authorization: Bearer <access_token>`, authenticates on the WebSocket with `access_token`, and, with Charts, reads the chart setup from `/chart-sync/api/*`.
+5. **Use.** The app calls `/api/v1/*` with `Authorization: Bearer <access_token>`, authenticates on the WebSocket with `access_token`, and, with Charts, reads the chart setup from `/chart-sync/api/*` and (from OpenAlgo 2.0.3.9) the web watchlists from `/watchlist/api/device/lists`.
 6. **Refresh.** Before the access token expires, the app refreshes it with the refresh token, which rotates on every use.
 7. **Sign out.** The app's own sign-out calls `POST /oauth/device/revoke`. The trader can also sign the device out on **Connected devices** (`/devices`).
 
@@ -45,6 +45,7 @@ These endpoints live outside `/api/v1` and are not counted in the
 | any | `/api/v1/*` with `Authorization: Bearer` | 401 `invalid_token` | [Bearer Tokens on /api/v1](bearer-tokens.md) |
 | WS | `authenticate` with `access_token` on port 8765 or `/ws` | `AUTHENTICATION_ERROR` | [WebSocket with a Device Token](websocket.md) |
 | GET | `/chart-sync/api/state`, `/chart-sync/api/modules/<sha256>`, `/chart-sync/api/instrument` | 401 `invalid_token` | [Chart Sync Device Reads](chart-sync.md) |
+| GET | `/watchlist/api/device/lists` (from 2.0.3.9) | 401 `invalid_token` | [Watchlists for Devices](watchlists.md) |
 
 The four sign-in endpoints take `application/x-www-form-urlencoded` bodies, as
 RFC 8628 and RFC 6749 require; a JSON body is refused with `invalid_request`.
@@ -79,7 +80,7 @@ Trading never pre-ticked), not the client id.
 | `read:market` | Market data | Quotes, depth, history, option chains and Greeks, symbol search, expiries, holidays and timings, research tools; WebSocket market data |
 | `read:account` | Account | Orders, trades, positions, holdings, funds, margin, analyzer status, strategy runs; WebSocket order updates |
 | `write:orders` | Trading | Place, modify and cancel orders, close positions, GTT orders, strategy start, stop and close. Not grantable while the admin has **Allow devices to trade** off |
-| `read:charts` | Charts | The chart setup saved by `/trading`, through `/chart-sync/api/*` |
+| `read:charts` | Charts | The chart setup saved by `/trading`, through `/chart-sync/api/*`, and from 2.0.3.9 your web watchlists, through `/watchlist/api/device/lists` |
 | `write:charts` | Change charts | Reserved: listed under `scopes_reserved`, refused as `invalid_scope`, never in a token |
 
 `read:market`, `read:account` and `write:orders` have the same names and

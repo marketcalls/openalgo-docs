@@ -230,8 +230,9 @@ Applied by the server to every part, at any depth (`utils/chart_sync/document.py
 | GET | `/chart-sync/api/instrument` | Device with `read:charts` only (no browser path) |
 | PUT | `/chart-sync/api/state` | Web session with CSRF, never a device |
 | GET | `/chart-sync/api/summary` | Web session, never a device |
+| GET | `/watchlist/api/device/lists` | From 2.0.3.9: device with `read:charts` only (`watchlist_device_bp`, `@device_only("read:charts")`); the account's web watchlists, read only, with an ETag and `If-None-Match` 304; 60 requests a minute per device. The web's `/watchlist/api/*` routes stay session only |
 
-Per-device limits (per account for the web): state 60, modules 300, instrument 120 requests a minute. Discovery's `chart_sync` block carries these URLs, so an app never builds them. The web's own `/openscript/*` and `/custom-indicators/*` routes stay session only.
+Per-device limits (per account for the web): state 60, modules 300, instrument 120 requests a minute. Discovery's `chart_sync` block carries these URLs (and, from 2.0.3.9, its `watchlists` block the watchlist route), so an app never builds them. The web's own `/openscript/*` and `/custom-indicators/*` routes stay session only.
 
 ### Module manifest
 
