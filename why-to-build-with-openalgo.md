@@ -227,6 +227,15 @@ The Python SDK also ships an indicator library and visualization helpers. See [I
 | [**WhatsApp**](trading-platform/whatsapp.md) | Notifications and bot commands |
 | [**Chrome Extension**](trading-platform/chrome-extension.md) | One-click stock, futures and options buttons on any website, with live prices |
 
+#### Companion Apps
+
+Separate apps that work alongside OpenAlgo. The Excel Add-in and the Chrome Extension are listed above, and FastScalper under [Scalping Terminal](#scalping-terminal).
+
+| App | What It Is |
+| --- | --- |
+| [**OpenAlgo Desktop**](openalgo-desktop/README.md) | OpenAlgo as an app on your own computer, for Windows, macOS and Linux: one installer, no Python, no `.env` file, no server |
+| [**OpenAlgo Mobile**](trading-platform/mobile-app.md) | The OpenAlgo app for Android phones, connected to the OpenAlgo server you run. The current release, 0.1.0, connects with your server's address and API key. The coming release signs in with device sign-in instead: you approve a short code on the OpenAlgo web, and the phone never holds your API key |
+
 #### AI and Agent Integration
 
 | Product | Description |
