@@ -158,7 +158,7 @@ Container /app/
 │   └── matplotlib/        # Matplotlib config
 ├── keys/                  # Encryption keys (700 permissions)
 ├── .env                   # Environment configuration (666 for Railway)
-├── start.sh               # Entrypoint script (246 lines)
+├── start.sh               # Entrypoint script
 ├── upgrade/
 │   └── migrate_all.py     # Database migrations (run on startup)
 └── app.py                 # Main application
