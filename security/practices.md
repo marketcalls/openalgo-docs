@@ -9,7 +9,7 @@ Protect these values and files:
 * `APP_KEY`, `API_KEY_PEPPER`, and `FERNET_SALT` in `.env`;
 * broker API credentials and callback configuration in `.env`;
 * `db/openalgo.db`, `db/logs.db`, `db/latency.db`, `db/health.db`, `db/sandbox.db`, and `db/historify.duckdb`;
-* Remote MCP signing keys;
+* the signing keys in `keys/`, used by Remote MCP and by device sign-in;
 * strategy environment variables, source files, and backups.
 
 Official first-run and install paths replace sample placeholders with random values. Never restore placeholder secrets over an existing deployment. Do not rotate the pepper or Fernet material without following a migration procedure that accounts for hashes and ciphertext.
@@ -18,7 +18,7 @@ Official first-run and install paths replace sample placeholders with random val
 
 * Use a unique application password and enable login TOTP.
 * The current TOTP implementation does not generate recovery codes. Preserve the setup secret securely before replacing an authenticator device.
-* Review active sessions from the Security dashboard and change the password to revoke device sessions after suspected compromise.
+* Review active sessions from the Security dashboard and change the password to revoke browser sessions after suspected compromise. A password change also signs out every phone and TV app signed in with device sign-in.
 * Treat broker TOTP/PIN flows as separate credentials from OpenAlgo TOTP.
 
 ### REST API Keys
@@ -26,8 +26,8 @@ Official first-run and install paths replace sample placeholders with random val
 * OpenAlgo generates one current 64-character hexadecimal API key per user.
 * Store it in a secret manager or environment variable, not in strategy source.
 * Regeneration invalidates the old key immediately; update every client together.
-* Most `/api/v1` schemas require `apikey` in the JSON body. Do not assume generic Bearer or header authentication.
-* The current key has no per-operation scopes. Possession authorizes the public REST surface subject to validation, mode, Action Center behavior, and rate limits.
+* Most `/api/v1` schemas require `apikey` in the JSON body. Do not assume generic Bearer or header authentication: a Bearer header is accepted only from a phone or TV signed in with device sign-in, and only when no API key is present.
+* The current key has no per-operation scopes. Possession authorizes the public REST surface subject to validation, mode, Action Center behavior, and rate limits. Prefer device sign-in over pasting the key into the OpenAlgo mobile or TV app once your app supports it.
 * Test order workflows in Analyzer Mode before using the same key with live mode.
 
 ### Public Deployment
@@ -39,6 +39,14 @@ Official first-run and install paths replace sample placeholders with random val
 * Set `TRUST_PROXY_HEADERS=True` only when the reverse proxy is the sole path to the app.
 * Keep debug mode disabled on any non-loopback deployment.
 * Review CORS and CSP settings after adding an external frontend or integration.
+
+### Device Sign-in
+
+* Leave device sign-in off until you use the mobile or TV app; it is off on a new install and after an upgrade.
+* Approve only a sign-in you started yourself, on a device in front of you. Never approve a code someone sent you, and press **Deny** when the approval page warns that the request came from a different network you do not recognise.
+* Tick **Trading** only for a device that should place orders, or turn off **Allow devices to trade** to allow read-only devices only.
+* Behind Docker, a tunnel or another reverse proxy, set **Trusted proxies** and **Client IP header** on **Admin**, **Device sign-in**, so the approval page can tell your network from the internet. See [Docker, Reverse Proxies and Tunnels](../new-features/device-sign-in/proxies-docker-and-tunnels.md).
+* Review **Connected devices** from time to time and sign out anything you do not recognise.
 
 ### Rate Limits and IP Bans
 
@@ -88,7 +96,7 @@ When credentials or the host may be compromised:
 1. stop automated strategies and retain broker-terminal access;
 2. isolate public access at the proxy or firewall;
 3. regenerate the OpenAlgo API key;
-4. revoke application sessions and MCP tokens;
+4. revoke application sessions and MCP tokens, and sign out every device on **Connected devices** (regenerating the API key does not sign devices out); if a device's sign-in may have been stolen, use **Sign out all devices** with **Also replace the signing key**, which also ends every Remote MCP access token at once;
 5. revoke or rotate broker credentials through the broker;
 6. preserve and inspect application, proxy, OS, and broker logs;
 7. rebuild or restore from a known-good revision and matching backups when host integrity is uncertain.

@@ -79,4 +79,12 @@ Source and compiled programs live in `strategies/openscript/`. Deployment settin
 
 OpenScript cannot make arbitrary network or filesystem calls, but a deployed strategy can issue trading instructions. Review its logic and size before starting it. JavaScript chart indicators have the browser session's unrestricted reach and require a different level of trust.
 
+## Studies on a Phone or TV
+
+From OpenAlgo 2.0.3.7, the OpenScript studies on your `/trading` charts also appear on a phone or TV app signed in with **Charts** ([Chart Sync for Phone and TV](chart-sync.md)). The app downloads each source from `strategies/openscript/` by a fingerprint of its contents, only after you save a change to it, and compiles it itself with the same compiler version the web uses. The compiled program beside the source is not sent.
+
+* **Nothing runs on the server for it, and nothing trades.** A strategy on the phone's chart shows what **Run on chart** shows on the web: its plots and its backtest fills. Deploying, starting and stopping stay on `/trading`.
+* **Limits:** at most 64 OpenScript files, each up to 256 kB, and 4 MB together with your custom indicators, taken in name order.
+* **A file that holds one of your saved keys or tokens is not sent**, and a study setting whose name looks like a key or a password (`token`, `secret`, `webhook` and the like) reaches the phone with its default. Never write a key or a token into a script, not even in a comment.
+
 For language syntax use the [OpenScript language reference](https://openalgo.in/script). For chart controls see [Chart Trading Terminal](trading-terminal.md).

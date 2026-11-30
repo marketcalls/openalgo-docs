@@ -254,6 +254,8 @@ OAuth doesn't let an existing token widen its scope, re-consent is required. By 
 | **MCP tool call audit** | Every tool call: timestamp, client, tool, scope, outcome, latency. Filter by tool or outcome                |
 | **Kill switch**         | Revokes every live refresh token in the system, not only those of approved clients. Existing access JWTs remain valid until their short expiry |
 
+The kill switch does not sign out phones and TVs signed in with [device sign-in](../new-features/device-sign-in/README.md): they keep their own refresh tokens. The two features share one signing key, so the emergency option **Sign out all devices** with **Also replace the signing key** on **Connected devices** also stops every Remote MCP access token at once; hosted clients then refresh and continue by themselves. Device access tokens and MCP access tokens carry different audiences, so neither surface accepts the other's.
+
 #### Audit log
 
 Same data as the admin page, written to `log/mcp.jsonl` as JSON Lines. Tail with:

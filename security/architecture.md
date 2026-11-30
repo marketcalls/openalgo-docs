@@ -10,7 +10,7 @@ OpenAlgo is a self-hosted trading application. Its controls protect the applicat
 * A user can have at most five active application sessions.
 * Session-status polling refreshes `last_seen` no more than once every 30 seconds.
 * Broker-session expiry preserves a valid application session and redirects the user to reconnect the broker.
-* Password changes revoke active device sessions.
+* Password changes revoke active browser sessions and sign out every phone and TV app signed in with device sign-in.
 
 The application session and the installation-wide active broker session are distinct.
 
@@ -22,7 +22,19 @@ Broker authentication/feed tokens and broker keys saved through **Broker Configu
 
 Broker login begins with a CSRF-protected server request and a single-use pending login. The return must match that started login, using the browser marker or broker-returned state as required. A failed new login leaves the existing broker session in place; a completed switch ends the old broker session. See [Broker Configuration](../connect-brokers/broker-configuration.md).
 
-Most `/api/v1` routes require `apikey` in the JSON body. The REST namespace is exempt from browser CSRF because it uses API-key authentication, while session-authenticated state-changing routes retain CSRF protection unless explicitly exempted for a documented callback or webhook.
+Most `/api/v1` routes require `apikey` in the JSON body. The REST namespace is exempt from browser CSRF because it uses API-key authentication (or a signed-in device's Bearer token, below), while session-authenticated state-changing routes retain CSRF protection unless explicitly exempted for a documented callback or webhook.
+
+### Signed-in Devices
+
+From OpenAlgo 2.0.3.7 the OpenAlgo mobile and TV apps can sign in with a short code instead of the API key ([Device Sign-in](../new-features/device-sign-in/README.md)). It is off until an admin turns it on in **Admin**, **Device sign-in**.
+
+* The trader approves each device on `/device`, signed in, with a password check within the last 10 minutes. A request from a different network than the approving browser must be confirmed by typing the code shown on the device, and Trading is never pre-ticked.
+* The device holds a 15-minute RS256 access token and a refresh token that rotates on every use; a reused refresh token signs the device out. Codes and refresh tokens are stored only as HMAC digests keyed from `API_KEY_PEPPER`, so a database-only writer cannot plant one.
+* Every `/api/v1` endpoint is mapped to a permission (market data, account, trading) or refused to devices, and anything unmapped is refused. The server puts the account's API key into a verified request itself, so the device never sees the key and the key is never logged.
+* A request that carries an API key never takes the device path, so API-key clients are unaffected.
+* **Connected devices** (`/devices`) lists every device and signs one or all out at once; a sign-out closes the device's WebSocket within a second. A password change or reset and a pepper rotation sign out every device; the daily 03:00 logout, API key regeneration and the Remote MCP kill switch do not.
+* Device sign-in resolves the client's address with its own **Trusted proxies** and **Client IP header** settings on the Admin page, not with `TRUST_PROXY_HEADERS`, and treats any address it cannot be sure of as a different network.
+* Device access tokens are signed with the same key pair as Remote MCP but carry their own issuer and audience, so neither surface accepts the other's tokens.
 
 ### Request Boundary and IP Controls
 
@@ -54,13 +66,13 @@ Order, analyzer, login, MCP, latency, health, and notification domains have thei
 
 ### WebSocket and MCP Boundaries
 
-The public market-data WebSocket requires an OpenAlgo API-key authentication message within the configured grace period. Subscription capacity, queue size, ping interval, and timeout are bounded by configuration. The internal ZeroMQ endpoint is unauthenticated and must remain private.
+The public market-data WebSocket requires an OpenAlgo API-key authentication message, or a signed-in device's access token, within the configured grace period. A device connection may run only the actions its permissions allow. Subscription capacity, queue size, ping interval, and timeout are bounded by configuration. The internal ZeroMQ endpoint is unauthenticated and must remain private.
 
 Remote MCP is opt-in. Its OAuth implementation uses exact redirect-URI validation, S256-only PKCE, signed access tokens, refresh-token rotation, and token-family revocation when refresh-token reuse is detected. `.sample.env` keeps the transport off but has approval off and write scope enabled if only the master switch is changed; the Docker helper applies the stricter inverse. Write scope can require fresh TOTP.
 
 ### Data Stores
 
-OpenAlgo uses five SQLite databases and one DuckDB store. Isolation limits unrelated lock contention and persistence scope; it is not database-wide encryption. Back up and protect all six stores together with `.env`, Fernet salt/key material, and MCP signing keys.
+OpenAlgo uses five SQLite databases and one DuckDB store. Isolation limits unrelated lock contention and persistence scope; it is not database-wide encryption. Back up and protect all six stores together with `.env`, Fernet salt/key material, and the signing keys in `keys/`, which sign both Remote MCP and device access tokens.
 
 ### Operational Baseline
 
@@ -68,6 +80,6 @@ OpenAlgo uses five SQLite databases and one DuckDB store. Isolation limits unrel
 2. Enable TLS and TOTP before exposing a deployment publicly.
 3. Keep `TRUST_PROXY_HEADERS` off unless the proxy boundary is enforced.
 4. Protect `.env`, databases, keys, strategy files, and backups.
-5. Review `/logs/security`, `/logs/traffic`, login activity, and broker activity after unexpected events.
+5. Review `/logs/security`, `/logs/traffic`, login activity, **Connected devices**, and broker activity after unexpected events.
 6. Test automatic-ban thresholds before enabling permanent bans.
 7. Retain direct access to the broker terminal and host console for incident response.

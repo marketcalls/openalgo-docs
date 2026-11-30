@@ -410,6 +410,8 @@ uv run migrate_all.py
 
 The Strategy RMS migration is required on releases that include it. It creates the `sm_` strategy tables on an older installation and adds compatible nullable columns/indexes to an earlier Strategy RMS schema. Existing rows are retained; unknown historical values are not invented. If this required migration fails, the runner exits non-zero: do not start the updated application until the failure is resolved.
 
+**Upgrading to 2.0.3.7 or later** adds two migrations. Device sign-in (`migrate_device_auth.py`) is required: it creates the device sign-in tables, among them the one that keeps the **Admin**, **Device sign-in** settings. Chart sync (`migrate_chart_sync.py`) is optional, because OpenAlgo creates its tables at startup; a failure there never stops the upgrade. OpenAlgo also creates the device sign-in tables when it starts. Nothing is added to `.env`: device sign-in is **off** after the upgrade until you turn it on in **Admin**, **Device sign-in**. See [Turn On Device Sign-in](../new-features/device-sign-in/turn-on-device-sign-in.md).
+
 #### 5. Start OpenAlgo
 
 ```bash
@@ -435,7 +437,7 @@ The update scripts (`install/update.sh` on Linux/macOS, `install\update.bat` on 
 python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-And never change `API_KEY_PEPPER` on an installation that already has users or broker logins, it is used to hash passwords and encrypt broker tokens, and rotating it makes that data unrecoverable. If you genuinely need to rotate it, use the dedicated migration: `uv run python upgrade/rotate_pepper.py`.
+And never change `API_KEY_PEPPER` on an installation that already has users or broker logins, it is used to hash passwords and encrypt broker tokens, and rotating it makes that data unrecoverable. If you genuinely need to rotate it, use the dedicated migration: `uv run python upgrade/rotate_pepper.py`. Rotating the pepper also signs out every phone and TV signed in with [device sign-in](../new-features/device-sign-in/README.md); each signs in again from its app.
 {% endhint %}
 
 ***
@@ -447,6 +449,7 @@ And never change `API_KEY_PEPPER` on an installation that already has users or b
 * Scheduler, WebSocket proxy (port 8765) and ZeroMQ services are running
 * Broker login works and the master contract downloads
 * API requests and strategies function normally
+* If you use the OpenAlgo mobile or TV app with device sign-in, it is turned on in **Admin**, **Device sign-in** (it is off after an upgrade to 2.0.3.7)
 
 If anything fails after an upgrade, check `log/errors.jsonl` first, it contains structured error details including full tracebacks.
 

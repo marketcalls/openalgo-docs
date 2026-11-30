@@ -81,6 +81,8 @@ The script will ask you for:
 4. Open [Broker Configuration](../../connect-brokers/broker-configuration.md), save the broker keys and register the callback URL it shows
 5. Start **Login with <broker>** from Select Broker and complete that broker's login flow
 
+**Using the OpenAlgo mobile or TV app with device sign-in?** Turn it on in **Admin**, **Device sign-in**, and under **Advanced** set **Trusted proxies** to `local,docker_gateway` (the page offers it with one button), then **Save changes**. Inside the container every connection comes from the Docker gateway, so until then every approval counts as coming from a different network and asks you to type the code. See [Docker, Reverse Proxies and Tunnels](../../new-features/device-sign-in/proxies-docker-and-tunnels.md).
+
 #### Management Commands
 
 The installation creates these helper commands:

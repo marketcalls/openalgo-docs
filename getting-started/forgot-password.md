@@ -29,6 +29,8 @@ The password reset system follows a secure token-based approach with multiple ve
 
 <figure><img src="../.gitbook/assets/diagram-forgot-password-reset-overview.png" alt="Password reset flow: enter email, choose TOTP or email link, receive one-time reset token, set new password, sessions revoked"><figcaption></figcaption></figure>
 
+A successful reset also signs out every phone and TV app signed in with [device sign-in](../new-features/device-sign-in/README.md) (OpenAlgo 2.0.3.7 or later). Each signs in again from its app with a new code.
+
 ### Authentication Methods
 
 #### 1. TOTP Authentication (Recommended)
@@ -295,6 +297,8 @@ uv run python upgrade/reset_admin_password.py
 ```
 
 Stop OpenAlgo before running it. A live process caches the user row for 30 seconds and keeps accepting the old password until that expires.
+
+The script also signs out every phone and TV app signed in with device sign-in, and refuses any sign-in still waiting for approval. Each device signs in again from its app.
 
 Use `--list` to see the accounts on the install, and `--username` to pick one:
 

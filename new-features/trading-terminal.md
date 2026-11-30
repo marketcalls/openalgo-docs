@@ -68,6 +68,10 @@ Compare instruments with **Price**, **Percentage**, **Indexed to 100** or **Own 
 
 Named Workspaces save the grid, studies, drawings and supported pane preferences. Templates save reusable study settings. Check storage messages and Save/Autosave state before assuming a change persisted.
 
+## Your Chart Setup on a Phone or TV
+
+From OpenAlgo 2.0.3.7 the terminal also saves its chart setup (studies and their settings, chart settings, drawings and OpenScript studies) to your OpenAlgo server, about two seconds after you change it. A phone or TV app signed in with **Charts** reads it each time it opens. The browser keeps its own copy as before, nothing about the terminal changes, and custom JavaScript indicators stay on the web in this release. Once such a device is signed in, the chart layout menu offers **Send this browser's charts to your devices**. See [Chart Sync for Phone and TV](chart-sync.md); it is separate from the **Chart sync** control that links panes in a multi-chart layout.
+
 With focus on a chart and no text field/dialog taking input, type a letter for symbol search or a digit from 1 to 9 for interval entry. A bare number means minutes; `1h`, `D` and `M` include a unit. Lowercase `m` means minutes, uppercase `M` months. Enter applies a supported interval and Esc cancels. `0` resets the chart view.
 
 ## Order Dock

@@ -10,7 +10,9 @@ This page explains how the pieces fit together. For component-level detail, see 
 
 Every client speaks the same OpenAlgo API. The service layer holds the business logic, and a broker plugin translates it to whatever the broker actually expects.
 
-<figure><img src=".gitbook/assets/diagram-architecture-layered-view.png" alt="Layered architecture: clients to request guards, blueprints and REST API v1, service layer, then sandbox engine or broker plugins to broker APIs, with event bus and six databases"><figcaption></figcaption></figure>
+<figure><img src=".gitbook/assets/diagram-architecture-layered-view.png" alt="Layered architecture: charting platforms, your code and sheets, AI agents, the browser and the phone and TV apps enter through request guards to blueprints and REST API v1, which accepts an API key or a signed-in device's token; then the service layer, sandbox engine or broker plugins to broker APIs, with event bus and six databases"><figcaption></figcaption></figure>
+
+The OpenAlgo mobile and TV apps reach the same API without holding your API key. They sign in with a code that you approve on the web ([Device Sign-in](new-features/device-sign-in/README.md)), and the server uses your API key on their behalf, so their requests take exactly the same path as every other client's.
 
 The point of the plugin boundary is that your strategy uses shared request and symbol formats across brokers. Exchange coverage, order types and data availability still vary by broker. Symbols, order types, quotes and streams are normalised on the way down, and broker responses are normalised on the way back up.
 
@@ -22,7 +24,7 @@ The web application and market-data proxy expose separate listeners. Production 
 
 | Process | Default | Purpose |
 | --- | --- | --- |
-| **Flask application** | `127.0.0.1:5000` | Web UI, REST API v1, webhooks, broker OAuth callbacks |
+| **Flask application** | `127.0.0.1:5000` | Web UI, REST API v1, webhooks, broker OAuth callbacks, device sign-in and chart sync |
 | **WebSocket proxy** | `127.0.0.1:8765` | Market data streaming and order updates |
 
 Hosted Python strategies run in **separate subprocesses**. This isolates their execution from the HTTP worker, while memory, CPU and other host resources are still shared.
@@ -47,7 +49,7 @@ Two things in that chain are worth calling out.
 
 The WebSocket proxy shares the broker feed across consumers. A pool may use several upstream broker connections as symbol capacity requires. Ten strategies watching NIFTY do not open ten broker connections.
 
-<figure><img src=".gitbook/assets/diagram-architecture-market-data-fanout.png" alt="Market data path: broker feed to streaming adapter, ZeroMQ bus on 5555, WebSocket proxy on 8765, then Excel, Python SDK, browser UI and in-app Flow, sandbox and strategy services"><figcaption></figcaption></figure>
+<figure><img src=".gitbook/assets/diagram-architecture-market-data-fanout.png" alt="Market data path: broker feed to streaming adapter, ZeroMQ bus on 5555, WebSocket proxy on 8765, which checks an API key or a signed-in device's token, then Excel, Python SDK, browser UI, the phone and TV apps and in-app Flow, sandbox and strategy services; the app also sends cache refresh and device sign-out signals over the bus"><figcaption></figcaption></figure>
 
 Each consumer subscribes to the symbols and mode it wants (LTP, quote, or depth). The proxy handles broker-specific adapter logic, reconnection, and subscription bookkeeping, so consumers see one protocol regardless of broker. See [WebSockets](developers/design-documentation/authentication-platforms.md).
 
@@ -80,7 +82,7 @@ OpenAlgo splits its data across several SQLite databases so that heavy write pat
 
 | Store | Holds |
 | --- | --- |
-| `db/openalgo.db` | Users, API keys, saved broker keys, pending broker logins, broker auth, symbols, strategies, settings |
+| `db/openalgo.db` | Users, API keys, saved broker keys, pending broker logins, broker auth, symbols, strategies, settings, signed-in devices and the chart setup saved for them |
 | `db/latency.db` | Order round-trip timings |
 | `db/logs.db` | Traffic logs: request metadata, status, duration |
 | `db/sandbox.db` | Analyzer mode orders, positions, and funds |
@@ -94,14 +96,14 @@ OpenAlgo splits its data across several SQLite databases so that heavy write pat
 | Layer | Control |
 | --- | --- |
 | Session login | TOTP two-factor, rate-limited login attempts |
-| API requests | API key resolved server-side, never a broker token from the client |
+| API requests | API key resolved server-side, never a broker token from the client; a signed-in phone or TV sends a short-lived, scoped token instead, and the server uses the API key for it |
 | Key storage | Argon2 hashing plus a separately encrypted retrieval copy |
 | Browser | CORS policy, CSP headers, CSRF tokens |
 | Throughput | Per-endpoint rate limits, defaulting to 50 requests per second overall and 10 per second for orders |
 | Strategies | Hosted scripts run in isolated processes |
 | Audit | Full request and order audit trail |
 
-Broker credentials never reach the client. A strategy holds an **OpenAlgo API key**, and the server resolves that to the active broker session, so revoking a key does not require touching your broker account. See [Security](developers/design-documentation/database-layer.md).
+Broker credentials never reach the client. A strategy holds an **OpenAlgo API key**, and the server resolves that to the active broker session, so revoking a key does not require touching your broker account. A signed-in phone or TV holds neither: it holds a 15-minute access token for only the permissions you ticked, and you can sign it out on **Connected devices**. See [Security](developers/design-documentation/database-layer.md).
 
 ***
 

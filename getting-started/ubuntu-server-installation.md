@@ -203,6 +203,10 @@ You can enable Remote MCP two ways:
 
 The MCP URL to give your AI client is the same as your dashboard URL with `/mcp` appended, e.g. `https://yourdomain.com/mcp`. The admin page displays it with a copy button when MCP is configured.
 
+#### Device Sign-in (Mobile and TV Apps)
+
+OpenAlgo 2.0.3.7 and later let the OpenAlgo mobile and TV apps sign in with a short code that you approve on the web, instead of your API key. It is off on a new install. Turn it on at `https://yourdomain.com/admin/device-sign-in`: the setting is kept in the database and applies at once, with nothing to add to `.env` and no restart. The defaults under **Advanced** (**Trusted proxies** `local`, **Client IP header** `X-Real-IP`) suit this installer's nginx. Give the app `https://yourdomain.com`; its live feed is `wss://yourdomain.com/ws`. See [Device Sign-in](../new-features/device-sign-in/README.md).
+
 #### Troubleshooting
 
 **Common Issues**

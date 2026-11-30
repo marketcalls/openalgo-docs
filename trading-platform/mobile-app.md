@@ -12,6 +12,18 @@ only to your server.
 * Works with OpenAlgo 2.0.0.0 or later. OpenAlgo Desktop is not supported yet: see [Network Access and OpenAlgo Mobile](../openalgo-desktop/network-access-and-openalgo-mobile.md#openalgo-mobile).
 * Licence: AGPL-3.0
 
+{% hint style="info" %}
+**Device sign-in is coming to the app.** Version 0.1.0, described on this page,
+connects with your API key. The coming app release signs in with a short code
+that you approve on the OpenAlgo web instead, so the phone never holds your API
+key. It needs OpenAlgo 2.0.3.7 or later with device sign-in turned on in
+**Admin**, **Device sign-in**. OpenAlgo 2.0.3.7 also adds chart sync, which
+lets a signed-in app show the chart setup you made on `/trading`. You can
+prepare your server now: see
+[Device Sign-in (Mobile and TV Apps)](../new-features/device-sign-in/README.md)
+and [Chart Sync for Phone and TV](../new-features/chart-sync.md).
+{% endhint %}
+
 Version 0.1.0 is a new app, rebuilt from scratch, and replaces the earlier
 Flutter app. It installs alongside the old app, because its app ID is
 different. The old app's watchlist is not carried over.
@@ -124,10 +136,16 @@ credentials never leave your server.**
 **If you lose your phone**, regenerate the key on the `/apikey` page, then log
 out of your broker or restart OpenAlgo.
 
+With device sign-in, in the coming app release, the phone holds no API key at
+all: it holds a short-lived sign-in for only the permissions you ticked, and a
+lost phone is signed out on **Connected devices** without changing your key. See
+[Connected Devices](../new-features/device-sign-in/connected-devices.md).
+
 ***
 
 ## Related
 
+* [Device Sign-in (Mobile and TV Apps)](../new-features/device-sign-in/README.md) for the code sign-in the coming app release uses
 * [Network Access and OpenAlgo Mobile](../openalgo-desktop/network-access-and-openalgo-mobile.md) to use OpenAlgo Desktop from a phone
 * [Chrome Extension](chrome-extension.md) for browser-based order entry
 * [Mini FOSS Universe](../mini-foss-universe.md) for the rest of the ecosystem
