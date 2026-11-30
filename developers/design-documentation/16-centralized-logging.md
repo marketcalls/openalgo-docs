@@ -141,6 +141,44 @@ chatter stays out of the console.
 `ERROR` and above as one JSON object per line and is truncated to the last 1000 entries at
 startup so it cannot grow without bound.
 
+### Audit Logs
+
+Two features keep their own audit file in `LOG_DIR` (default `log`), one JSON object per
+line, independent of `LOG_TO_FILE`. They are written directly, not through the root
+logger, so `SensitiveDataFilter` never sees them: each writer leaves secrets out itself.
+
+| File | Written by | One line per | Fields |
+|------|------------|--------------|--------|
+| `log/mcp.jsonl` | `_audit_log()` in `blueprints/mcp_http.py`, only while Remote MCP is on (`MCP_HTTP_ENABLED=True`) | Remote MCP tool call that ran, or that was refused because the server was busy | `ts` (UTC), `jti`, `client_id`, `tool`, `scope`, `params_hash`, `duration_ms`, `outcome` (`success`, `bad_arguments`, `error` or `busy`), `request_ip` |
+| `log/device_auth.jsonl` | `audit()` and `warn()` in `utils/device_auth/audit.py`, through `BoundedJsonlLog` in `utils/jsonl_audit.py` | Device sign-in event: a sign-in request created, viewed, approved, denied or mistyped; a password confirmation; a token issued or refreshed; a reused refresh token; a device signed out; the signing key replaced; a settings change; a write call by a device, or a refused call | `ts` (UTC, ISO 8601), `event`, `ip`, then the event's own fields, such as `request_id`, `device_id`, `jti`, `endpoint`, `status`, `params_hash` or `reason` |
+
+**Bounded, not rotated.** Both files are trimmed the same way: once a file passes 2 MB,
+the next write keeps only its last 5,000 lines. The kept lines are written to a temporary
+file beside the log and moved over it, so a crash during the trim leaves the old file
+whole; on Windows, which cannot replace a file another process has open, the file is
+rewritten in place. There is no daily rotation, and `LOG_RETENTION` does not apply. Each
+write holds a per-file lock and is best effort: a failed write is logged as an error and
+never fails the request.
+
+**No secrets.**
+
+- `mcp.jsonl` records `params_hash`, the first 16 hex characters of a SHA-256 of the tool
+  arguments, never the arguments, and the token's ID (`jti`), never the token. Calls
+  refused before they run (a bad token, a missing scope, an unknown tool, a rate limit)
+  are not recorded.
+- `device_auth.jsonl` drops these keys whatever a caller passes (`FORBIDDEN_KEYS`): access
+  and refresh tokens, device codes, user codes and typed codes, passwords, TOTP codes, the
+  API key, `token`, and request bodies. A device's write call is recorded as a SHA-256
+  prefix of its body without `apikey`, never the body. Only the Flask process writes it.
+- `warn()` also writes one `WARNING` line to the application log for approvals, reused
+  refresh tokens, sign-outs, signing-key replacements, failed password confirmations and
+  settings changes. That line carries the same cleaned fields.
+
+`mcp.jsonl` is shown on **Admin**, **Remote MCP** (`GET /admin/api/mcp/audit`, filtered
+by tool, scope or outcome, whitelisted fields only). `device_auth.jsonl` has no viewer in
+the web; read it on the server. See [41 MCP Architecture](41-mcp-architecture.md) and
+[56 Device Sign-in and Chart Sync](56-device-sign-in-and-chart-sync.md).
+
 ## Log Categories
 
 ### Application Logs
@@ -196,10 +234,12 @@ log/
 ├── ...
 ├── openalgo_2026-08-09.log    # Oldest kept, backupCount=LOG_RETENTION
 ├── errors.jsonl               # ERROR and above, always on
+├── mcp.jsonl                  # Remote MCP tool calls, while Remote MCP is on
+├── device_auth.jsonl          # Device sign-in events
 └── strategies/                # Per-strategy subprocess logs
 ```
 
-Rotation is time based, not size based. `TimedRotatingFileHandler` rolls at midnight and keeps `LOG_RETENTION` days of history.
+Rotation of the dated files is time based, not size based. `TimedRotatingFileHandler` rolls at midnight and keeps `LOG_RETENTION` days of history. The two audit files are size bounded instead: see [Audit Logs](#audit-logs).
 
 ### Rotation Settings
 
@@ -231,6 +271,10 @@ grep ERROR log/openalgo_$(date +%F).log
 
 # Structured error records (always written)
 tail -f log/errors.jsonl
+
+# Remote MCP tool calls and device sign-in events
+tail -f log/mcp.jsonl
+tail -f log/device_auth.jsonl
 ```
 
 ### UI Log Viewer
@@ -249,4 +293,7 @@ live logs, analyzer logs, traffic, latency and security views.
 | `database/apilog_db.py` | Order API audit rows in the main database |
 | `database/analyzer_db.py` | Analyzer audit rows in the main database |
 | `database/traffic_db.py` | Request traffic rows in `logs.db` |
-| `log/` | Dated log files plus `errors.jsonl` |
+| `blueprints/mcp_http.py` | `_audit_log()`, the bounded `log/mcp.jsonl` writer |
+| `utils/device_auth/audit.py` | `audit()`, `warn()` and `FORBIDDEN_KEYS` for `log/device_auth.jsonl` |
+| `utils/jsonl_audit.py` | `BoundedJsonlLog`, the bounded JSON Lines file behind `device_auth.jsonl` |
+| `log/` | Dated log files plus `errors.jsonl`, `mcp.jsonl` and `device_auth.jsonl` |
