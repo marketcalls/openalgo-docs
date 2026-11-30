@@ -20,6 +20,8 @@ The platform's current feature guides cover:
 * [Chartink Integration](chartink-integration.md) for turning scanner alerts into orders.
 * [Traffic and Latency Monitor](traffic-latency-monitor.md) for locally stored request metadata and timing records.
 * [Strategy RMS Engine](strategy-rms-engine.md) for durable multi-leg and signal-driven strategy execution with run-level risk controls.
+* [Device Sign-in (Mobile and TV Apps)](device-sign-in/README.md) for signing the OpenAlgo mobile and TV apps in with a code you approve on the web, with per-device permissions and **Connected devices**.
+* [Chart Sync for Phone and TV](chart-sync.md) for showing the chart setup you made on `/trading` on a signed-in phone or TV.
 
 Related feature guides outside this section:
 
