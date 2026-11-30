@@ -4,13 +4,26 @@
 
 OpenAlgo provides a secure multi-step password reset flow that supports both email-based reset tokens and TOTP verification for accounts with 2FA enabled.
 
+For a trader: a reset you approve with your authenticator app stays open for 15 minutes, and an emailed reset link works for one hour, as the email says. Either one works once. Starting a new reset ends the previous one, and changing your password ends any reset still open. A completed reset logs out every browser and signs out every phone and TV app signed in to your account.
+
 ## Architecture Diagram
 
-<figure><img src="../../.gitbook/assets/diagram-password-reset-flow.png" alt="Password reset sequence: email step, TOTP or emailed-link verification stored as hashed tokens in the Flask session, then password step that rehashes, clears every browser session and signs out every signed-in phone and TV app"><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/diagram-password-reset-flow.png" alt="Password reset sequence: email step, TOTP or emailed-link verification kept as hashed tokens in the Flask session and in a server-side reset grant that lapses after 15 minutes or one hour, then password step that uses up the grant once, rehashes, clears every browser session and signs out every signed-in phone and TV app"><figcaption></figcaption></figure>
 
 ## Database Schema
 
-There is no password-reset table. No `password_reset_tokens` table and no `PasswordResetToken` model exist anywhere in the codebase. Reset state lives entirely in the signed Flask session cookie for the duration of that session:
+An approved reset is recorded on the server in one table of the main database, `password_reset_grants` (model `PasswordResetGrant` in `database/user_db.py`). There is no `password_reset_tokens` table and no `PasswordResetToken` model.
+
+| Column | Type | Holds |
+|---|---|---|
+| `id` | Integer | Primary key |
+| `token_hash` | String(64), unique | SHA-256 hex digest of the reset token, never the token itself |
+| `user_id` | Integer, indexed | The account's `users.id` |
+| `method` | String(10) | `totp` or `email` |
+| `created_at` | DateTime | When the reset was approved (UTC) |
+| `expires_at` | DateTime | When the approval lapses: 15 minutes after a TOTP approval, one hour after an emailed link (`RESET_GRANT_TTL`) |
+
+The flow's state also lives in the signed Flask session cookie:
 
 | Session key | Holds |
 |---|---|
@@ -19,13 +32,17 @@ There is no password-reset table. No `password_reset_tokens` table and no `Passw
 | `reset_token` | `sha256()` of the token minted by the TOTP or email step |
 | `email_reset_token` | `sha256()` of the token carried in the emailed link |
 
-The only durable write a reset performs is the new Argon2 hash on `users.password_hash` and the removal of that user's `active_sessions` rows. See "Actual Token Handling" below.
+The last step needs both: the session holding the token's hash, and an open row for that hash. Before the table existed the approval lived only in the cookie, which is signed but is the browser's to keep and copy, so the server could not tell that a token had been used: a copy of the cookie and token kept from before a reset set the password again, and the token never lapsed on its own. Because only the digest is stored, a copy of the table completes nothing.
+
+`init_db()` creates the table at startup, and `upgrade/migrate_password_reset_grants.py` adds it for installs that upgrade with `migrate_all.py`, which treats that migration as required. It is a new table, so nothing is backfilled: a reset started before the upgrade and not finished has to be started again.
+
+The durable writes a completed reset performs are the new Argon2 hash on `users.password_hash`, the deletion of the account's `password_reset_grants` rows, the removal of that user's `active_sessions` rows, and the sign-out of its devices. See "Actual Token Handling" below.
 
 ## Actual Token Handling
 
 ### Secure Token Creation
 
-Both reset paths mint the same kind of token and keep only its hash in the session. Flask's session is a signed but unencrypted cookie, so storing the raw token there would let the caller who requested the reset read it straight back out of their own cookie without ever seeing the email it was sent to.
+Both reset paths mint the same kind of token, record its hash in `password_reset_grants`, and keep the same hash in the session. Neither place holds the raw token. Flask's session is a signed but unencrypted cookie, so storing the raw token there would let the caller who requested the reset read it straight back out of their own cookie without ever seeing the email it was sent to.
 
 ```python
 # blueprints/auth.py
@@ -34,13 +51,17 @@ def _hash_reset_token(token: str) -> str:
 
 
 token = secrets.token_urlsafe(32)          # 256 bits of entropy, 43 chars
+if not issue_password_reset_grant(user.id, _hash_reset_token(token), method):  # "totp" or "email"
+    ...                                    # 500: the reset is not started
 session["reset_token"] = _hash_reset_token(token)
 session["reset_email"] = email
 ```
 
+`issue_password_reset_grant()` first deletes the account's earlier open reset and every lapsed row of any account, so one account has one open reset at a time, then adds the new row with `expires_at` from `RESET_GRANT_TTL`. If the row cannot be written, the TOTP step answers 500 ("The password reset could not be started") and the email step sends no email and answers 500, because the link could not be used.
+
 On the TOTP path the raw token is returned in the JSON response, because the caller has already proven possession of the authenticator. On the email path it is embedded in the link built by `build_external_url(url_for("auth.reset_password_email", token=token))`, which is derived from `HOST_SERVER` rather than `url_for(_external=True)` so a poisoned `Host` header cannot redirect the emailed token to an attacker-controlled origin.
 
-Clicking the link hits `GET /auth/reset-password-email/<token>`, which checks the length (43 characters), constant-time compares the hash against `session["reset_token"]`, then sets `session["email_reset_token"]` and redirects to `/reset-password?token=...&email=...&verified=true`.
+Clicking the link hits `GET /auth/reset-password-email/<token>`, which checks the length (43 characters), constant-time compares the hash against `session["reset_token"]`, requires `session["reset_email"]`, and checks with `password_reset_grant_is_open()` that the row is still open: not used and not past its hour. Only then does it set `session["email_reset_token"]` and redirect to `/reset-password?token=...&email=...&verified=true`. A used or lapsed link redirects to `/reset-password?error=expired_link`.
 
 ### Token Validation
 
@@ -55,7 +76,36 @@ if not valid_token or email != session.get("reset_email"):
     return jsonify({"status": "error", "message": "Invalid or expired reset token."}), 400
 ```
 
-A missing session entry never counts as a match, and the submitted email must equal the one recorded when the token was issued. There is no `expires_at` column and no `used_at` column: the token lives exactly as long as the Flask session that holds its hash.
+A missing session entry never counts as a match, and the submitted email must equal the one recorded when the token was issued.
+
+Passing the session check is not enough. After the password strength check, the server's record is used up in the same transaction that writes the password:
+
+```python
+# blueprints/auth.py, step == "password"
+user = find_user_by_email(email)
+if user is not None and not reset_password_with_grant(user.id, submitted, password):
+    return jsonify({"status": "error", "message": "Invalid or expired reset token."}), 400
+
+
+# database/user_db.py
+def reset_password_with_grant(user_id, token_hash, new_password):
+    claimed = db_session.execute(
+        sql_delete(PasswordResetGrant).where(
+            PasswordResetGrant.user_id == user_id,
+            PasswordResetGrant.token_hash == token_hash,
+            PasswordResetGrant.expires_at > datetime.utcnow(),
+        )
+    ).rowcount
+    ...                                    # roll back and return False unless claimed == 1
+    user.set_password(new_password)
+    # every other open reset of the account ends too
+    db_session.execute(sql_delete(PasswordResetGrant).where(PasswordResetGrant.user_id == user_id))
+    db_session.commit()
+    username_cache.invalidate(f"user-{username}")
+    return True
+```
+
+The row is claimed by deleting it, so only one caller can win: of two requests arriving together with the same token, one sets the password and the other gets "Invalid or expired reset token." A used, lapsed or never-approved token gets the same 400 and nothing changes. There is no `used_at` column: a used row no longer exists. After the commit the cached login hash (`username_cache`, 30 seconds) is dropped, so the old password stops working at once.
 
 ## Password Security
 
@@ -118,6 +168,9 @@ TOTP is not an extra check bolted onto one shared path. It is one of two mutuall
 user = find_user_by_email(email)
 if user and user.verify_totp(totp_code):
     token = secrets.token_urlsafe(32)
+    if not issue_password_reset_grant(user.id, _hash_reset_token(token), "totp"):
+        return jsonify({"status": "error",
+                        "message": "The password reset could not be started. Please try again."}), 500
     session["reset_token"] = _hash_reset_token(token)
     session["reset_email"] = email
     return jsonify({"status": "success", "message": "TOTP verified", "token": token})
@@ -154,7 +207,7 @@ Stores `reset_email` in the session when the account exists, and returns the sam
 { "step": "select_email", "email": "user@example.com" }
 ```
 
-`select_totp` records the method and returns immediately. `select_email` refuses accounts that require TOTP for reset, refuses when no SMTP server is configured, and otherwise mints a token, stores its hash, and sends the reset link.
+`select_totp` records the method and returns immediately. `select_email` refuses accounts that require TOTP for reset, refuses when no SMTP server is configured, and otherwise mints a token, records it in `password_reset_grants` with a one-hour expiry, stores its hash in the session, and sends the reset link.
 
 ### step: totp
 
@@ -210,10 +263,10 @@ if not is_valid:
     return jsonify({"status": "error", "message": error_message}), 400
 
 user = find_user_by_email(email)
+# Claims the reset row and writes the password in one transaction (see above).
+if user is not None and not reset_password_with_grant(user.id, submitted, password):
+    return jsonify({"status": "error", "message": "Invalid or expired reset token."}), 400
 if user:
-    user.set_password(password)
-    db_session.commit()
-
     # A reset means no other active session for this account can be trusted.
     clear_user_sessions(user.username)
     revoke_all_sessions(user.username)
@@ -237,10 +290,16 @@ if user:
 Behaviour the running code does **not** implement:
 
 - No per-email or per-user token counting. The only throttle is the route-level `RESET_RATE_LIMIT`.
+- The command-line reset, `upgrade/reset_admin_password.py`, does not end open resets: a reset approved on the web before the script ran stays usable until it lapses.
+- A row that is never used is not deleted when it lapses. It stays, unusable, until the next reset approval of any account clears lapsed rows.
 - No "must differ from the current password" check.
 - No confirmation email after a successful reset.
 - No `updated_at` column on `User`.
 - Email lookup is an exact match, so the address must be entered with the same case it was registered with.
+
+### A Password Change Ends Open Resets
+
+`change_password()` and `change_password_api()` call `clear_password_reset_grants(user.id)` after committing the new password, so a reset approved before the change cannot set another password afterwards.
 
 ### Signed-In Devices Are Signed Out
 
@@ -276,7 +335,7 @@ The limit covers every step of the flow, because all five steps post to the same
 
 ### Audit Logging
 
-There is no `AuditLog` model and password-reset steps are not written to any audit table. The `login_attempts` table exists and is populated by `log_login_attempt()`, but only from the login and TOTP-login paths, not from the reset flow. What a reset leaves behind is:
+There is no `AuditLog` model and password-reset steps are not written to any audit table. `password_reset_grants` is not a history: a row exists only while a reset is open, and is deleted when it is used. The `login_attempts` table exists and is populated by `log_login_attempt()`, but only from the login and TOTP-login paths, not from the reset flow. What a reset leaves behind is:
 
 - Application log lines, for example `Password reset email sent to {email}` and any send failure.
 - A `traffic_logs` row per request, carrying the client IP, method, path, status, and duration.
@@ -288,11 +347,13 @@ There is no `AuditLog` model and password-reset steps are not written to any aud
 | Measure | Implementation |
 |---------|---------------|
 | Token entropy | 256 bits, `secrets.token_urlsafe(32)`, 43 characters |
-| Token storage | SHA-256 hash only, held in the signed Flask session, never in a database |
-| Comparison | `secrets.compare_digest`, and a missing session entry never matches |
-| Binding | The submitted email must equal `session["reset_email"]` |
-| Expiration | No explicit expiry. The token dies with the Flask session that holds its hash |
-| Single use | Not marked used. The session keys are popped after a successful reset |
+| Token storage | SHA-256 hash only: in the signed Flask session, and in `password_reset_grants.token_hash` on the server. The raw token is never stored |
+| Comparison | `secrets.compare_digest` against the session, and a missing session entry never matches. The server's row must match too |
+| Binding | The submitted email must equal `session["reset_email"]`, and the row must belong to that account |
+| Expiration | `expires_at`: 15 minutes after a TOTP approval, one hour after an emailed link (`RESET_GRANT_TTL`) |
+| Single use | The row is deleted in the transaction that writes the password, so of two requests arriving together one wins. The session keys are popped after a successful reset |
+| One open reset | Starting a reset ends the account's earlier open one, and a password change ends any open reset |
+| Old password | The cached login hash is dropped after the commit, so the old password stops working at once |
 | Link integrity | The emailed URL is built from `HOST_SERVER`, so a poisoned `Host` header cannot redirect it |
 | IP logging | Not recorded against the token. Only the generic traffic log captures the IP |
 | Throttling | `RESET_RATE_LIMIT`, code default `15 per hour`, keyed on the remote address |
@@ -393,9 +454,11 @@ function ResetPasswordForm({ token, email }: { token: string; email: string }) {
 | File | Purpose |
 |------|---------|
 | `blueprints/auth.py` | Reset endpoints and core logic |
-| `database/user_db.py` | User model with password hash |
+| `database/user_db.py` | User model with password hash; `PasswordResetGrant`, `RESET_GRANT_TTL` and the reset grant helpers |
+| `upgrade/migrate_password_reset_grants.py` | Adds the `password_reset_grants` table; run by `migrate_all.py` |
+| `upgrade/reset_admin_password.py` | Command-line password reset for an operator who cannot log in |
 | `utils/email_utils.py` | Password reset email sending |
 | `database/settings_db.py` | SMTP settings for email |
 | `frontend/src/pages/ResetPassword.tsx` | Request, TOTP, email-link, and password steps |
 
-> **Note**: Password reset logic is implemented directly in `blueprints/auth.py`. There are no separate `password_reset_db.py` or `password_reset_service.py` files, no `PasswordResetToken` model, and no `password_reset_tokens` table. Only the SHA-256 hash of the token is stored, in the signed Flask session, under `reset_token` for the freshly minted token and `email_reset_token` once an emailed link has been opened.
+> **Note**: Password reset logic is implemented in `blueprints/auth.py`, with the server's record of an approved reset in `database/user_db.py`. There are no separate `password_reset_db.py` or `password_reset_service.py` files, no `PasswordResetToken` model, and no `password_reset_tokens` table. Only the SHA-256 hash of the token is stored: in `password_reset_grants.token_hash`, and in the signed Flask session under `reset_token` for the freshly minted token and `email_reset_token` once an emailed link has been opened.
