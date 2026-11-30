@@ -16,7 +16,7 @@ market data feed.
 | Broker login | Do it on the computer. A broker that sends you back after its login page returns you to `127.0.0.1`, and on another device that is the device itself |
 | Creating the OpenAlgo account | Only on the computer where OpenAlgo Desktop is installed |
 | **Start fresh**, a forgotten password, resetting the account, restarting into an update | Only in the OpenAlgo Desktop window on the computer |
-| The OpenAlgo Mobile app | Not yet: see [OpenAlgo Mobile](#openalgo-mobile) |
+| The OpenAlgo Mobile app | Not yet: it cannot sign in to OpenAlgo Desktop. See [OpenAlgo Mobile](#openalgo-mobile) |
 
 ## 1. Turn on access from other devices
 
@@ -103,20 +103,23 @@ client = api(
 ## OpenAlgo Mobile
 
 [OpenAlgo Mobile](../trading-platform/mobile-app.md) is the OpenAlgo app for
-Android. It connects to an OpenAlgo server with the server's address and an
-API key.
+Android. Since version 0.2.0 it signs in with device sign-in, a short code you
+approve on the OpenAlgo web, and holds no API key.
 
-**It does not connect to OpenAlgo Desktop yet.** The app first checks the
-server's version and needs 2.0.0.0 or later, which is OpenAlgo web's
-numbering. OpenAlgo Desktop reports its own version (1.0.x), so the app stops
-at its **Update OpenAlgo** screen: "This server runs OpenAlgo 1.0.x. The app
-needs 2.0.0.0 or later." Ignore the `install/update.sh` and `docker pull`
-steps on that screen: they are for OpenAlgo web, and updating OpenAlgo Desktop
-does not change the answer. The app's README and its **Setup help** screen
-list OpenAlgo Desktop as not supported yet.
+**It cannot sign in to OpenAlgo Desktop yet.** The app recognises OpenAlgo
+Desktop, by the `product` field of the server's device sign-in discovery or by
+its 1.0.x version, and OpenAlgo Desktop has no device sign-in yet. After you
+enter its address the app shows its own **OpenAlgo Desktop** screen: "OpenAlgo
+Desktop does not offer device sign-in yet. This server runs OpenAlgo Desktop
+1.0.x. OpenAlgo Mobile signs in only with device sign-in, which is coming in an
+OpenAlgo Desktop update." Below that it says "Until then, open the address you
+typed in this phone's browser for the full OpenAlgo screens." The screen's
+**Open in browser** button opens that address in the phone's browser, and
+**Check again** and **Change address** let you try again or enter another
+address.
 
-Until that changes, open the dashboard in your phone's browser as in step 4.
-It is the full OpenAlgo interface.
+Until device sign-in comes to OpenAlgo Desktop, open the dashboard in your
+phone's browser as in step 4. It is the full OpenAlgo interface.
 
 ## Keeping it safe
 
@@ -137,7 +140,7 @@ It is the full OpenAlgo interface.
 | "Invalid openalgo apikey" | Copy the key again from the **API Key** page, and log in to your broker on the computer |
 | "Create your account on the computer where OpenAlgo Desktop is installed." | Create the first account on that computer. After that you can sign in from any device |
 | "Sign in once in the OpenAlgo Desktop window on the computer where it is installed" | OpenAlgo is moving keys saved by an older build. Sign in once in the OpenAlgo Desktop window itself (a browser does not count, even on that computer). Other devices work after that |
-| OpenAlgo Mobile shows **Update OpenAlgo** | The app does not support OpenAlgo Desktop yet: see [OpenAlgo Mobile](#openalgo-mobile) |
+| OpenAlgo Mobile shows **OpenAlgo Desktop does not offer device sign-in yet** | OpenAlgo Desktop has no device sign-in yet, so the app cannot sign in. Use **Open in browser** or open the dashboard in your phone's browser: see [OpenAlgo Mobile](#openalgo-mobile) |
 
 More in [Ports and Server Settings](ports-and-server-settings.md) and
 [Troubleshooting and FAQ](troubleshooting-and-faq.md).

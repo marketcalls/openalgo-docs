@@ -234,7 +234,7 @@ Separate apps that work alongside OpenAlgo. The Excel Add-in and the Chrome Exte
 | App | What It Is |
 | --- | --- |
 | [**OpenAlgo Desktop**](openalgo-desktop/README.md) | OpenAlgo as an app on your own computer, for Windows, macOS and Linux: one installer, no Python, no `.env` file, no server |
-| [**OpenAlgo Mobile**](trading-platform/mobile-app.md) | The OpenAlgo app for Android phones, connected to the OpenAlgo server you run. The current release, 0.1.0, connects with your server's address and API key. The coming release signs in with device sign-in instead: you approve a short code on the OpenAlgo web, and the phone never holds your API key |
+| [**OpenAlgo Mobile**](trading-platform/mobile-app.md) | The OpenAlgo app for Android phones, connected to the OpenAlgo server you run. The current release, 0.2.0, signs in with device sign-in: you approve a short code on the OpenAlgo web, and the phone never holds your API key. It adds a Kite-style watchlist, GTT, the chart with chart sync, the Option Chain and 18 tools |
 
 #### AI and Agent Integration
 

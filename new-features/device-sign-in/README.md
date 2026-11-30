@@ -73,6 +73,5 @@ different network and asks you to type the code.
 For developers: [Device Sign-in API](../../api-documentation/v1/device-sign-in-api/README.md)
 and [56 - Device Sign-in and Chart Sync](../../developers/design-documentation/56-device-sign-in-and-chart-sync.md).
 
-The current OpenAlgo Mobile release, 0.1.0, still connects with an API key.
-Device sign-in is what the coming app release uses; see
+OpenAlgo Mobile 0.2.0 signs in only with device sign-in; see
 [Mobile App](../../trading-platform/mobile-app.md).
