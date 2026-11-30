@@ -107,6 +107,23 @@ These limits protect against external DoS attacks and webhook flooding.
 These are browser/session endpoints, not the public RESTX API. The nine API-key
 routes at `/api/v1/strategy/*` use `API_RATE_LIMIT`; see the [Strategy RMS API](strategy-rms-api/README.md).
 
+### Device Sign-in and Chart Sync
+
+The sign-in endpoints for the OpenAlgo mobile and TV apps and the chart sync reads have fixed limits, counted with their own keys rather than the caller's IP as seen by Flask:
+
+| Endpoint | Limit | Counted per |
+|---|---|---|
+| `GET /.well-known/openalgo-device` | 30 per minute | Client address |
+| `POST /oauth/device/code` | 10 per minute and 30 per hour; 120 per hour for the install | Client address; whole install |
+| `POST /oauth/device/token`, polling | 20 per minute, plus 120 per minute per address | Device code; client address |
+| `POST /oauth/device/token`, refresh | 10 per minute | Refresh token |
+| `POST /oauth/device/revoke` | 20 per minute | Client address |
+| `GET /chart-sync/api/state` | 60 per minute | Device |
+| `GET /chart-sync/api/modules/<sha256>` | 300 per minute | Device |
+| `GET /chart-sync/api/instrument` | 120 per minute | Device |
+
+The client address comes from device sign-in's own **Trusted proxies** and **Client IP header** settings on **Admin**, **Device sign-in**. A signed-in device's `/api/v1` calls use each endpoint's usual limit. See the [Device Sign-in API](device-sign-in-api/README.md).
+
 ## Configuration via .env
 
 You can adjust the rate limits by editing the following variables in your `.env` file:
@@ -189,7 +206,7 @@ Rate limit counters are stored in memory (`memory://`), which means:
 
 ### Key Function
 
-Rate limits are applied per IP address using `get_remote_address` as the key function. Each unique IP address has its own rate limit counter.
+Rate limits are applied per IP address using `get_remote_address` as the key function. Each unique IP address has its own rate limit counter. The device sign-in and chart sync endpoints above are the exception: they use their own keys.
 
 ## Recommendations
 

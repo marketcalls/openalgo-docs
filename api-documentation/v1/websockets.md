@@ -41,6 +41,19 @@ Send authentication immediately after connecting. The default authentication gra
 
 The generic `supported_features` flags do not guarantee every exchange, instrument, field or depth level is supported. Inspect per-symbol subscription results and the active broker's capabilities.
 
+### Signed-in devices
+
+The OpenAlgo mobile and TV apps sign in with a code instead of the API key and authenticate with their access token instead:
+
+```json
+{
+  "action": "authenticate",
+  "access_token": "<access_token>"
+}
+```
+
+A message that carries `api_key` or `apikey` takes the API-key path whatever else it carries, so API-key clients see no change. A device connection may run only the actions its permissions allow (market data for subscriptions, account for order updates), renews its sign-in on the open connection, and is closed with 4401 or 4403 when its sign-in lapses or it is signed out. See [WebSocket with a Device Token](device-sign-in-api/websocket.md).
+
 ## Subscribe
 
 Use `LTP`, `Quote`, or `Depth`. Mode names are case-insensitive; integers `1`, `2`, and `3` are accepted respectively. The optional `depth` field defaults to 5. `request_id` is echoed in the acknowledgement when supplied.

@@ -23,6 +23,20 @@ Most POST endpoints accept the OpenAlgo API key as `apikey` in a JSON object. GE
 
 Never put broker credentials or broker access tokens in these requests. The OpenAlgo API key resolves the active broker session server-side.
 
+### Signed-in devices (Bearer token)
+
+The OpenAlgo mobile and TV apps sign in with a short code instead of the API key, from OpenAlgo 2.0.3.7, once an admin turns device sign-in on in **Admin**, **Device sign-in**. A signed-in device sends its access token in the `Authorization` header and no API key:
+
+```http
+POST /api/v1/quotes
+Authorization: Bearer <access_token>
+Content-Type: application/json
+
+{"symbol": "SBIN", "exchange": "NSE"}
+```
+
+A request that carries an API key anywhere (`apikey` in the body or query, or `X-API-KEY`) is handled exactly as before, and a Bearer header next to it is ignored. Only a request with a Bearer header and no API key is checked as a device's: the server verifies the token and the endpoint's permission, then puts the account's own API key into the request, so the endpoint behaves exactly as for the key. Every one of the 77 method/path pairs below has a permission or is refused to devices. See [Bearer Tokens on /api/v1](device-sign-in-api/bearer-tokens.md) and the [Device Sign-in API](device-sign-in-api/README.md) for discovery, the sign-in endpoints, the WebSocket and chart sync.
+
 ## Strict Request Validation
 
 POST bodies are deserialized by marshmallow schemas that do not set `Meta.unknown`, so marshmallow's default of `RAISE` applies: a field the schema does not declare makes the whole request fail with HTTP 400, even when every other field is valid. Treat each endpoint page's request-body table as the exact allowed field set rather than a summary. The GTT place and modify schemas set `unknown = EXCLUDE` and silently drop extras instead; chart preferences sets `unknown = INCLUDE` because arbitrary preference keys are the point of that resource.
@@ -138,7 +152,7 @@ enablement, token rotation, and deletion remain browser/session operations.
 The public alert endpoint is `POST /strategy/webhook/<token>`. It is deliberately
 outside `/api/v1`, uses the URL token rather than `apikey`, and is documented
 separately in [Public Strategy Webhook](./strategy-rms-api/webhook.md). It is
-not included in the 74 RESTX route count above.
+not included in the 77-pair v1 inventory above.
 
 ### SIP Analytics
 
@@ -190,7 +204,7 @@ The **Alerts** page (`/alerts`) switches each channel on or off and chooses whic
 
 ## WebSocket Protocol
 
-WebSocket streaming is not mounted below `/api/v1`. Clients connect to the proxy on port `8765`, authenticate, and send action messages.
+WebSocket streaming is not mounted below `/api/v1`. Clients connect to the proxy on port `8765`, authenticate, and send action messages. A signed-in device authenticates with `{"action": "authenticate", "access_token": "<access_token>"}` instead of the API key; see [WebSocket with a Device Token](device-sign-in-api/websocket.md).
 
 | Mode | Documentation |
 |---|---|
@@ -226,8 +240,8 @@ Common status codes are:
 |---|---|
 | 200 | Request handled; a semi-auto order may only be queued, and a batch may contain child failures |
 | 400 | Invalid JSON, schema validation failure, unsupported mode, or invalid request state |
-| 401 | Missing or invalid authentication on endpoints that use 401 |
-| 403 | Invalid API key or operation blocked by mode/policy |
+| 401 | Missing or invalid authentication on endpoints that use 401; a signed-in device's token that is invalid, expired or signed out (`invalid_token`) |
+| 403 | Invalid API key or operation blocked by mode/policy; a device without this endpoint's permission (`insufficient_scope`) |
 | 404 | Broker module, symbol, order, or linked messaging user not found |
 | 422 | Historical data or inputs cannot support the analysis |
 | 429 | Rate limit or broker queue/guard refusal; inspect the response |
