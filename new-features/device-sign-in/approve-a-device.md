@@ -94,8 +94,8 @@ again later."
 * **Approve**: the page says "Done. Go back to your device; it signs in within a few seconds." with a link to [Connected Devices](connected-devices.md).
 * **Deny**: the request ends, and the device is told it was refused.
 
-The approval is recorded in the device sign-in audit log and shows on
-**Admin**, **Diagnostics**. On **Connected devices** the new device carries a
+The approval is recorded in the device sign-in audit log and, from OpenAlgo
+2.0.3.8, shows on **Admin**, **Diagnostics**. On **Connected devices** the new device carries a
 **New** label for a day, with the address it asked from and the address you
 approved from.
 

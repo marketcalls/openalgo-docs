@@ -88,7 +88,7 @@ RFC 6749 section 5.2 bodies, status 400 unless noted.
 | `invalid_grant` | Unknown or already used device code; client mismatch; unknown, expired or revoked refresh token; a Trading grant past its 90 days ("This device's Trading period ended. Approve it again on the web."); a reused refresh token, which also signs the device out | Back to sign-in |
 | `invalid_client` | Unknown `client_id` | |
 | `invalid_scope` | A refresh asked for a scope outside the grant | |
-| `invalid_request` | A missing parameter, a body that is not form-encoded, or plain http from an internet address | |
+| `invalid_request` | A missing parameter, a body that is not form-encoded, or plain http from an internet address or, from 2.0.3.8, from a client the server cannot place (`unknown`) | |
 | `unsupported_grant_type` | Any other `grant_type` | |
 | `turned_off`, `server_not_ready` (404) | Device sign-in is off or not ready | Keep the tokens, read discovery, and try again later. The device is not signed out |
 | `temporarily_unavailable` (429) | Rate limit, with `Retry-After` | Wait |

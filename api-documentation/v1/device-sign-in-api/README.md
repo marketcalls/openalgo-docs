@@ -102,7 +102,7 @@ a device out; see [Bearer Tokens on /api/v1](bearer-tokens.md#after-the-daily-03
 ## Security notes for app developers
 
 * Read every URL from discovery. Never build paths yourself, and never use `HOST_SERVER`: a phone cannot reach `127.0.0.1`.
-* From an internet address, `code` and `token` require https ("Use this server's https address to sign in."). Plain http is accepted from a local-network address only.
+* From an internet address, `code` and `token` require https ("Use this server's https address to sign in."). From OpenAlgo 2.0.3.8 they also require it from a client the server cannot place (`unknown`: an untrusted Docker gateway, or a trusted proxy that did not name the client), with "This server cannot tell which network this device connects from, so it needs its https address. An admin can set Trusted proxies in Admin, Device sign-in." Plain http is accepted from a local-network address only. `revoke` accepts plain http on purpose: by then the token has crossed the network, and accepting ends the device.
 * Send the access token only in the `Authorization` header. An `access_token` in a query string or a body is never read.
 * Refresh single-flight: one refresh in flight at a time. Presenting a refresh token twice outside the 60-second retry grace is treated as theft and signs the device out.
 * Open the approval link in the system browser or a Custom Tab, never an in-app WebView that could read the trader's OpenAlgo password and session.

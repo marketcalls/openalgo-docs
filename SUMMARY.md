@@ -474,6 +474,7 @@
 ## Change Log
 
 * [release](change-log/release/README.md)
+  * [Version 2.0.3.8 Released](change-log/release/version-2.0.3.8-released.md)
   * [Version 2.0.3.7 Released](change-log/release/version-2.0.3.7-released.md)
   * [Version 2.0.3.6 Released](change-log/release/version-2.0.3.6-released.md)
   * [Version 2.0.3.5 Released](change-log/release/version-2.0.3.5-released.md)

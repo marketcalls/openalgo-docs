@@ -45,7 +45,9 @@ never forward ports 5000 or 8765 on your router to the internet.
 
 From the internet, sign-in is accepted over **https only**. A sign-in started
 over plain `http` from an internet address is refused with "Use this server's
-https address to sign in." The official installers set up https and the
+https address to sign in." From OpenAlgo 2.0.3.8, so is one from a device whose
+network OpenAlgo cannot tell (behind a proxy it does not trust): see
+[Docker, Reverse Proxies and Tunnels](proxies-docker-and-tunnels.md). The official installers set up https and the
 `/ws` route for the live feed, so `https://yourdomain.com` and
 `wss://yourdomain.com/ws` work as they are.
 

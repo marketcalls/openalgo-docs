@@ -66,7 +66,7 @@ RFC 6749 section 5.2 bodies, `{"error": "...", "error_description": "..."}`.
 | --- | --- | --- |
 | 400 | `invalid_client` | Unknown `client_id` |
 | 400 | `invalid_scope` | A reserved, unknown or not grantable scope ("The app asked for a permission this server does not offer.") |
-| 400 | `invalid_request` | A missing `client_id`, a body that is not form-encoded, an unreadable `Host`, or plain http from an internet address ("Use this server's https address to sign in.") |
+| 400 | `invalid_request` | A missing `client_id`, a body that is not form-encoded, an unreadable `Host`, or plain http from an internet address ("Use this server's https address to sign in.") or, from 2.0.3.8, from a client the server cannot place ("This server cannot tell which network this device connects from, so it needs its https address. An admin can set Trusted proxies in Admin, Device sign-in.") |
 | 404 | `turned_off` or `server_not_ready` | Device sign-in is off or not ready; read [Discovery](discovery.md) |
 | 429 | `temporarily_unavailable` | Too many requests or too many sign-ins waiting, with `Retry-After: 60` |
 

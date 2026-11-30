@@ -65,7 +65,7 @@ OpenAlgo refuses to turn device sign-in on while it is not ready.
 ## Good to know
 
 * **It is independent of Remote MCP.** You can use device sign-in with Remote MCP off, and the two have separate switches. They share one signing key, which matters only for the emergency option on [Connected Devices](connected-devices.md).
-* **Every change is recorded.** Each save is written to the device sign-in audit log, `log/device_auth.jsonl`, and shows on **Admin**, **Diagnostics**.
+* **Every change is recorded.** Each save is written to the device sign-in audit log, `log/device_auth.jsonl`, and from OpenAlgo 2.0.3.8 shows on **Admin**, **Diagnostics**.
 * **Nothing in `.env`.** If your `.env` still has `DEVICE_AUTH_ENABLED`, `DEVICE_AUTH_WRITE_ENABLED`, `DEVICE_AUTH_TRUSTED_PROXIES` or `DEVICE_AUTH_CLIENT_IP_HEADER` lines from a pre-release build, OpenAlgo ignores them and copies nothing from them. You may delete them.
 * **After upgrading an existing install**, run `cd upgrade && uv run migrate_all.py` as for every release. It adds the device sign-in tables, among them the one that keeps this page's settings; OpenAlgo also creates them when it starts. Device sign-in stays off until you turn it on here.
 

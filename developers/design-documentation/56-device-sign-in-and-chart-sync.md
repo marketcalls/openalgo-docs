@@ -146,7 +146,7 @@ Every use of a client's address (the approval page's network rule, the per-addre
 
 Network classes: `local network` (loopback, RFC 1918, 100.64.0.0/10, link-local, IPv6 unique-local and link-local) or `internet`. Two addresses are on the same network when equal, when both are local, or when both are public in one IPv4 /24 or IPv6 /64. Anything involving `unknown` is a different network. Inside Docker every connection arrives from the gateway; until Trusted proxies is `local,docker_gateway`, that address is `unknown` and is never counted toward the IP ban.
 
-From an `internet` address, `code` and `token` refuse plain HTTP ("Use this server's https address to sign in."). Every URL a device receives is built by `utils/device_auth/public_base.py` from the request's `Host` (validated), never from `HOST_SERVER` or `MCP_PUBLIC_URL`. Discovery's WebSocket URL is `WEBSOCKET_URL` when its host matches, otherwise `ws://<host>:<WEBSOCKET_PORT>`, with `reachable_from_network: false` when `WEBSOCKET_HOST` is loopback.
+From an `internet` address, `code` and `token` refuse plain HTTP ("Use this server's https address to sign in."); from 2.0.3.8 so they do from an `unknown` one ("This server cannot tell which network this device connects from, so it needs its https address. An admin can set Trusted proxies in Admin, Device sign-in."), and `revoke` stays open to plain HTTP because refusing would keep an exposed token working. Every URL a device receives is built by `utils/device_auth/public_base.py` from the request's `Host` (validated), never from `HOST_SERVER` or `MCP_PUBLIC_URL`. Discovery's WebSocket URL is `WEBSOCKET_URL` when its host matches, otherwise `ws://<host>:<WEBSOCKET_PORT>`, with `reachable_from_network: false` when `WEBSOCKET_HOST` is loopback.
 
 ## What Signs A Device Out
 
@@ -180,7 +180,7 @@ From an `internet` address, `code` and `token` refuse plain HTTP ("Use this serv
 
 ## Audit Log
 
-`log/device_auth.jsonl`, written only by the Flask process through `utils/jsonl_audit.py`, keeps 5,000 lines once the file passes 2 MB. Events include `request.created`, `request.viewed`, `reauth.ok`/`reauth.failed`, `request.approved`, `request.code_mismatch`, `request.denied`, `token.issued`, `token.refreshed`, `refresh.reuse_detected`, `device.signed_out`, `signing_key.replaced`, `settings.changed`, `api.write` (with a hash prefix of the body, never the body) and `api.refused`. Tokens, codes, passwords, the API key and request bodies are never written. Approvals, reuse, sign-outs, key replacement and locked confirmations also log a WARNING line, so they appear on Diagnostics.
+`log/device_auth.jsonl`, written only by the Flask process through `utils/jsonl_audit.py`, keeps 5,000 lines once the file passes 2 MB. Events include `request.created`, `request.viewed`, `reauth.ok`/`reauth.failed`, `request.approved`, `request.code_mismatch`, `request.denied`, `token.issued`, `token.refreshed`, `refresh.reuse_detected`, `device.signed_out`, `signing_key.replaced`, `settings.changed`, `api.write` (with a hash prefix of the body, never the body) and `api.refused`. Tokens, codes, passwords, the API key and request bodies are never written. Approvals, reuse, sign-outs, key replacement and locked confirmations also log a WARNING line marked for Diagnostics (`extra={DIAGNOSTICS: True}`, `utils/logging.py`), which `log/errors.jsonl` takes beside ERROR lines, so they appear on Diagnostics from 2.0.3.8 (in 2.0.3.7 the file took errors only and they did not).
 
 ## Data Model And Migration
 

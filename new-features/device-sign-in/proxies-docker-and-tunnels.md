@@ -44,8 +44,10 @@ The OpenAlgo Docker installers publish the container on the host's
 `127.0.0.1` behind the host's nginx. Inside the container, every connection
 then arrives from the Docker gateway, whoever the device is. Until you set
 **Trusted proxies** to `local,docker_gateway`, OpenAlgo cannot tell your
-network from the internet, and every approval counts as coming from a different
-network (type the code).
+network from the internet: every approval counts as coming from a different
+network (type the code), and from OpenAlgo 2.0.3.8 a device must sign in and
+renew its sign-in at the `https` address, since plain `http` is allowed only
+from a network OpenAlgo knows is yours.
 
 When OpenAlgo runs in a container that does not trust its gateway, the
 **Advanced** section says so: "OpenAlgo runs in a container, and every
