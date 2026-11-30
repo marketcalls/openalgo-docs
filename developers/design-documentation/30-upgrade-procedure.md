@@ -29,7 +29,7 @@ The migration runner executes an ordered, idempotent list of targeted scripts. D
 
 ## Backup Requirements
 
-Before an upgrade, back up `.env`, signing keys, strategy files, and all six configured stores:
+Before an upgrade, back up `.env`, the signing keys in `keys/` (shared by Remote MCP and device sign-in), strategy files, and all six configured stores:
 
 ```text
 db/openalgo.db
@@ -44,7 +44,7 @@ The current updater's automatic loop copies `openalgo.db`, `logs.db`, `latency.d
 
 ## Environment Review
 
-The updater keeps an existing `.env` and reports names that are present in `.sample.env` but missing locally. Review those values after every upgrade. Never replace production `APP_KEY`, `API_KEY_PEPPER`, `FERNET_SALT`, OAuth signing keys, or broker credentials with sample placeholders.
+The updater keeps an existing `.env` and reports names that are present in `.sample.env` but missing locally. Review those values after every upgrade. Never replace production `APP_KEY`, `API_KEY_PEPPER`, `FERNET_SALT`, OAuth signing keys, or broker credentials with sample placeholders. Device sign-in has no `.env` keys: its settings are in the database, and any `DEVICE_AUTH_*` lines left from a pre-release build are ignored.
 
 If no `.env` exists, the script creates one from `.sample.env` and generates fresh `APP_KEY` and `API_KEY_PEPPER` values. That is recovery behavior, not a way to rotate secrets on an existing installation.
 
@@ -68,9 +68,9 @@ Run the migration set directly only when diagnosing or completing an interrupted
 uv run upgrade/migrate_all.py
 ```
 
-The runner preserves warnings for legacy best-effort migrations, but required migrations make its final process exit non-zero. `migrate_strategy_module.py` is required when this version ships Strategy RMS schema changes; it creates the six `sm_` tables and adds compatible missing columns/indexes without overwriting historical rows. Require a zero exit code before starting the upgraded application.
+The runner preserves warnings for legacy best-effort migrations, but required migrations (`REQUIRED_MIGRATIONS` in `upgrade/migrate_all.py`) make its final process exit non-zero. `migrate_strategy_module.py` creates the six `sm_` tables and adds compatible missing columns/indexes without overwriting historical rows. `migrate_device_auth.py` (OpenAlgo 2.0.3.7) creates the device sign-in tables, the settings table empty, so device sign-in stays off after the upgrade until an admin turns it on in Admin, Device sign-in; nothing is added to `.env`. `migrate_chart_sync.py` adds the chart sync tables and is not required, because the app also creates them at startup. Require a zero exit code before starting the upgraded application.
 
-`upgrade/rotate_pepper.py` is deliberately excluded from automatic migration because rotating `API_KEY_PEPPER` has authentication and ciphertext consequences. It is an explicit operator action.
+`upgrade/rotate_pepper.py` is deliberately excluded from automatic migration because rotating `API_KEY_PEPPER` has authentication and ciphertext consequences. It is an explicit operator action, and it signs out every device signed in through device sign-in, whose codes and refresh tokens are digests keyed to the pepper.
 
 ## Verification
 
@@ -80,8 +80,9 @@ After updating:
 2. Open `/auth/app-info` and verify the expected application version.
 3. Sign in, reconnect the broker if needed, and confirm master-contract readiness.
 4. Exercise a read-only API call and a WebSocket authentication/subscription in the intended mode.
-5. Review `log/errors.jsonl`, service logs, and migration output.
-6. Confirm the React bundle loads without stale-chunk errors.
+5. If the mobile or TV app is used, turn device sign-in on in Admin, Device sign-in, confirm the page says On, and sign a device in.
+6. Review `log/errors.jsonl`, service logs, and migration output.
+7. Confirm the React bundle loads without stale-chunk errors.
 
 Swagger UI is disabled; `/api/docs` is not a verification endpoint. Use the [API documentation](../../api-documentation/v1/README.md) for maintained request contracts.
 

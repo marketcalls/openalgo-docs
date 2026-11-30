@@ -190,14 +190,14 @@ def revoke_user_tokens(revoke_db_tokens=True):
     username = session.get("user")
 
     # 1. Drop the auth and feed token cache entries first
-    # 2. Multi-device guard: if another device re-authenticated after today's
-    #    rollover, drop only this device's active_sessions row and return,
+    # 2. Multi-session guard: if another browser re-authenticated after today's
+    #    rollover, drop only this browser's active_sessions row and return,
     #    so the shared broker token and its WebSocket feed survive
     # 3. Publish ZeroMQ cache invalidation for the WebSocket proxy process
     # 4. Clear the symbol cache, revoke in the DB, broadcast force_logout
 ```
 
-The teardown is deliberately conditional. A stale cookie hitting the daily rollover must not revoke a broker token that a second device has already refreshed, so `_has_fresher_session()` short-circuits the global teardown.
+The teardown is deliberately conditional. A stale cookie hitting the daily rollover must not revoke a broker token that a second browser has already refreshed, so `_has_fresher_session()` short-circuits the global teardown. Phones and TV apps signed in through device sign-in are never touched by this teardown: their grants and refresh tokens do not depend on the web or broker session.
 
 ### On Session Expiry
 
@@ -268,7 +268,7 @@ headers["Permissions-Policy"] = os.getenv(
 
 ### Content Security Policy
 
-`CSP_ENABLED` defaults to `TRUE`. When `CSP_REPORT_ONLY=TRUE` the policy is emitted as `Content-Security-Policy-Report-Only` instead. A CSP already set by the route handler is left alone, which is what lets the Remote MCP `/oauth/authorize` consent page widen `form-action` to the registered redirect origin.
+`CSP_ENABLED` defaults to `TRUE`. When `CSP_REPORT_ONLY=TRUE` the policy is emitted as `Content-Security-Policy-Report-Only` instead. A CSP already set by the route handler is left alone, which is what lets the Remote MCP `/oauth/authorize` consent page widen `form-action` to the registered redirect origin. The device sign-in pages use the same rule the other way: `/device` (the approval page) and `/devices` (Connected devices) are served by `_serve_unframed()` in `blueprints/react_app.py` with their own policy, the global directives plus `frame-ancestors 'none'` whatever `CSP_FRAME_ANCESTORS` says, and `X-Frame-Options: DENY`, so no other site can frame an approval. In report-only mode only that framing rule is enforced on them.
 
 Several code defaults are narrower than the values shipped in `.sample.env`, so an install that copies the sample gets the wider policy.
 

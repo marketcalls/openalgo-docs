@@ -340,7 +340,11 @@ MCP_OAUTH_WRITE_SCOPE_ENABLED = 'True'
 MCP_HTTP_CORS_ORIGINS = 'https://claude.ai,https://chatgpt.com'
 ```
 
-Enabling Remote MCP with `FLASK_DEBUG` on, or without `MCP_PUBLIC_URL`, raises at startup. Advanced keys that are commented out in `.sample.env` and fall back to code defaults include `MCP_HTTP_IP_ALLOWLIST`, `MCP_OAUTH_ACCESS_TTL`, `MCP_OAUTH_REFRESH_TTL`, `MCP_OAUTH_CODE_TTL`, `MCP_RATE_LIMIT_READ`, `MCP_RATE_LIMIT_WRITE`, `MCP_OAUTH_KEYS_DIR`, and `MCP_LOOPBACK_URL`.
+Enabling Remote MCP with `FLASK_DEBUG` on, or without `MCP_PUBLIC_URL`, raises at startup. Advanced keys that are commented out in `.sample.env` and fall back to code defaults include `MCP_HTTP_IP_ALLOWLIST`, `MCP_OAUTH_ACCESS_TTL`, `MCP_OAUTH_REFRESH_TTL`, `MCP_OAUTH_CODE_TTL`, `MCP_RATE_LIMIT_READ`, `MCP_RATE_LIMIT_WRITE`, `MCP_OAUTH_KEYS_DIR`, and `MCP_LOOPBACK_URL`. `MCP_OAUTH_KEYS_DIR` (default `keys/`) also holds the key pair that device sign-in uses with Remote MCP off.
+
+### Device Sign-in (No .env Keys)
+
+Device sign-in for the OpenAlgo mobile and TV apps adds nothing to `.env`. Its four settings (the master switch, Allow devices to trade, trusted proxies and the client IP header) are stored in the `device_auth_settings` table and changed on **Admin, Device sign-in** without a restart. `DEVICE_AUTH_ENABLED`, `DEVICE_AUTH_WRITE_ENABLED`, `DEVICE_AUTH_TRUSTED_PROXIES` and `DEVICE_AUTH_CLIENT_IP_HEADER` lines left from a pre-release build are ignored and may be deleted. The `.env` values it depends on are existing ones: `API_KEY_PEPPER` of at least 32 characters (otherwise it reports not ready), `HOST_SERVER` (an `https` value makes the web session cookie Secure, so approvals need the https address), and `FLASK_HOST_IP` and `WEBSOCKET_HOST`, which must be `0.0.0.0` or a LAN address for a phone on the local network to reach the web and the live feed. `TRUST_PROXY_HEADERS` does not apply to it. See [56 Device Sign-in and Chart Sync](56-device-sign-in-and-chart-sync.md).
 
 ### Debug Override
 

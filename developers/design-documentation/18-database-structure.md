@@ -6,7 +6,7 @@ OpenAlgo uses local persistence split by workload. Defaults come from `.sample.e
 
 | Store | Configuration | Default | Responsibility |
 |---|---|---|---|
-| Main | `DATABASE_URL` | `sqlite:///db/openalgo.db` | Users, auth, API keys, settings, strategies, Flow, calendar, messaging config, chart prefs, Action Center, scalping |
+| Main | `DATABASE_URL` | `sqlite:///db/openalgo.db` | Users, auth, API keys, settings, strategies, Flow, calendar, messaging config, chart prefs, Action Center, scalping, device sign-in, chart sync |
 | Traffic | `LOGS_DATABASE_URL` | `sqlite:///db/logs.db` | HTTP traffic, 404 activity, IP bans/security data |
 | Latency | `LATENCY_DATABASE_URL` | `sqlite:///db/latency.db` | API/broker timing telemetry |
 | Health | `HEALTH_DATABASE_URL` | `sqlite:///db/health.db` | FD, memory, DB, WebSocket, thread metrics |
@@ -50,11 +50,15 @@ Each pragma is wrapped in its own `try`/`except sqlite3.OperationalError` so one
 | `action_center_db.py` | `pending_orders` for semi-auto requests and approval outcome |
 | `market_calendar_db.py`, `qty_freeze_db.py` | `market_holidays`, `market_holiday_exchanges`, `market_timings`, `qty_freeze` |
 | `telegram_db.py`, `whatsapp_db.py` | Bot configuration, linked users, notification state |
-| `oauth_db.py` | `oauth_clients`, `oauth_refresh_tokens`, `oauth_signing_keys` for Remote MCP |
+| `oauth_db.py` | `oauth_clients`, `oauth_refresh_tokens` for Remote MCP; `oauth_signing_keys`, shared by Remote MCP and device sign-in |
+| `device_auth_db.py` | `device_auth_settings` (the Admin, Device sign-in row), `device_authorizations`, `device_grants`, `device_refresh_tokens` |
+| `chart_sync_db.py` | `chart_sync_state` and `chart_sync_drawings`, the chart setup the web saves for devices |
 | `chart_prefs_db.py`, `strategy_portfolio_db.py` | Workspace and portfolio state |
 | `scalping_db.py` | `scalping_sl_state`, `scalping_tracked_symbol` |
 | `master_contract_status_db.py` | `master_contract_status`, keyed by broker |
 | `apscheduler_jobstore_db.py` | `flow_apscheduler_jobs`, `historify_apscheduler_jobs` |
+
+Device sign-in stores device codes, user codes and refresh tokens only as HMAC-SHA256 digests keyed from `API_KEY_PEPPER` (no column is Fernet-encrypted, so neither re-encryption list changes); its settings row is read through a connection of its own because the WebSocket proxy reads it too. See [56 Device Sign-in and Chart Sync](56-device-sign-in-and-chart-sync.md).
 
 `telegram_db.py`, `whatsapp_db.py` and `master_contract_status_db.py` create their tables at import time rather than through the startup init thread, so importing them is enough to touch the main database file.
 
@@ -109,7 +113,7 @@ The history REST service reads it only when `source="db"`; default history remai
 
 Every schema change requires an idempotent upgrade script registered in `upgrade/migrate_all.py`, in addition to safe startup initialization. A startup-only repair does not upgrade every existing install. Scripts support `--status`, preserve customized values and backfill from existing data. Test against a populated copy with the old schema as well as a fresh file.
 
-`upgrade/migrate_all.py` runs the individual migration scripts in a fixed order, each as its own `subprocess.run` with the project root as the working directory. Legacy migrations retain best-effort "completed with warnings" behavior, but a required migration returns a failure to the runner and makes its final exit non-zero. `migrate_strategy_module.py` is required: it creates the six `sm_` tables and applies compatible missing Strategy RMS columns/indexes on an existing database. `upgrade/rotate_pepper.py` and `upgrade/reset_admin_password.py` are deliberately excluded from that list because they are destructive and must be run by an operator.
+`upgrade/migrate_all.py` runs the individual migration scripts in a fixed order, each as its own `subprocess.run` with the project root as the working directory. Legacy migrations retain best-effort "completed with warnings" behavior, but a required migration returns a failure to the runner and makes its final exit non-zero. The required set is `REQUIRED_MIGRATIONS` in `upgrade/migrate_all.py`: among them `migrate_strategy_module.py`, which creates the six `sm_` tables and applies compatible missing Strategy RMS columns/indexes on an existing database, and `migrate_device_auth.py`, which creates the four device sign-in tables (and `oauth_signing_keys` where Remote MCP was never enabled). `migrate_chart_sync.py` is deliberately not required: the app creates its tables at startup, so its failure never stops an upgrade. `upgrade/rotate_pepper.py` and `upgrade/reset_admin_password.py` are deliberately excluded from that list because they are destructive and must be run by an operator. Both also sign out every signed-in device: the pepper keys the device digests, and a password reset signs devices out as a web password change does.
 
 `upgrade/init_db.py` is a diagnostic and repair entry point rather than part of automatic startup. It reports the resolved absolute path of every configured store, flags a relative `DATABASE_URL` resolved against the wrong working directory, initializes the same table set serially, and decrypts each stored TOTP secret to confirm that `API_KEY_PEPPER` and `FERNET_SALT` still match the values the account was created with.
 

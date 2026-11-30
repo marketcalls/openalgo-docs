@@ -463,6 +463,7 @@
   * [53 - Event Bus](developers/design-documentation/53-event-bus.md)
   * [54 - Scalping Terminal](developers/design-documentation/54-scalping-terminal.md)
   * [55 - Portfolio Analytics](developers/design-documentation/55-portfolio-analytics.md)
+  * [56 - Device Sign-in and Chart Sync](developers/design-documentation/56-device-sign-in-and-chart-sync.md)
 
 ## Security
 

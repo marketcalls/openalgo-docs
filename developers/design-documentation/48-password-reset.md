@@ -6,7 +6,7 @@ OpenAlgo provides a secure multi-step password reset flow that supports both ema
 
 ## Architecture Diagram
 
-<figure><img src="../../.gitbook/assets/diagram-password-reset-flow.png" alt="Password reset sequence: email step, TOTP or emailed-link verification stored as hashed tokens in the Flask session, then password step that rehashes and clears sessions"><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/diagram-password-reset-flow.png" alt="Password reset sequence: email step, TOTP or emailed-link verification stored as hashed tokens in the Flask session, then password step that rehashes, clears every browser session and signs out every signed-in phone and TV app"><figcaption></figcaption></figure>
 
 ## Database Schema
 
@@ -216,6 +216,10 @@ if user:
 
     # A reset means no other active session for this account can be trusted.
     clear_user_sessions(user.username)
+    revoke_all_sessions(user.username)
+    # The phone and TV apps too (device sign-in): every grant revoked as
+    # password_changed, every pending or approved sign-in request denied.
+    _sign_out_devices(user.username)
     socketio.emit("force_logout", {
         "message": "Your password was reset. Please log in again with the new password.",
     })
@@ -237,6 +241,18 @@ Behaviour the running code does **not** implement:
 - No confirmation email after a successful reset.
 - No `updated_at` column on `User`.
 - Email lookup is an exact match, so the address must be entered with the same case it was registered with.
+
+### Signed-In Devices Are Signed Out
+
+Every path that stores a new password also signs out every device approved through device sign-in (the OpenAlgo mobile and TV apps), through `_sign_out_devices()` in `blueprints/auth.py`, which calls `services/device_auth_service.sign_out_all(username, reason="password_changed")`:
+
+| Path | Where |
+|---|---|
+| Password reset, authenticator or email link | `reset_password()`, step `password` (the email link only opens the form) |
+| Password change in the web | `change_password()` and `change_password_api()` |
+| Command-line reset | `upgrade/reset_admin_password.py`, written straight to the database |
+
+Each grant and its refresh tokens are revoked, every sign-in request not collected yet (pending or approved) is denied, and the WebSocket proxy closes each device's socket with 4403. It runs whether or not device sign-in is turned on, and a failure is logged without undoing the password change. The command-line script runs outside Flask, so a running server's sweep closes device sockets within 15 seconds and its 30-second grant cache refuses REST calls within 30 seconds. A logout, the daily logout and a new API key never sign devices out. See [56 Device Sign-in and Chart Sync](56-device-sign-in-and-chart-sync.md).
 
 ## Security Measures
 
@@ -265,6 +281,7 @@ There is no `AuditLog` model and password-reset steps are not written to any aud
 - Application log lines, for example `Password reset email sent to {email}` and any send failure.
 - A `traffic_logs` row per request, carrying the client IP, method, path, status, and duration.
 - The removal of every `active_sessions` row for the user, visible on the security dashboard.
+- Every signed-in device of the user signed out with reason `password_changed`, written to `log/device_auth.jsonl` and listed under the recently signed-out devices on Connected devices.
 
 ### Token Security
 

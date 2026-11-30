@@ -68,7 +68,7 @@ The shared transport retries eligible broken reads once; writes are never retrie
 
 | Field | Type | Description |
 |-------|------|-------------|
-| apikey | string | OpenAlgo API key |
+| apikey | string | OpenAlgo API key (a signed-in device sends `Authorization: Bearer` instead, and the device gate puts the account's key here before the schema runs) |
 | strategy | string | Strategy identifier |
 | symbol | string | Trading symbol |
 | exchange | string | Exchange code |
@@ -152,6 +152,8 @@ def place_order_api(data, auth):
 | Missing field, invalid exchange, action, pricetype or product | 400 | `validate_order_data()` in the service |
 | Sandbox call without `apikey`, or neither `api_key` nor `auth_token` plus `broker` | 400 | `place_order()` / `place_order_with_auth()` |
 | Invalid or revoked API key | 403 | `get_auth_token_broker()` returned `None`; the message is `Invalid openalgo apikey` |
+| Signed-in device without Trading, or Allow devices to trade off | 403 `insufficient_scope` | The device gate, before the resource runs |
+| Device token missing, invalid, expired or signed out | 401 | The device gate, before the resource runs |
 | Broker module import failed | 404 | `import_broker_module()`; the message is `Broker-specific module not found` |
 | Broker rejected the order | broker status | `place_order_with_auth()` forwards `res.status`, falling back to 500 |
 | Unhandled exception | 500 | `place_order_with_auth()` or the resource's outer `except` |

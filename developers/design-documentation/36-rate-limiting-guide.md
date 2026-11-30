@@ -8,7 +8,7 @@ Two properties of the current setup matter before reading the numbers below. `li
 
 ## Architecture Diagram
 
-<figure><img src="../../.gitbook/assets/diagram-rate-limiting-architecture.png" alt="Flask-Limiter flow: decorated routes keyed by caller IP, moving-window check against memory storage, 429 handling"><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/diagram-rate-limiting-architecture.png" alt="Flask-Limiter flow: decorated routes keyed by caller IP, with extra keys for Flow and strategy webhook tokens, MCP tokens and device sign-in (client address, device code, refresh token, signed-in user), moving-window check against memory storage, 429 handling"><figcaption></figcaption></figure>
 
 ## Rate Limit Categories
 
@@ -225,11 +225,13 @@ import requests
 import time
 
 def place_order_with_retry(order_data, max_retries=3):
+    # The API key goes in the JSON body. An Authorization: Bearer header is
+    # read only from a signed-in device, never as an API key.
+    body = {**order_data, 'apikey': api_key}
     for attempt in range(max_retries):
         response = requests.post(
             'http://localhost:5000/api/v1/placeorder',
-            json=order_data,
-            headers={'Authorization': f'Bearer {api_key}'}
+            json=body,
         )
 
         if response.status_code == 429:
@@ -285,6 +287,29 @@ def place_order_with_retry(order_data, max_retries=3):
 | `/strategy/webhook` | WEBHOOK_RATE_LIMIT | 100/min |
 
 `STRATEGY_RATE_LIMIT` is applied to the strategy management views in `blueprints/strategy_module.py` and `blueprints/chartink.py`, not to the webhook receivers. The Flow webhook receivers `/flow/webhook/<token>` and `/flow/webhook/<token>/<symbol>` are CSRF-exempt and share `WEBHOOK_RATE_LIMIT` through two `shared_limit` scopes in `blueprints/flow.py`: one keyed by caller IP and one keyed by webhook token.
+
+### Device Sign-in And Chart Sync Endpoints
+
+These limits are fixed in code, not environment variables. They do not key on `get_remote_address`, which is the same for every client behind the installers' nginx (gunicorn on a Unix socket): they use the device sign-in client-address resolver, a digest of the device code or refresh token, the signed-in user, or the device grant.
+
+| Endpoint | Key | Limit |
+|----------|-----|-------|
+| `GET /.well-known/openalgo-device` | Client address | 30/min |
+| `POST /oauth/device/code` | Client address; whole install | 10/min and 30/hr per address; 120/hr per install |
+| `POST /oauth/device/token`, device-code grant | Device-code digest; client address | 20/min; 120/min per address |
+| `POST /oauth/device/token`, refresh grant | Refresh-token digest | 10/min |
+| `POST /oauth/device/revoke` | Client address | 20/min |
+| `POST /devices/api/request/lookup` | Session user | 10/min, 50/hr |
+| `POST /devices/api/confirm-password` | Session user | 5/min |
+| `POST /devices/api/request/approve`, `deny` | Session user | 10/min |
+| `/devices/api/list`, sign-out routes | Session user | 30/min |
+| `GET /chart-sync/api/state` | Device grant, or session user | 60/min |
+| `PUT /chart-sync/api/state` (the web's save) | Session user | 60/min |
+| `GET /chart-sync/api/modules/<sha256>` | Device grant, or session user | 300/min |
+| `GET /chart-sync/api/instrument` | Device grant | 120/min |
+| `GET /chart-sync/api/summary` | Session user | 30/min |
+
+A signed-in device's `/api/v1` calls keep each endpoint's own limit. The refresh grant has no address or install-wide limit, so anonymous traffic can never cause a 429 for a valid refresh. See [56 Device Sign-in and Chart Sync](56-device-sign-in-and-chart-sync.md).
 
 ## Moving Window Strategy
 

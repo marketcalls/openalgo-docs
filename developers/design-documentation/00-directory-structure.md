@@ -36,7 +36,7 @@ openalgo/
 |-- data/                      Static seed data such as `qtyfreeze.csv`
 |-- db/                        Runtime SQLite and DuckDB files (not source)
 |-- log/                       Optional runtime log files (not source)
-|-- keys/                      Remote MCP OAuth signing keys (runtime, not source)
+|-- keys/                      Signing keys for Remote MCP and device sign-in (runtime, not source)
 |-- workspace/                 Gitignored personal scratch area
 `-- strategies/                User strategy scripts and runtime content
 ```
@@ -48,13 +48,14 @@ openalgo/
 | `restx_api/` | JSON/query parsing, Marshmallow validation, HTTP response | Broker-specific business rules |
 | `blueprints/` | Session-authenticated app APIs, webhooks, feature routes | Reusable broker execution logic |
 | `services/` | API-key verification, mode routing, normalized orchestration | Flask page rendering |
+| `utils/device_auth/` | Device sign-in: the `/api/v1` Bearer gate, tokens, scopes, client address, settings | Order or broker logic |
 | `broker/<key>/` | Broker authentication, request mapping, data transforms, streaming | Cross-broker product policy |
 | `database/` | Persistence models, migrations, queries, cache invalidation | HTTP contracts |
 | `sandbox/` | Simulated execution and account state | Live broker calls |
 
 ## Backend Inventory
 
-`restx_api/__init__.py` exposes 74 registered method/path pairs under `/api/v1`. Blueprint and service inventories change as features are added; read the source tree rather than using old fixed module counts. Public REST documentation is maintained in the [API reference](../../api-documentation/v1/README.md).
+`restx_api/__init__.py` exposes 77 registered method/path pairs under `/api/v1`, each mapped to a device sign-in permission or to "not for devices" in `utils/device_auth/api_scope_map.py`. Blueprint and service inventories change as features are added; read the source tree rather than using old fixed module counts. Public REST documentation is maintained in the [API reference](../../api-documentation/v1/README.md).
 
 The service directory currently includes order, account, market-data, option, calendar, Flow, Historify, messaging, charting, analytics, arbitrage, custom straddle, and scalping risk services. Use `rg --files services` for the live inventory instead of copying a long file list into architecture documents.
 

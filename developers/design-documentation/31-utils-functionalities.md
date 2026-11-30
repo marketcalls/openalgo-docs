@@ -33,8 +33,11 @@ utils/
 ├── plugin_loader.py          # Broker plugin and capability discovery
 ├── mcp_tool_registry.py      # MCP tool definitions and scopes
 ├── oauth_codes.py            # Remote MCP authorization codes
-├── oauth_keys.py             # Remote MCP signing keys
+├── oauth_keys.py             # Signing keys for Remote MCP and device sign-in
 ├── oauth_tokens.py           # Remote MCP access and refresh tokens
+├── jsonl_audit.py            # Bounded JSONL audit file helper (log/device_auth.jsonl)
+├── device_auth/              # Device sign-in: /api/v1 gate, tokens, scopes, client address, settings
+├── chart_sync/               # Chart sync: document scrubbing and the credential check
 ├── email_utils.py            # SMTP sending
 ├── email_debug.py            # SMTP diagnostics
 └── ngrok_manager.py          # Ngrok tunnel lifecycle

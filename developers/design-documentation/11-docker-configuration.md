@@ -168,7 +168,11 @@ Container /app/
 
 The maintained source is `start.sh` in the application repository. It prepares directories, generates/restores configuration for supported cloud deployments, runs registered upgrade migrations, and starts the market-data proxy separately from Gunicorn. Eventlet remains the default. When `.env` chooses gthread, it starts the supplied launcher with one worker, 64 request threads, graceful shutdown and proxy supervision.
 
-Both production workers require exactly one worker process. The proxy SUB socket binds the fixed loopback ZMQ endpoint; all broker, cache-invalidation and order-update publishers connect. Do not publish port 5555.
+Both production workers require exactly one worker process. The proxy SUB socket binds the fixed loopback ZMQ endpoint; all broker, cache-invalidation, order-update and device sign-out (`DEVICE_REVOKE`) publishers connect. Do not publish port 5555.
+
+### Device Sign-in Behind The Host's nginx
+
+Inside the container every connection arrives from the Docker bridge gateway, whoever the client is. The Docker installers publish the container on the host's `127.0.0.1` behind the host's nginx, so for them that gateway is the proxy: set **Trusted proxies** to `local,docker_gateway` on **Admin, Device sign-in, Advanced** (the installers write nothing to `.env` for it). Until then the gateway is untrusted and its address is classed `unknown`: every device approval counts as coming from a different network (the trader types the code), it is never counted toward the IP ban, and the app logs one WARNING naming the setting when device sign-in is prepared; the admin page names the gateway and offers the value with one button. See [56 Device Sign-in and Chart Sync](56-device-sign-in-and-chart-sync.md).
 
 For gthread, give the container at least 45 seconds to stop, allowing its 30-second drain plus cleanup. Desktop runners already configure this; Compose uses `stop_grace_period: 45s`. See [worker selection](../../getting-started/gthread-migration.md). A normal restart retains the existing image; rebuild/pull and recreate to apply new application code.
 
@@ -315,7 +319,7 @@ fi
 | `/app/db` | SQLite databases | Yes |
 | `/app/log` | Application logs | Recommended |
 | `/app/strategies` | User strategies | Optional |
-| `/app/keys` | Remote MCP OAuth signing keys | Yes when Remote MCP is enabled |
+| `/app/keys` | Signing keys shared by Remote MCP and device sign-in | Yes when Remote MCP or device sign-in is enabled |
 | `/app/tmp` | Numba, matplotlib and gunicorn scratch space | Yes |
 | `/app/.env` | Configuration (bind mount, not a named volume) | Yes |
 

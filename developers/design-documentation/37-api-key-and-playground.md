@@ -68,6 +68,12 @@ def upsert_api_key(user_id, api_key):
 
 `order_mode` is not written by `upsert_api_key()`. It falls back to the column default `'auto'` on insert and is changed only through `update_order_mode()`.
 
+### Signed-In Devices And Regeneration
+
+The encrypted copy has one more reader: the device sign-in gate (`utils/device_auth/api_gate.py`) decrypts it with `get_api_key_for_tradingview(username)` once per request from a signed-in phone or TV app and puts it into that request on the server, so every service runs exactly as for the API key while the device never sees the key. An account without an API key cannot approve a device, and its devices are refused with 403 until a key exists.
+
+Regenerating the key therefore does not sign devices out: the next device request uses the new key. The regenerate confirmation on the API Key page lists the devices that can trade and offers **Also sign out all devices**, which calls `POST /devices/api/sign-out-all`. See [56 Device Sign-in and Chart Sync](56-device-sign-in-and-chart-sync.md).
+
 ### API Key Verification
 
 <figure><img src="../../.gitbook/assets/diagram-apikey-verification-flow.png" alt="verify_api_key checks the invalid cache, then the verified cache, then Argon2-verifies against every stored hash and records failed attempts in InvalidAPIKeyTracker"><figcaption></figcaption></figure>
@@ -213,7 +219,7 @@ response = requests.post(
 )
 ```
 
-> **Note**: Header authentication with `X-API-KEY` is accepted only by the bot endpoints (`restx_api/telegram_bot.py` and `restx_api/whatsapp_bot.py`). The regular `/api/v1` trading and data endpoints take the key from the request body.
+> **Note**: Header authentication with `X-API-KEY` is accepted only by the bot endpoints (`restx_api/telegram_bot.py` and `restx_api/whatsapp_bot.py`). The regular `/api/v1` trading and data endpoints take the key from the request body. The only other header OpenAlgo reads on `/api/v1` is `Authorization: Bearer` from a signed-in device, and only when the request carries no API key at all; see [Bearer Tokens on /api/v1](../../api-documentation/v1/device-sign-in-api/bearer-tokens.md).
 
 ### TradingView Integration
 

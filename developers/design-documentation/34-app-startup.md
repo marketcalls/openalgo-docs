@@ -13,6 +13,7 @@
    - CSRF + limiter + CORS + CSP
    - security, traffic, latency, health hooks
    - React, RESTX, and feature blueprints
+   - device sign-in (always registered, right after RESTX)
    - optional Remote MCP
    - request guards, broker keepalive, order-update adapters
 4. setup_environment()
@@ -40,6 +41,12 @@ Cookie security is derived from `HOST_SERVER`: HTTPS deployments use secure cook
 When `frontend/dist` exists, the React blueprint is registered before REST/UI blueprints. Public REST is then registered and CSRF-exempted. Feature blueprints follow, with explicit CSRF exemptions for the broker OAuth callback, the Chartink/strategy/Flow webhooks, the broker postback endpoint, and the two health endpoints. `auth.logout` is deliberately not exempt: it revokes broker tokens and tears down the shared feed, so it keeps CSRF protection.
 
 Flask-RESTX documentation is deliberately disabled (`doc=False`). Startup does not register Swagger UI.
+
+## Device Sign-in
+
+`init_device_auth()` (`utils/device_auth/startup.py`) runs right after RESTX is registered and CSRF-exempted, before the Remote MCP block. It registers discovery, the `/oauth/device/*` machine endpoints (CSRF-exempt: a device holds no cookie), the `/devices/api/*` session API and the `/api/v1` Bearer gate on every install, whatever the admin switch says, so turning device sign-in on or off on Admin, Device sign-in needs no restart.
+
+It always creates the four device tables, and `oauth_signing_keys` where Remote MCP was never enabled. When device sign-in is on, it also prepares the signing key the two features share, retention, the Docker gateway check and this machine's own addresses. A failed preparation leaves the app running with device sign-in not ready (discovery says `server_not_ready`), logged once; saving it on again in the admin page retries. Chart sync's tables are created with the other databases during `setup_environment()`. See [56 Device Sign-in and Chart Sync](56-device-sign-in-and-chart-sync.md).
 
 ## Remote MCP Gate
 

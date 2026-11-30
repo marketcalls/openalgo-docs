@@ -48,10 +48,11 @@ Every schema change requires an idempotent upgrade script registered in `upgrade
 
 - API keys are verified with Argon2 plus `API_KEY_PEPPER`; retrievable key material and broker tokens are encrypted with Fernet-derived helpers.
 - Session routes retain CSRF protection except for reviewed broker callbacks, webhooks, broker postbacks, and health exemptions. `auth.logout` is deliberately kept under CSRF protection because it revokes broker tokens and tears down the shared feed.
-- Public `/api/v1` routes are CSRF-exempt because they authenticate with the OpenAlgo API key.
+- Public `/api/v1` routes are CSRF-exempt because they authenticate with the OpenAlgo API key, or with a signed-in device's Bearer token for which the gate supplies that key server-side. A new `/api/v1` resource must also be mapped to a device permission, or to "not for devices", in `utils/device_auth/api_scope_map.py`.
 - CORS, CSP, cookie security, proxy trust, IP bans, and rate limits are explicit configuration boundaries.
 - Secrets, tokens, and full sensitive arguments must not enter normal logs.
 - Remote MCP is opt-in, refuses debug mode, and enforces OAuth scopes for each tool.
+- Device sign-in is off until the admin turns it on, keeps its settings in the database rather than `.env`, and refuses any `/api/v1` endpoint it has not mapped.
 
 ## Failure Behavior
 

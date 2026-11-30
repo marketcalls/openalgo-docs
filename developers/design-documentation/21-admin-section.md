@@ -2,13 +2,13 @@
 
 ## Overview
 
-The Admin section provides system configuration and management capabilities including freeze quantity management, market holidays, market timings, and security monitoring.
+The Admin section provides system configuration and management capabilities including freeze quantity management, market holidays, market timings, diagnostics, Remote MCP, device sign-in for the mobile and TV apps, and security monitoring.
 
 `admin_bp` is registered with `url_prefix="/admin"` and now exposes JSON endpoints only. The former server-rendered page routes (`/admin/`, `/admin/freeze`, `/admin/holidays`, `/admin/timings`) are commented out in `blueprints/admin.py`; the pages themselves are React routes.
 
 ## Architecture Diagram
 
-<figure><img src="../../.gitbook/assets/diagram-admin-section-architecture.png" alt="React admin pages call admin_bp JSON endpoints under /admin/api, backed by openalgo.db tables, log files and .env"><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/diagram-admin-section-architecture.png" alt="Seven React admin screens, including Device sign-in, call admin_bp JSON endpoints under /admin/api through a login and rate-limit check, backed by openalgo.db tables (among them device_auth_settings), log files and .env"><figcaption></figcaption></figure>
 
 <figure><img src="../../.gitbook/assets/diagram-admin-section-monitoring-dashboards.png" alt="React /logs/security, /logs/traffic and /logs/latency pages backed by security_bp, traffic_bp and latency_bp over logs.db, latency.db and openalgo.db"><figcaption></figcaption></figure>
 
@@ -215,6 +215,20 @@ The setter route is `POST /settings/analyze-mode/<int:mode>`. Switching to Analy
 └────────────────────────────────┴─────────────┴─────────────────────────────────┘
 ```
 
+## Device Sign-in
+
+### Purpose
+Turn sign-in with a code for the OpenAlgo mobile and TV apps on or off, allow or stop devices trading, and set who may tell OpenAlgo a device's real address. React page: `/admin/device-sign-in` (`frontend/src/pages/admin/DeviceSignIn.tsx`).
+
+### API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/admin/api/device-sign-in` | The stored settings, the defaults, and the state: on and ready, `turned_off`, or not ready and why (`pepper_ok`, `preparation_failed`), the number of signed-in devices, and an untrusted Docker gateway |
+| PUT | `/admin/api/device-sign-in` | Save any of `enabled`, `write_enabled`, `trusted_proxies`, `client_ip_header`; CSRF-checked |
+
+The values are stored in the one-row `device_auth_settings` table in `openalgo.db`, never in `.env`, and apply at once, in this process and in the WebSocket proxy: nothing needs a restart. Defaults: `enabled` false (off on a fresh install and after an upgrade), `write_enabled` true, `trusted_proxies` `local`, `client_ip_header` `X-Real-IP`. A value the page cannot accept is refused with 400 and the `field` it concerns. Turning device sign-in on first prepares it (signing key, retention, Docker gateway check) and refuses the save when that fails or `API_KEY_PEPPER` is shorter than 32 characters. Turning it off closes every device's live feed and signs nobody out. Every change is written to `log/device_auth.jsonl` as `settings.changed`, with a WARNING line for Diagnostics. See [56 Device Sign-in and Chart Sync](56-device-sign-in-and-chart-sync.md).
+
 ## Other Admin API Endpoints
 
 All of these live under `/admin` and require a valid session.
@@ -340,6 +354,8 @@ def get_freeze_quantities():
 | `GET /admin/api/system/report` | 10/minute |
 | `POST /admin/api/mcp/kill-switch` | 10/minute |
 | `PUT /admin/api/mcp/settings` | 30/minute |
+| `GET /admin/api/device-sign-in` | `API_RATE_LIMIT` |
+| `PUT /admin/api/device-sign-in` | 30/minute |
 
 The shared limiter in `limiter.py` keys on `get_remote_address` with in-memory storage and a moving-window strategy.
 
@@ -355,6 +371,7 @@ frontend/src/pages/admin/
 ├── MarketTimings.tsx   # Market timings
 ├── Diagnostics.tsx     # System snapshot and probes
 ├── RemoteMcp.tsx       # Remote MCP clients, audit, kill switch, settings
+├── DeviceSignIn.tsx    # Device sign-in switch, trading, trusted proxies
 └── index.ts            # Barrel export
 ```
 
@@ -375,7 +392,10 @@ export const adminApi = {
   deleteHoliday: (id) => api.delete(`/admin/api/holidays/${id}`),
 
   getTimings: () => api.get('/admin/api/timings'),
-  updateTiming: (exchange, data) => api.put(`/admin/api/timings/${exchange}`, data)
+  updateTiming: (exchange, data) => api.put(`/admin/api/timings/${exchange}`, data),
+
+  getDeviceSignIn: () => api.get('/admin/api/device-sign-in'),
+  updateDeviceSignIn: (payload) => api.put('/admin/api/device-sign-in', payload)
 };
 ```
 
@@ -412,6 +432,8 @@ Secrets are never emitted as values. `config.secrets_present` reports set/not-se
 | `database/qty_freeze_db.py` | Freeze quantities |
 | `database/market_calendar_db.py` | Holidays/timings |
 | `database/settings_db.py` | Settings table |
+| `database/device_auth_db.py` | `device_auth_settings` and the device sign-in tables |
+| `utils/device_auth/settings.py` | Reading and saving the device sign-in settings |
 | `database/traffic_db.py` | Security tables |
 | `utils/security_middleware.py` | Request-time IP enforcement |
 | `frontend/src/pages/admin/` | React components |

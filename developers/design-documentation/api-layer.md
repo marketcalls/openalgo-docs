@@ -6,7 +6,7 @@ OpenAlgo separates the local application session from the broker session.
 
 1. The user authenticates to the self-hosted app with username/password and optional TOTP.
 2. The user selects a broker and completes that broker's auth flow, or resumes an existing valid broker token.
-3. External `/api/v1` clients use the OpenAlgo API key, which resolves the active broker token server-side.
+3. External `/api/v1` clients use the OpenAlgo API key, which resolves the active broker token server-side. A phone or TV app signed in through device sign-in sends a Bearer token instead, and the server substitutes the account's API key, so it resolves the same broker token. A device is linked to the OpenAlgo account, not to a browser or broker session.
 
 A broker token can expire while the app cookie remains valid. In that state the UI must offer broker reconnect rather than hard-logging the user out.
 
@@ -15,6 +15,8 @@ A broker token can expire while the app cookie remains valid. In that state the 
 `blueprints/auth.py` owns setup, password login, TOTP promotion, session status, password changes, and logout. Successful login can resume an existing broker session through `_try_resume_broker_session`; otherwise it sends the user to broker selection.
 
 When login TOTP is required, the password step stores a short-lived `pending_totp_user` rather than establishing `session["user"]`. A correct `/auth/login/totp` request promotes it to an authenticated session and records `totp_verified_at` for sensitive downstream authorization such as Remote MCP write consent.
+
+A completed login also stamps `password_verified_at`, which the device approval page (`/device`) needs within the last 10 minutes. When that page sent a signed-out browser to `/login`, the login returns to `/device` with the code kept in `sessionStorage` (`frontend/src/lib/deviceReturn.ts`) instead of going to broker selection; `/device` is the only such return target, so it is not an open redirect. Approving a device needs an OpenAlgo sign-in, not a broker login.
 
 ## Broker Discovery And Auth
 
@@ -41,7 +43,7 @@ Only one broker is active for the installation. A successful new login ends the 
 
 ## Multi-Session Model
 
-OpenAlgo allows up to five active app sessions for the single configured user. A new row replaces an existing row for the same username and IP; at the cap, the oldest row is removed. Every device shares the installation's one active broker session and server-side market-data feed.
+OpenAlgo allows up to five active app sessions for the single configured user. A new row replaces an existing row for the same username and IP; at the cap, the oldest row is removed. Every browser session shares the installation's one active broker session and server-side market-data feed.
 
 The SPA polls `/auth/session-status`. That route refreshes the current `active_sessions.last_seen` at most once every 30 seconds and reports the current active-session count.
 
@@ -62,10 +64,11 @@ It intentionally preserves the app session. Protected dashboard APIs can then re
 
 ## Revocation Events
 
-- Logout after broker login ends the shared broker session and clears its active device sessions; pre-broker logout revokes the pre-broker sign-in without ending devices on the active broker session.
+- Logout after broker login ends the shared broker session and clears its active browser sessions; pre-broker logout revokes the pre-broker sign-in without ending the browser sessions on the active broker session.
 - Daily session-expiry handling revokes broker access according to configuration.
-- Password change clears every active app session, emits `force_logout`, and clears the current cookie.
-- Unchanged multi-device broker resume preserves the shared feed.
+- Password change clears every active app session, emits `force_logout`, clears the current cookie, and signs out every signed-in device (the mobile and TV apps).
+- Unchanged multi-session broker resume preserves the shared feed.
+- None of the logout, broker logout or daily expiry paths sign out a signed-in device; see [56 Device Sign-in and Chart Sync](56-device-sign-in-and-chart-sync.md).
 
 See [40 Logout And Session Lifecycle](40-logout-and-session-expiry.md) for the expiry and heartbeat state machine.
 

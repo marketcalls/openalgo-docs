@@ -1,6 +1,6 @@
 # OpenAlgo Design Documentation
 
-This directory describes the implemented architecture of the current OpenAlgo source tree. OpenAlgo is a self-hosted, single-user trading application with a Flask/Flask-RESTX backend, React 19 frontend, broker plugins, a separate WebSocket proxy, sandbox execution, hosted strategies, Flow automation, portfolio analytics, chart trading, and optional local or remote MCP access.
+This directory describes the implemented architecture of the current OpenAlgo source tree. OpenAlgo is a self-hosted, single-user trading application with a Flask/Flask-RESTX backend, React 19 frontend, broker plugins, a separate WebSocket proxy, sandbox execution, hosted strategies, Flow automation, portfolio analytics, chart trading, device sign-in for the mobile and TV apps, and optional local or remote MCP access.
 
 The current inventory is 39 broker plugins, including Dhan Sandbox and Delta Exchange for crypto derivatives. Each has a `plugin.json`. Broker capabilities are metadata-driven; a plugin's presence does not imply every optional broker operation is supported.
 
@@ -39,6 +39,7 @@ The current inventory is 39 broker plugins, including Dhan Sandbox and Delta Exc
 | [47 SMTP Configuration](47-smtp-configuration.md) | Mail configuration and diagnostics |
 | [48 Password Reset](48-password-reset.md) | Reset flow and password change revocation |
 | [50 TOTP Configuration](50-totp-configuration.md) | Per-purpose two-factor policy |
+| [56 Device Sign-in and Chart Sync](56-device-sign-in-and-chart-sync.md) | Mobile and TV app sign-in with a code, Bearer tokens on `/api/v1` and the WebSocket, chart setup for devices |
 
 ## Trading, Data, And Automation
 
@@ -82,7 +83,7 @@ The current inventory is 39 broker plugins, including Dhan Sandbox and Delta Exc
 | [11 Docker](11-docker-configuration.md) | Container build and compose runtime |
 | [12 Ubuntu Server](12-ubuntu-server-installation.md) | Host deployment |
 | [16 Centralized Logging](16-centralized-logging.md) | Python logs and file retention |
-| [21 Admin Section](21-admin-section.md) | Runtime and Remote MCP administration |
+| [21 Admin Section](21-admin-section.md) | Runtime, Remote MCP and device sign-in administration |
 | [22 Log Section](22-log-section.md) | Order and analyzer log views |
 | [25 Latency Monitor](25-latency-monitor.md) | API timing data |
 | [26 Traffic Logs](26-traffic-logs.md) | Request telemetry and ban support |
