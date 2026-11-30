@@ -15,15 +15,20 @@ All projects in the Mini FOSS Universe are community-driven and built with real-
 
 ***
 
-### Core Project
+### Core Projects
 
-| Component            | Repository                                                                         |
-| -------------------- | ---------------------------------------------------------------------------------- |
-| **OpenAlgo Core**    | [https://github.com/marketcalls/openalgo](https://github.com/marketcalls/openalgo) |
+OpenAlgo comes in two builds of the same platform. Both are core, and you can run either one.
 
-**OpenAlgo Core** is the central heartbeat of the ecosystem, powering the API service, authentication, routing, and platform logic.\
+| Component                              | Repository                                                                                         |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| **OpenAlgo Web** (Python, Flask)       | [https://github.com/marketcalls/openalgo](https://github.com/marketcalls/openalgo)                 |
+| **OpenAlgo Desktop** (Rust, Tauri)     | [https://github.com/marketcalls/openalgo-desktop](https://github.com/marketcalls/openalgo-desktop) |
+
+**OpenAlgo Web** is the self-hosted platform, written in Python with Flask, that you run on your own server: the broker API, authentication, strategies, charts and sandbox mode.\
 \
-All SDKs, libraries, and integrations interact with the API endpoints exposed by OpenAlgo Core.
+**OpenAlgo Desktop** is the same platform as a desktop app for Windows, macOS and Linux, with a Rust backend in Tauri around the same React interface. There is no server to set up and no Python to install.\
+\
+Both serve the same API v1 (`/api/v1`) and the same WebSocket, so every SDK, library and integration below works with either one.
 
 ***
 
@@ -90,10 +95,10 @@ These libraries and tools extend OpenAlgo support to popular trading platforms, 
 | **OpenGreeks**         | [https://github.com/marketcalls/opengreeks](https://github.com/marketcalls/opengreeks)               |
 | **OpenBull**           | [https://github.com/marketcalls/openbull](https://github.com/marketcalls/openbull)                   |
 
-Two features also ship inside OpenAlgo Core itself:
+Two features also ship inside OpenAlgo Web itself:
 
-* **MCP.** Core ships its own Model Context Protocol server at `mcp/mcpserver.py`, with a local stdio transport and an optional OAuth-protected remote HTTP transport. The separate `openalgo-mcp` repository is the older standalone server and its documentation. Prefer the built-in one, and see [MCP](mcp/README.md).
-* **Historify.** Core ships Historify as a built-in DuckDB history store at `/historify`. The standalone `historify` repository is the separate full-stack application. See [Historify](new-features/historify.md).
+* **MCP.** OpenAlgo Web ships its own Model Context Protocol server at `mcp/mcpserver.py`, with a local stdio transport and an optional OAuth-protected remote HTTP transport. The separate `openalgo-mcp` repository is the older standalone server and its documentation. Prefer the built-in one, and see [MCP](mcp/README.md).
+* **Historify.** OpenAlgo Web ships Historify as a built-in DuckDB history store at `/historify`. The standalone `historify` repository is the separate full-stack application. See [Historify](new-features/historify.md).
 
 ***
 
