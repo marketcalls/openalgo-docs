@@ -2,7 +2,7 @@
 
 ## Overview
 
-Master contracts contain symbol mappings between OpenAlgo's standardized format and broker-specific formats. They are downloaded at most once per day, on broker login, and cached in the `symtoken` table plus an in-memory cache for fast symbol resolution.
+Master contracts contain symbol mappings between OpenAlgo's standardized format and broker-specific formats. They are downloaded on broker login, refreshed once at the daily cutoff when the day's first download came before it, and cached in the `symtoken` table plus an in-memory cache for fast symbol resolution.
 
 ## Architecture Diagram
 
@@ -13,18 +13,21 @@ Master contracts contain symbol mappings between OpenAlgo's standardized format 
 ### 1. Trigger on Broker Login
 
 ```python
-# utils/auth_utils.py - inside handle_auth_success(...)
+# utils/auth_utils.py - called by handle_auth_success(...) once the login has committed
 
-def handle_auth_success(auth_token, user_session_key, broker, feed_token=None, user_id=None):
-    init_broker_status(broker)
-
-    # Smart download: skip the download if cached data is still valid for today
+def start_master_contract_for_login(broker):
     should_download, reason = should_download_master_contract(broker)
 
     if should_download:
-        Thread(target=async_master_contract_download, args=(broker,), daemon=True).start()
+        # Background thread; refused while a download for this broker runs
+        try_start_master_contract_download(broker, reset_status=True)
+    elif symbols_already_loaded(broker):
+        # The memory cache already holds this broker's symbols for the
+        # session: keep them, and run only the sandbox catch-up
+        ...
     else:
-        Thread(target=load_existing_master_contract, args=(broker,), daemon=True).start()
+        # Background thread: mark ready from symtoken and load the memory cache
+        try_start_cached_master_contract_load(broker)
 ```
 
 ### 2. Background Download
@@ -293,10 +296,19 @@ def get_symbol(symbol, exchange):
 
 ## Daily Refresh
 
-There is no cron job. The refresh is login driven: `should_download_master_contract(broker)`
+The refresh is driven by logins and by one timer. `should_download_master_contract(broker)`
 in `utils/auth_utils.py` compares the last successful download against a per day cutoff
 time, so the first login after the cutoff downloads fresh data and every later login on the
 same day reuses the cached symbols.
+
+A download that finishes before the cutoff (a login at 07:46 IST, say) schedules a refresh
+at the cutoff itself (`schedule_cutoff_refresh`), which runs before the market opens if the
+broker is still logged in. Without it, the next login after the cutoff, often a second device
+resuming the session during market hours, downloaded the contract again and held the server
+for close to a minute. The app schedules the same refresh when it starts, for a download made
+earlier that day. A login still downloads when it finds a contract from before the cutoff
+(the app restarted after the cutoff, or the refresh at the cutoff failed): a stale symbol list
+for the whole day costs more than one slow minute.
 
 ### Cutoff Configuration
 
@@ -321,7 +333,10 @@ def should_download_master_contract(broker):
 ```
 
 When the download is skipped, `load_existing_master_contract(broker)` marks the status
-ready from the existing `symtoken` rows instead.
+ready from the existing `symtoken` rows and loads them into the memory cache. A login whose
+broker's symbols the memory cache already holds for the session (`symbols_already_loaded`:
+a second device, or any later login that day) keeps them instead of rebuilding the same
+cache, which took several seconds of the server.
 
 ## Key Files Reference
 
