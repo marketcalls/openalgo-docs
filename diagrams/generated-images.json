@@ -518,14 +518,16 @@
       "source": "diagrams/master-contract-download-flow.html",
       "prompt": "diagrams/prompts/master-contract-download-flow.txt",
       "image": ".gitbook/assets/diagram-master-contract-download-flow.png",
-      "provider": "built-in image generator",
-      "model_version": "unverified",
-      "generated_on": "2026-11-06",
-      "source_sha256": "53addde3d2647e0f6c3d28731f6ef38b5e283739abb3c37426ecc5d37a8268eb",
-      "image_sha256": "cd440c49b2e2a2a42baa4626f04e9eaf2828e64da40513032566d3c7a42a07c5",
+      "provider": "fal.ai",
+      "model_version": "openai/gpt-image-2.6/sunburst/text-to-image",
+      "generated_on": "2026-12-01",
+      "source_sha256": "bbe3172c4d157196fbaa43cbbb40a3f3760b7745a881df11aa795195198ef032",
+      "image_sha256": "03541e1bdd708d59049cc7114ee06bf9e351cae21e5fa496c768ae78c89f8fe4",
       "visual_qa": "passed",
-      "qa_notes": "Regenerated once to correct duplicate-start routing. Checked force bypass, stale download, fresh-login reuse, fresh-API skip, broker HTTP, storage, cache/strategy restore, sandbox catch-up and status errors.",
-      "prompt_sha256": "1bd10792efc8c7d1a4285ce3fdb71d7b63e9139e0ad5f6bc7f70ce50921e0a99"
+      "qa_notes": "Generated four times. The first ended the cutoff arrow on Skipped and added an arrow into Freshness check; the second dropped the login arrow into Freshness check; the third was correct but set one word in italics and letter-spaced another; the fourth is accepted. Checked all eleven cards and every arrow against the prompt at full size, and the smallest labels at 2x: both login arrows (to Freshness check and force=true), the cutoff refresh into Freshness check, out of date, already in memory, not in memory, fresh API to Skipped (its only arrow), HTTP, rows + status, download and reuse into Load into memory, and both paths into Sandbox catch-up.",
+      "prompt_sha256": "8bca3345a5ec309ca6f2352d6645dcafe161960894c3f482b24fc48f51f17b45",
+      "replaces_sha256": "cd440c49b2e2a2a42baa4626f04e9eaf2828e64da40513032566d3c7a42a07c5",
+      "regeneration_note": "Whole image regenerated for OpenAlgo b6217a0d8 (issue #2533): a download that finishes before the cutoff schedules a refresh at the cutoff (new card \"Refresh at the cutoff\"), and a login whose symbols are already in memory keeps them (new card \"Keep loaded symbols\"). 1920x1280, quality high, reasoning effort high."
     },
     {
       "slug": "mcp-remote-oauth-flow",

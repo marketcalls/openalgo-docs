@@ -47,19 +47,26 @@ for (const record of records) {
     const imageHash = hash(png);
     if (imageHashes.has(imageHash)) failures.push(`${slug}: duplicate image content`);
     imageHashes.add(imageHash);
-    // Two kinds of record. The original set came from a built-in generator
+    // Three kinds of record. The original set came from a built-in generator
     // whose model version is not exposed. A later change to one label is a
     // masked edit through a named model: it records that model, the image it
-    // was made from and the rectangle that changed.
+    // was made from and the rectangle that changed. A change that adds or
+    // removes a card, an arrow or a branch regenerates the whole image through
+    // a named model: it records that model and the image it replaced.
     const builtIn = record.provider === 'built-in image generator'
       && record.model_version === 'unverified';
-    const labelEdit = record.provider === 'fal.ai'
-      && typeof record.model_version === 'string' && record.model_version.includes('/')
+    const namedModel = record.provider === 'fal.ai'
+      && typeof record.model_version === 'string' && record.model_version.includes('/');
+    const labelEdit = namedModel
       && /^[0-9a-f]{64}$/.test(record.edit_of_sha256 ?? '')
       && Array.isArray(record.edit_region) && record.edit_region.length === 4
       && record.edit_region.every(Number.isInteger)
       && Boolean(record.edit_note?.trim());
-    if (!builtIn && !labelEdit) {
+    const regenerated = namedModel
+      && /^[0-9a-f]{64}$/.test(record.replaces_sha256 ?? '')
+      && record.edit_region === undefined && record.edit_of_sha256 === undefined
+      && Boolean(record.regeneration_note?.trim());
+    if (!builtIn && !labelEdit && !regenerated) {
       failures.push(`${slug}: generator provenance does not match this image set`);
     }
     if (record.visual_qa !== 'passed' || !record.qa_notes?.trim()) {

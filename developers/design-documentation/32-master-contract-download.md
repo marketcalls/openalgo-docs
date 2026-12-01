@@ -6,7 +6,7 @@ Master contracts contain symbol mappings between OpenAlgo's standardized format 
 
 ## Architecture Diagram
 
-<figure><img src="../../.gitbook/assets/diagram-master-contract-download-flow.png" alt="Master contract download: login or Force Download triggers, a check for a missing or stale symbol list (first run, broker change, new day or a download before the 08:00 IST cutoff, 00:00 UTC for crypto), background thread running the broker master_contract_db, symtoken, status table and memory cache"><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/diagram-master-contract-download-flow.png" alt="Master contract download: a login, Force Download or the refresh at the cutoff leads to a check for a missing or stale symbol list (first run, broker change, new day or a download before the 08:00 IST cutoff, 00:00 UTC for crypto). A stale list is downloaded in a background thread into symtoken and the memory cache, a login whose symbols are already in memory keeps them, and a download that finishes before the cutoff schedules the refresh at the cutoff"><figcaption></figcaption></figure>
 
 ## Download Process
 

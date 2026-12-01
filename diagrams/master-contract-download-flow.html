@@ -16,11 +16,16 @@
   <div class="title">
     <div class="eyebrow">Master contract download</div>
     <h1>Fresh symbols once a day, reused the rest of the time</h1>
-    <p style="max-width:1100px">When you log in (or press Force Download), OpenAlgo checks whether today's symbol list (after the 8 AM cutoff) is already saved. If not, it downloads it from your broker in the background, stores it and loads it into memory for fast order lookups.</p>
+    <p style="max-width:1100px">When you log in (or press Force Download), OpenAlgo checks whether today's symbol list (after the 8 AM cutoff) is already saved. If not, it downloads it from your broker in the background, stores it and loads it into memory for fast order lookups. A download made before the cutoff is refreshed at the cutoff, before the market opens, and a login that finds the symbols already in memory keeps them.</p>
   </div>
 
   <div class="mg">
     <!-- row 1: outside world and storage above the worker -->
+    <div class="r4 node app stack" id="cutoff" style="grid-column:1; grid-row:4">
+      <div class="ic" data-icon="alarm-clock"></div>
+      <div class="tx"><b>Refresh at the cutoff</b><span>set when a download finishes before the cutoff, or at app start; downloads only if still out of date</span>
+        <div class="chips"><span class="chip">schedule_cutoff_<wbr>refresh()</span></div></div>
+    </div>
     <div class="node broker r1" id="bapi" style="grid-column:4; grid-row:1">
       <div class="ic" data-icon="radio-tower"></div>
       <div class="tx"><b>Your broker</b><span>instrument file or API</span></div>
@@ -68,7 +73,7 @@
       <div class="n">3</div>
       <div class="node service stack" id="norm">
         <div class="ic" data-icon="list-checks"></div>
-        <div class="tx"><b>Tidy and record</b><span>fix derivative underlyings, then status: success, symbol count, download stats</span>
+        <div class="tx"><b>Tidy and record</b><span>fix derivative underlyings, then status: success, symbol count, download stats; finished before the cutoff, schedule the refresh at the cutoff</span>
           <div class="chips"><span class="chip">normalize_derivative_<wbr>underlyings()</span></div></div>
       </div>
     </div>
@@ -79,14 +84,14 @@
       <div class="tx"><b>You log in to your broker</b><span>session saved, broker status reset</span>
         <div class="chips"><span class="chip">handle_auth_success()</span></div></div>
     </div>
-    <div class="node service hero stack" id="decide" style="grid-column:2; grid-row:3"><i class="anc" id="decT" style="left:82%;top:0"></i>
+    <div class="node service hero stack" id="decide" style="grid-column:2; grid-row:3"><i class="anc" id="decT" style="left:82%;top:0"></i><i class="anc" id="decB" style="left:30%;bottom:0"></i><i class="anc" id="decBR" style="left:85%;bottom:0"></i><i class="anc" id="decBL" style="left:8%;bottom:0"></i>
       <div class="ic" data-icon="calendar-clock"></div>
       <div class="tx"><b>Symbols out of date?</b><span>yes if first run, broker changed, new day, or last download was before the 08:00 IST cutoff (00:00 UTC for crypto)</span>
         <div class="chips"><span class="chip">MASTER_CONTRACT_<wbr>CUTOFF_TIME</span><span class="chip">should_download_<wbr>master_contract()</span></div></div>
     </div>
     <div class="node service stack" id="load" style="grid-column:4; grid-row:3">
       <div class="ic" data-icon="archive-restore"></div>
-      <div class="tx"><b>Reuse saved symbols</b><span>login path only: mark ready from existing rows</span>
+      <div class="tx"><b>Reuse saved symbols</b><span>login path, symbols not yet in memory: mark ready from existing rows</span>
         <div class="chips"><span class="chip">load_existing_<wbr>master_contract()</span></div></div>
     </div>
     <div class="step" style="--c:var(--service); grid-column:5; grid-row:3">
@@ -111,9 +116,14 @@
       <div class="ic" data-icon="circle-slash"></div>
       <div class="tx"><b>Nothing downloaded</b><span>API call without force returns status: skipped</span></div>
     </div>
-    <div class="r4 note" style="grid-column:4; grid-row:4; max-width:none">
+    <div class="r4 node service" id="keep" style="grid-column:4; grid-row:4">
+      <div class="ic" data-icon="check-circle"></div>
+      <div class="tx"><b>Keep loaded symbols</b><span>login path, memory cache already holds this broker: nothing reloaded</span>
+        <div class="chips"><span class="chip">symbols_already_<wbr>loaded()</span></div></div>
+    </div>
+    <div class="note" style="grid-column:1 / 7; grid-row:5; max-width:none">
       <span data-icon="lightbulb"></span>
-      <div>Force Download never reuses saved symbols: with force = true it always downloads, without it an up-to-date list is simply skipped.</div>
+      <div>Force Download never reuses saved symbols: with force = true it always downloads, without it an up-to-date list is simply skipped. A download before the cutoff is refreshed at the cutoff, before the market opens.</div>
     </div>
     <div class="r4 node data" id="status" style="grid-column:5 / 7; grid-row:4">
       <div class="ic" data-icon="activity"></div>
@@ -135,8 +145,11 @@
   connect('force', 'decide', { color: 'app', label: 'force = false', from: 'bottom', to: 'top', bend: 50 })
   connect('login', 'decide', { color: 'app', from: 'right', to: 'left' })
   connect('decT', 'dlL', { color: 'service', label: 'out of date', from: 'top', to: 'left', bend: 70 })
-  connect('decide', 'load', { color: 'service', label: 'fresh, login', from: 'right', to: 'left' })
-  connect('decide', 'skipped', { color: 'muted', label: 'fresh, API call', from: 'bottom', to: 'top' })
+  connect('decide', 'load', { color: 'service', label: 'fresh, login, not in memory', from: 'right', to: 'left' })
+  connect('decBR', 'keep', { color: 'service', label: 'fresh, login, already in memory', from: 'bottom', to: 'left' })
+  connect('decB', 'skipped', { color: 'muted', label: 'fresh, API call', from: 'bottom', to: 'top' })
+  connect('cutoff', 'decBL', { color: 'app', label: 'at the cutoff, if still logged in', from: 'top', to: 'bottom' })
+  connect('keep', 'catchup', { color: 'service', label: 'cache kept as is', from: 'right', to: 'bottom' })
   connect('dl', 'bmod', { color: 'service' })
   connect('bmodL', 'bapi', { color: 'broker', label: 'HTTP', both: true, from: 'top', to: 'bottom' })
   connect('bmodR', 'sym', { color: 'data', label: 'write rows', from: 'top', to: 'bottom' })
