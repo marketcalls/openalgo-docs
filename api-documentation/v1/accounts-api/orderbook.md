@@ -126,8 +126,8 @@ curl -X POST http://127.0.0.1:5000/api/v1/orderbook \
 | Status | Description |
 |--------|-------------|
 | complete | Order fully executed |
-| open | Order pending execution |
-| pending | Trigger order waiting |
+| open | Order working at the exchange, not yet filled |
+| trigger pending | An SL or SL-M order waiting for its trigger price, as some brokers report it. Treat it as working, the same as `open` |
 | rejected | Order rejected |
 | cancelled | Order cancelled |
 

@@ -93,16 +93,28 @@ curl -X POST http://127.0.0.1:5000/api/v1/orderstatus \
 | Status | Description |
 |--------|-------------|
 | complete | Order fully executed |
-| open | Order pending execution |
-| pending | Trigger order waiting for activation |
+| open | Order working at the exchange, not yet filled |
+| trigger pending | An SL or SL-M order waiting for its trigger price, as some brokers report it |
 | rejected | Order rejected by exchange |
 | cancelled | Order cancelled by user |
+
+Depending on the broker, an SL or SL-M order waiting for its trigger price is
+reported as `open` or as `trigger pending`. Both mean the order is still
+working and can be modified or cancelled, so a strategy that waits for an
+order to finish should treat the two alike:
+
+```python
+WORKING = ("open", "trigger pending")
+status = client.orderstatus(order_id=order_id, strategy="Python")["data"]["order_status"]
+if status in WORKING:
+    print("Order still working")
+```
 
 ## Notes
 
 - Use this endpoint to track order execution status
 - The response's `data` object is the matching entry from the order book, with `average_price` added. Any additional field a broker's order-book mapper emits therefore appears here too.
-- `average_price` is filled in from the trade book **only** when `order_status` is `complete`. For open, pending, rejected, and cancelled orders it is `0.0`, including partially filled orders.
+- `average_price` is filled in from the trade book **only** when `order_status` is `complete`. For open, trigger pending, rejected, and cancelled orders it is `0.0`, including partially filled orders.
 - If no order matches the given `orderid`, the response is an error, not a success with an empty `data`
 - Timestamps are in IST (Indian Standard Time)
 
