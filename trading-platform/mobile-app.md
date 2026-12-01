@@ -7,13 +7,18 @@ key. It is a **frontend only** application: it holds no broker credentials of
 its own, stores no data centrally, and talks only to your server.
 
 * Repository: [marketcalls/openalgo-mobile](https://github.com/marketcalls/openalgo-mobile)
-* Latest release: [0.2.0](https://github.com/marketcalls/openalgo-mobile/releases/tag/v0.2.0) (30 November 2026), an Android APK
+* Latest release: [0.3.0](https://github.com/marketcalls/openalgo-mobile/releases/tag/v0.3.0) (2 December 2026), an Android APK
 * Built with React Native and Expo for Android and iPhone. The iPhone build is not distributed yet.
 * Works with OpenAlgo 2.0.3.7 or later, with device sign-in turned on. OpenAlgo Desktop is recognised but cannot sign in yet: see [OpenAlgo Desktop](#openalgo-desktop).
 * Licence: AGPL-3.0
 
-Version 0.2.0 adds a Kite-style watchlist and instrument sheet, GTT, the chart
-with your OpenAlgo web chart setup, the Option Chain and 18 tools. It replaces
+Version 0.3.0 makes the chart use the whole screen, gives symbol search category
+tabs and a watchlist toggle on each row, and moves the chart's one-tap quantity
+to **Account**. If you use 0.2.0, see
+[Upgrading from 0.2.0](#upgrading-from-0.2.0).
+
+Version 0.2.0 added a Kite-style watchlist and instrument sheet, GTT, the chart
+with your OpenAlgo web chart setup, the Option Chain and 18 tools, and replaced
 API key sign-in with device sign-in. If you use 0.1.0, see
 [Upgrading from 0.1.0](#upgrading-from-0.1.0).
 
@@ -28,6 +33,7 @@ API key sign-in with device sign-in. If you use 0.1.0, see
 | **Watchlists** | Your lists as tabs, with a **Search & add** bar that shows the list's count. Sort as added, A to Z, % change, LTP or exchange; group symbols inside a list. Each row shows the symbol and exchange, the LTP and the day's change, and a marker with the quantity when you hold the symbol or have a position in it. The lists are kept on your phone |
 | **Instrument sheet** | Tap a row for a sheet you can drag up, with large **BUY** and **SELL**, **View chart**, **Option chain**, **Create GTT**, market depth and the quote details |
 | **Index strip** | Stays above the lists, and can be collapsed |
+| **Symbol search** | Category tabs (**All**, **Stocks**, **Futures**, **Options**, **Indices**, **Commodities**, **Currency**) filter one search on the phone, so switching tabs asks your server nothing new. An instrument can be in two tabs: an MCX future is in Futures and Commodities. A toggle on each row adds the instrument to your current watchlist (a plus) or removes it (a tick) there and then; when the list is full, search says "This list is full". Tapping the row itself does what it did before. From the chart's symbol, a pick changes that chart in place |
 
 ### Trading
 
@@ -36,15 +42,27 @@ API key sign-in with device sign-in. If you use 0.1.0, see
 | **Order ticket** | Opens on LIMIT at the last price. A one-time notice appears before your first LIVE order |
 | **Review before every order** | The review shows whether your server is in **LIVE** or **ANALYZE** mode, and the app checks the mode again just before sending |
 | **GTT** | A single trigger, or OCO (target and stop-loss), with a review that shows LIVE or ANALYZE. **Orders** has a **GTT** segment with status, modify and cancel. The app offers GTT where your server and broker support it |
-| **One-tap chart trading** | Off by default (**Account**, **One-tap trading**). When it is on, BUY and SELL on the chart send a MARKET order at once, with no review, in the product and quantity you set for each segment |
+| **One-tap chart trading** | Off by default (**Account**, **One-tap trading**). When it is on, BUY and SELL on the chart send a MARKET order at once, with no review, in the product you set for each segment. BUY and SELL use the quantity set in **Account**, **One-tap trading** for the segment: shares on equity, lots on a derivative exchange. With one-tap off, the order ticket opens with that quantity, to change there |
 | **Live orders** | They no longer ask for a fingerprint or face check. The review, the mode check and the app lock stay |
 | **LIVE/ANALYZE mode** | The switch is on OpenAlgo web. A signed-in phone shows the mode but does not change it |
 
 ### Chart
 
-* The OpenAlgo chart with its standard indicators, drawings, intervals and chart types.
+* The OpenAlgo chart with its standard indicators, drawings, intervals and chart types, and it **fills the screen**, from the top of the screen down to one bar at the bottom.
+* **The price line** over the plot's top left: **Back**, the instrument, the last price and the day's change, green when it is up and red when it is down. Small chips follow: **LIVE** or **ANALYZE** once the app knows your server's mode, and **One-tap** (with its product, such as **One-tap · MIS**) while one-tap is on. The chips only show: one-tap is still switched in **Account**, **One-tap trading**. Only Back takes a touch; a pan, a pinch or a long press that starts on the line is the chart's.
+* **The bar** at the bottom: **symbol · interval**, **Draw**, **Indicators**, **BUY**, **SELL** and **More**.
+  * Tap the **symbol** to search for another one: your pick changes this chart in place.
+  * Tap the **interval** for the interval sheet.
+  * On a phone under 400 dp wide, or with large text, Draw, Indicators and More show as icons. BUY and SELL always keep their words, and nothing in the bar scrolls sideways.
+* **The interval sheet** has date ranges `1D 5D 1M 3M 6M YTD 1Y 5Y All` across its top; **Favourites** (your OpenAlgo web chart's interval favourites when chart sync is on, otherwise 1 minute, 5 minutes, 15 minutes, 1 hour and 1 day); and every interval your server offers, grouped as Seconds, Minutes, Hours, Days, Weeks and Months. A star on any interval adds it to Favourites or takes it off. Stars are kept only while the app is open.
+* **Draw** shows the drawing tools. They stay out until you press **Draw** again, so a line you just drew can still be undone.
+* **Indicators** opens the chart's indicator picker.
+* **More** holds the **chart type** (the current one ticked), the chart's **Settings**, **Objects** and **Go to date**, **Market depth** for anything tradeable, and the chart setup line.
+* **The time left in the bar** shows on the price scale, under the last price.
+* **BUY and SELL** show only on a chart that is ready, for an instrument that takes orders (never an index). With one-tap off, the order ticket opens on LIMIT at the last price. With one-tap on, a MARKET order goes at once, with no review. Two taps less than 120 ms apart count as one. The quantity comes from **Account**, **One-tap trading**; the chart no longer has a lots chip.
 * Your open orders and positions are drawn on the chart. Long-press a price to start an order there.
-* **Chart sync.** With the **Charts** permission, the phone reads the chart setup saved on the OpenAlgo web's `/trading` each time the app opens: the studies and their settings, the chart settings and the drawings, OpenScript studies included. It only reads: nothing on the phone is written back to the web. A study added or a line drawn on the phone lasts until the app is opened again. A line under the chart's header says "Chart setup comes from OpenAlgo web"; tap it to see anything the phone left out, and why. Custom JavaScript indicators stay on the web. See [Chart Sync for Phone and TV](../new-features/chart-sync.md).
+* The first load of a chart reaches back as far as OpenAlgo web's: 60 days at 15 minutes, 180 days at an hour and 3 years on daily, so long studies such as HalfTrend and EMA 200 draw across the chart.
+* **Chart sync.** With the **Charts** permission, the phone reads the chart setup saved on the OpenAlgo web's `/trading` each time the app opens: the studies and their settings, the chart settings and the drawings, OpenScript studies included. It only reads: nothing on the phone is written back to the web. A study added or a line drawn on the phone lasts until the app is opened again. **More** has the chart setup line, "Chart setup comes from OpenAlgo web"; tap it to see anything the phone left out, and why. Custom JavaScript indicators stay on the web. See [Chart Sync for Phone and TV](../new-features/chart-sync.md).
 
 ### Option Chain and tools
 
@@ -65,6 +83,8 @@ API key sign-in with device sign-in. If you use 0.1.0, see
 
 ### Known limits
 
+* The app is portrait only.
+* Search shows the server's first 500 matches, and each tab lists its first 100 of them. For a short query the 500 can all be in other categories, so a tab can be empty: type more of the name. An instrument on an exchange no tab names (such as CRYPTO, NCDEX or GLOBAL_INDEX) is under **All**.
 * Watchlists from OpenAlgo web are not in the app. The app's watchlists are kept on the phone (and in Backup).
 * Strategies saved on OpenAlgo web do not appear in Strategy Portfolio, which holds the strategies saved on this phone.
 * The Action Center is not in the app. In Semi-Auto mode the app says when an order waits for approval and opens the web Action Center in your browser.
@@ -89,20 +109,20 @@ The app is a client; it cannot trade on its own. Try it with your server in
 
 ## Install
 
-1. Download **`openalgo-mobile-0.2.0.apk`** from the [release page](https://github.com/marketcalls/openalgo-mobile/releases/tag/v0.2.0).
+1. Download **`openalgo-mobile-0.3.0.apk`** from the [release page](https://github.com/marketcalls/openalgo-mobile/releases/tag/v0.3.0).
 2. Open it on your phone and allow your browser or file manager to install apps.
 3. Open **OpenAlgo**.
 
-**Check the download.** The release page lists **`openalgo-mobile-0.2.0.apk.sha256`**. Put both files in one folder and run `shasum -a 256 -c openalgo-mobile-0.2.0.apk.sha256` (macOS) or `sha256sum -c openalgo-mobile-0.2.0.apk.sha256` (Linux). The APK's SHA-256 is:
+**Check the download.** The release page lists **`openalgo-mobile-0.3.0.apk.sha256`**. Put both files in one folder and run `shasum -a 256 -c openalgo-mobile-0.3.0.apk.sha256` (macOS) or `sha256sum -c openalgo-mobile-0.3.0.apk.sha256` (Linux). The APK's SHA-256 is:
 
 ```
-8a8e261f26306524efb25d8f060a75d4badd81ffa68a33d9492861b16c18f1e0
+0f1ad1daf835129e3755346c5a4eacfced8babad417fa998554f55767d9853ac
 ```
 
-The APK is signed with the same key as 0.1.0. Its signing certificate's
+The APK is signed with the same key as 0.1.0 and 0.2.0. Its signing certificate's
 SHA-256 is
 `FB:E5:0D:99:DA:AF:51:9C:A4:D6:68:60:98:A6:70:89:1D:3E:CE:51:2E:13:44:12:27:30:F3:B8:0E:10:63:55`;
-`apksigner verify --print-certs openalgo-mobile-0.2.0.apk` prints it, without
+`apksigner verify --print-certs openalgo-mobile-0.3.0.apk` prints it, without
 the colons. Later releases are signed with the same key and install over this
 one.
 
@@ -168,6 +188,20 @@ browser, **Check again**, **Change address** and **Setup help**. Signing in
 comes with an OpenAlgo Desktop update. To use OpenAlgo Desktop from a phone
 meanwhile, see
 [Network Access and OpenAlgo Mobile](../openalgo-desktop/network-access-and-openalgo-mobile.md).
+
+***
+
+## Upgrading from 0.2.0
+
+0.3.0 is signed with the same key, so it **installs over 0.2.0**. Download
+**`openalgo-mobile-0.3.0.apk`** and open it:
+
+* **You stay signed in.** There is no new code to approve.
+* **Your watchlists, chart drawings and settings are kept**, One-tap trading's included.
+* Nothing changes on your server.
+
+From 0.1.0, 0.3.0 installs over it as 0.2.0 does: see
+[Upgrading from 0.1.0](#upgrading-from-0.1.0).
 
 ***
 
