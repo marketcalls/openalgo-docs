@@ -7,16 +7,22 @@ key. It is a **frontend only** application: it holds no broker credentials of
 its own, stores no data centrally, and talks only to your server.
 
 * Repository: [marketcalls/openalgo-mobile](https://github.com/marketcalls/openalgo-mobile)
-* Latest release: [0.4.0](https://github.com/marketcalls/openalgo-mobile/releases/tag/v0.4.0) (4 December 2026), an Android APK. 0.4.0 is also built for Google Play; it is not on Google Play yet, so install the APK.
+* Latest release: [0.5.0](https://github.com/marketcalls/openalgo-mobile/releases/tag/v0.5.0) (8 December 2026), an Android APK. The app is not on Google Play yet, so install the APK.
 * Built with React Native and Expo for Android and iPhone. The iPhone build is not distributed yet.
 * Works with OpenAlgo 2.0.3.7 or later, with device sign-in turned on. OpenAlgo Desktop is recognised but cannot sign in yet: see [OpenAlgo Desktop](#openalgo-desktop).
 * Licence: AGPL-3.0
 
-Version 0.4.0 fills the candles a chart missed as soon as the live feed is
-back, builds its candles as OpenAlgo web's chart does, adds **Account**,
-**Privacy policy**, and keeps the app's data out of Android backups and
-phone-to-phone transfers. If you use 0.3.0 or 0.2.0, see
-[Upgrading from 0.3.0](#upgrading-from-0.3.0).
+Version 0.5.0 opens every chart on its latest candles at a size you can
+read, shows a candle's values with a tap, adds custom intervals and **Bar
+replay**, lets you zoom every chart on the Tools pages, and reworks screens
+across the app for light and dark themes and for a phone signed in without
+Trading. If you use 0.4.0, 0.3.0 or 0.2.0, see
+[Upgrading from 0.4.0](#upgrading-from-0.4.0).
+
+Version 0.4.0 filled the candles a chart missed as soon as the live feed was
+back, built its candles as OpenAlgo web's chart does, added **Account**,
+**Privacy policy**, and kept the app's data out of Android backups and
+phone-to-phone transfers.
 
 Version 0.3.0 made the chart use the whole screen, gave symbol search category
 tabs and a watchlist toggle on each row, and moved the chart's one-tap quantity
@@ -50,6 +56,7 @@ API key sign-in with device sign-in. If you use 0.1.0, see
 | **One-tap chart trading** | Off by default (**Account**, **One-tap trading**). When it is on, BUY and SELL on the chart send a MARKET order at once, with no review, in the product you set for each segment. BUY and SELL use the quantity set in **Account**, **One-tap trading** for the segment: shares on equity, lots on a derivative exchange. With one-tap off, the order ticket opens with that quantity, to change there |
 | **Live orders** | They no longer ask for a fingerprint or face check. The review, the mode check and the app lock stay |
 | **LIVE/ANALYZE mode** | The switch is on OpenAlgo web. A signed-in phone shows the mode but does not change it |
+| **View only** | A phone signed in without the **Trading** permission shows **View only**, and every order control (the ticket, the instrument sheet, positions, holdings, orders, GTT, the option chain, Arbitrage and Strategy Builder) is disabled with the reason. Sign in again with Trading ticked to trade |
 
 ### Chart
 
@@ -63,6 +70,11 @@ API key sign-in with device sign-in. If you use 0.1.0, see
 * **Draw** shows the drawing tools. They stay out until you press **Draw** again, so a line you just drew can still be undone.
 * **Indicators** opens the chart's indicator picker.
 * **More** holds the **chart type** (the current one ticked), the chart's **Settings**, **Objects** and **Go to date**, **Market depth** for anything tradeable, and the chart setup line.
+* **The chart opens on its latest candles**, at 8 px a candle (about 45 on a phone), for every symbol and interval, whatever view OpenAlgo web or an earlier visit left. Your studies, settings, chart type and drawings still come from OpenAlgo web.
+* **Tap a candle** to mark it and read its date and time, open, high, low, close and volume; your studies' legends show that candle too. Tap it again to hide it.
+* **Back to the latest candles:** once the newest candle is off the right edge, a round button at the bottom right brings it back at the same zoom.
+* **Custom intervals:** at the bottom of the interval sheet, **Add custom interval** takes a number and a unit (minutes, hours, days, weeks or months). The phone builds it from your server's own intervals in the exchange's session, as OpenAlgo web's `/trading` does: 7 minutes from 1-minute candles, 2 hours from hourly, 3 days from daily. Custom intervals saved on OpenAlgo web show too. The interval sheet ticks the chart's interval.
+* **Bar replay:** **More**, **Bar replay**, then tap a candle (or start from the first candle, or jump to a date and time). The chart shows the session as it stood at that candle and plays it forward at ¼x to 30x, with step, scrub and a speed control in the bottom bar. Live prices and BUY and SELL pause during replay; Android's back button leaves it.
 * **The time left in the bar** shows on the price scale, under the last price.
 * **BUY and SELL** show only on a chart that is ready, for an instrument that takes orders (never an index). With one-tap off, the order ticket opens on LIMIT at the last price. With one-tap on, a MARKET order goes at once, with no review. Two taps less than 120 ms apart count as one. The quantity comes from **Account**, **One-tap trading**; the chart no longer has a lots chip.
 * Your open orders and positions are drawn on the chart. Long-press a price to start an order there.
@@ -81,6 +93,7 @@ API key sign-in with device sign-in. If you use 0.1.0, see
 * The tools are OpenAlgo web's own pages. The phone computes their figures itself from your server's market data, the way OpenAlgo computes them for the web; the four Portfolio and research tools run on your server.
 * Baskets from Strategy Builder and Arbitrage, and any order a tool sends, go through the app's review first, one send per tap.
 * **Strategy Portfolio** keeps the strategies you save from Strategy Builder on this phone.
+* **Zoom on every tool chart:** pinch with two fingers, drag sideways to move along a zoomed chart, and double tap to see it whole; or use the zoom in, zoom out and reset buttons above the chart. A swipe up or down still scrolls the page. Tap a bar on OI Tracker, OI Range, Max Pain or GEX and its box names the strike.
 
 ### Backup and the app
 
@@ -93,6 +106,7 @@ API key sign-in with device sign-in. If you use 0.1.0, see
 ### Known limits
 
 * The app is portrait only.
+* A tap shows one candle's values; there is no crosshair to drag across candles yet. Bar replay covers the candles the chart has loaded: scroll back first to replay older ones.
 * While the app polls for prices (OpenAlgo's live feed unreachable, or a tunnel that carries only the web port), the forming candle moves with each polled price, every 2 to 5 seconds, on the candle of the time the phone received it. The candles before it are repaired from history as usual.
 * Search shows the server's first 500 matches, and each tab lists its first 100 of them. For a short query the 500 can all be in other categories, so a tab can be empty: type more of the name. An instrument on an exchange no tab names (such as CRYPTO, NCDEX or GLOBAL_INDEX) is under **All**.
 * Watchlists from OpenAlgo web are not in the app. The app's watchlists are kept on the phone (and in Backup).
@@ -119,20 +133,20 @@ The app is a client; it cannot trade on its own. Try it with your server in
 
 ## Install
 
-1. Download **`openalgo-mobile-0.4.0.apk`** from the [release page](https://github.com/marketcalls/openalgo-mobile/releases/tag/v0.4.0).
+1. Download **`openalgo-mobile-0.5.0.apk`** from the [release page](https://github.com/marketcalls/openalgo-mobile/releases/tag/v0.5.0).
 2. Open it on your phone and allow your browser or file manager to install apps.
 3. Open **OpenAlgo**.
 
-**Check the download.** The release page lists **`openalgo-mobile-0.4.0.apk.sha256`**. Put both files in one folder and run `shasum -a 256 -c openalgo-mobile-0.4.0.apk.sha256` (macOS) or `sha256sum -c openalgo-mobile-0.4.0.apk.sha256` (Linux). The APK's SHA-256 is:
+**Check the download.** The release page lists **`openalgo-mobile-0.5.0.apk.sha256`**. Put both files in one folder and run `shasum -a 256 -c openalgo-mobile-0.5.0.apk.sha256` (macOS) or `sha256sum -c openalgo-mobile-0.5.0.apk.sha256` (Linux). The APK's SHA-256 is:
 
 ```
-d8b443442e760ead99d98dd35bc2faf147bc26c4d1649d5da937695fb2cbe791
+6e1e5d9bd40771ea810d9caaafa201826a1e37b27f155210285b0c87faedc1bc
 ```
 
-The APK is signed with the same key as 0.1.0, 0.2.0 and 0.3.0. Its signing certificate's
+The APK is signed with the same key as every release since 0.1.0. Its signing certificate's
 SHA-256 is
 `FB:E5:0D:99:DA:AF:51:9C:A4:D6:68:60:98:A6:70:89:1D:3E:CE:51:2E:13:44:12:27:30:F3:B8:0E:10:63:55`;
-`apksigner verify --print-certs openalgo-mobile-0.4.0.apk` prints it, without
+`apksigner verify --print-certs openalgo-mobile-0.5.0.apk` prints it, without
 the colons. Later releases are signed with the same key and install over this
 one.
 
@@ -201,16 +215,16 @@ meanwhile, see
 
 ***
 
-## Upgrading from 0.3.0
+## Upgrading from 0.4.0
 
-0.4.0 is signed with the same key, so it **installs over 0.3.0**. Download
-**`openalgo-mobile-0.4.0.apk`** and open it:
+0.5.0 is signed with the same key, so it **installs over 0.4.0**. Download
+**`openalgo-mobile-0.5.0.apk`** and open it:
 
 * **You stay signed in.** There is no new code to approve.
 * **Your watchlists, chart drawings and settings are kept**, One-tap trading's included.
 * Nothing changes on your server.
 
-From 0.2.0 it installs the same way. From 0.1.0, 0.4.0 installs over it as
+From 0.3.0 or 0.2.0 it installs the same way. From 0.1.0, 0.5.0 installs over it as
 0.2.0 does: see [Upgrading from 0.1.0](#upgrading-from-0.1.0).
 
 ***
