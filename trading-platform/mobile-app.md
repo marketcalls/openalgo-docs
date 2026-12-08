@@ -7,17 +7,23 @@ key. It is a **frontend only** application: it holds no broker credentials of
 its own, stores no data centrally, and talks only to your server.
 
 * Repository: [marketcalls/openalgo-mobile](https://github.com/marketcalls/openalgo-mobile)
-* Latest release: [0.5.0](https://github.com/marketcalls/openalgo-mobile/releases/tag/v0.5.0) (8 December 2026), an Android APK. The app is not on Google Play yet, so install the APK.
+* Latest release: [0.5.1](https://github.com/marketcalls/openalgo-mobile/releases/tag/v0.5.1) (8 December 2026), on [Google Play](https://play.google.com/store/apps/details?id=in.openalgo.mobile) and as an Android APK. Both are signed with the same key, so either one updates the other.
 * Built with React Native and Expo for Android and iPhone. The iPhone build is not distributed yet.
 * Works with OpenAlgo 2.0.3.7 or later, with device sign-in turned on. OpenAlgo Desktop is recognised but cannot sign in yet: see [OpenAlgo Desktop](#openalgo-desktop).
 * Licence: AGPL-3.0
 
-Version 0.5.0 opens every chart on its latest candles at a size you can
-read, shows a candle's values with a tap, adds custom intervals and **Bar
-replay**, lets you zoom every chart on the Tools pages, and reworks screens
+Version 0.5.1 keeps a zoom on a Tools chart while live prices redraw it,
+lists NSE commodities (NCO) on the Tools pages and the Option Chain for
+brokers that offer them, such as Zerodha, shows three full levels of market
+depth at half height, and gives the Tools pages Indian number and date
+formats. If you use 0.5.0, 0.4.0, 0.3.0 or 0.2.0, see
+[Upgrading from 0.5.0](#upgrading-from-0.5.0).
+
+Version 0.5.0 opened every chart on its latest candles at a size you can
+read, showed a candle's values with a tap, added custom intervals and **Bar
+replay**, let you zoom every chart on the Tools pages, and reworked screens
 across the app for light and dark themes and for a phone signed in without
-Trading. If you use 0.4.0, 0.3.0 or 0.2.0, see
-[Upgrading from 0.4.0](#upgrading-from-0.4.0).
+Trading.
 
 Version 0.4.0 filled the candles a chart missed as soon as the live feed was
 back, built its candles as OpenAlgo web's chart does, added **Account**,
@@ -133,22 +139,26 @@ The app is a client; it cannot trade on its own. Try it with your server in
 
 ## Install
 
-1. Download **`openalgo-mobile-0.5.0.apk`** from the [release page](https://github.com/marketcalls/openalgo-mobile/releases/tag/v0.5.0).
+**From Google Play:** install [OpenAlgo](https://play.google.com/store/apps/details?id=in.openalgo.mobile) and open it. Play keeps it up to date.
+
+**From GitHub:**
+
+1. Download **`openalgo-mobile-0.5.1.apk`** from the [release page](https://github.com/marketcalls/openalgo-mobile/releases/tag/v0.5.1).
 2. Open it on your phone and allow your browser or file manager to install apps.
 3. Open **OpenAlgo**.
 
-**Check the download.** The release page lists **`openalgo-mobile-0.5.0.apk.sha256`**. Put both files in one folder and run `shasum -a 256 -c openalgo-mobile-0.5.0.apk.sha256` (macOS) or `sha256sum -c openalgo-mobile-0.5.0.apk.sha256` (Linux). The APK's SHA-256 is:
+**Check the download.** The release page lists **`openalgo-mobile-0.5.1.apk.sha256`**. Put both files in one folder and run `shasum -a 256 -c openalgo-mobile-0.5.1.apk.sha256` (macOS) or `sha256sum -c openalgo-mobile-0.5.1.apk.sha256` (Linux). The APK's SHA-256 is:
 
 ```
-6e1e5d9bd40771ea810d9caaafa201826a1e37b27f155210285b0c87faedc1bc
+f580a6fdcce83503a6284ddf4a7ae98647fe5da99ad87caf0a30ac97de7560a0
 ```
 
 The APK is signed with the same key as every release since 0.1.0. Its signing certificate's
 SHA-256 is
 `FB:E5:0D:99:DA:AF:51:9C:A4:D6:68:60:98:A6:70:89:1D:3E:CE:51:2E:13:44:12:27:30:F3:B8:0E:10:63:55`;
-`apksigner verify --print-certs openalgo-mobile-0.5.0.apk` prints it, without
+`apksigner verify --print-certs openalgo-mobile-0.5.1.apk` prints it, without
 the colons. Later releases are signed with the same key and install over this
-one.
+one, and the Google Play build is signed with it too.
 
 ***
 
@@ -215,16 +225,16 @@ meanwhile, see
 
 ***
 
-## Upgrading from 0.4.0
+## Upgrading from 0.5.0
 
-0.5.0 is signed with the same key, so it **installs over 0.4.0**. Download
-**`openalgo-mobile-0.5.0.apk`** and open it:
+0.5.1 is signed with the same key, so it **installs over 0.5.0**. Download
+**`openalgo-mobile-0.5.1.apk`** and open it, or let Google Play update the app:
 
 * **You stay signed in.** There is no new code to approve.
 * **Your watchlists, chart drawings and settings are kept**, One-tap trading's included.
 * Nothing changes on your server.
 
-From 0.3.0 or 0.2.0 it installs the same way. From 0.1.0, 0.5.0 installs over it as
+From 0.4.0, 0.3.0 or 0.2.0 it installs the same way. From 0.1.0, 0.5.1 installs over it as
 0.2.0 does: see [Upgrading from 0.1.0](#upgrading-from-0.1.0).
 
 ***
