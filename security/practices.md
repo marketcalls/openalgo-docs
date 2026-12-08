@@ -27,7 +27,7 @@ Official first-run and install paths replace sample placeholders with random val
 * Store it in a secret manager or environment variable, not in strategy source.
 * Regeneration invalidates the old key immediately; update every client together.
 * Most `/api/v1` schemas require `apikey` in the JSON body. Do not assume generic Bearer or header authentication: a Bearer header is accepted only from a phone or TV signed in with device sign-in, and only when no API key is present.
-* The current key has no per-operation scopes. Possession authorizes the public REST surface subject to validation, mode, Action Center behavior, and rate limits. Prefer device sign-in over pasting the key into the OpenAlgo mobile or TV app. OpenAlgo Mobile 0.2.0 signs in only with device sign-in.
+* The current key has no per-operation scopes. Possession authorizes the public REST surface subject to validation, mode, Action Center behavior, and rate limits. Prefer device sign-in over pasting the key into the OpenAlgo mobile or TV app. OpenAlgo Mobile (from 0.2.0) and OpenAlgo TV sign in only with device sign-in.
 * Test order workflows in Analyzer Mode before using the same key with live mode.
 
 ### Public Deployment

@@ -73,5 +73,5 @@ different network and asks you to type the code.
 For developers: [Device Sign-in API](../../api-documentation/v1/device-sign-in-api/README.md)
 and [56 - Device Sign-in and Chart Sync](../../developers/design-documentation/56-device-sign-in-and-chart-sync.md).
 
-OpenAlgo Mobile 0.2.0 signs in only with device sign-in; see
-[Mobile App](../../trading-platform/mobile-app.md).
+OpenAlgo Mobile (from 0.2.0) and OpenAlgo TV sign in only with device sign-in; see
+[Mobile App](../../trading-platform/mobile-app.md) and [TV App](../../trading-platform/tv-app.md).

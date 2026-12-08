@@ -74,7 +74,7 @@ asked for.
 * **Trading is never ticked for you.** Tick it only if this device should place orders. The TV app does not ask for it by default.
 * **Trading is not offered at all** when the admin has turned off **Allow devices to trade** on [Admin, Device sign-in](turn-on-device-sign-in.md).
 * **Untick Charts** and the device reads no chart setup and, from 2.0.3.9, none of your watchlists. See [Chart Sync for Phone and TV](../chart-sync.md).
-* **Devices approved before 2.0.3.9 keep Charts**, so from 2.0.3.9 they can also read your watchlists (read only: a device cannot create, rename, reorder or delete a list). OpenAlgo TV shows them; OpenAlgo Mobile 0.2.0 does not read them. To withhold them from a device, sign it out on [Connected Devices](connected-devices.md) and approve it again with Charts unticked.
+* **Devices approved before 2.0.3.9 keep Charts**, so from 2.0.3.9 they can also read your watchlists (read only: a device cannot create, rename, reorder or delete a list). OpenAlgo TV shows them; OpenAlgo Mobile does not read them. To withhold them from a device, sign it out on [Connected Devices](connected-devices.md) and approve it again with Charts unticked.
 * **At least one permission must stay ticked** ("Tick at least one permission.").
 * **Nothing a device does can switch analyzer mode on or off.** That switch changes every tool on your server at once, so devices are never allowed to use it, whatever they were given.
 

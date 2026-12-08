@@ -81,7 +81,7 @@ These libraries and tools extend OpenAlgo support to popular trading platforms, 
 | **Indicator Skills**   | [https://openalgo.in/skills](https://openalgo.in/skills)                                             |
 | **Backtesting Skills** | [https://openalgo.in/skills](https://openalgo.in/skills)                                             |
 | **OpenAlgo Mobile**    | [https://github.com/marketcalls/openalgo-mobile](https://github.com/marketcalls/openalgo-mobile)     |
-| **OpenAlgo TV** (in development) | [https://github.com/marketcalls/openalgo-tv](https://github.com/marketcalls/openalgo-tv) |
+| **OpenAlgo TV**        | [https://github.com/marketcalls/openalgo-tv](https://github.com/marketcalls/openalgo-tv)             |
 | **Web Portal**         | [https://github.com/marketcalls/openalgo-webpage](https://github.com/marketcalls/openalgo-webpage)   |
 | **Chrome Plugin**      | [https://github.com/marketcalls/openalgo-chrome](https://github.com/marketcalls/openalgo-chrome)     |
 | **Fast Scalper**       | [https://github.com/marketcalls/fastscalper-tauri](https://github.com/marketcalls/fastscalper-tauri) |

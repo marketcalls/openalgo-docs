@@ -400,6 +400,7 @@
 * [Whatsapp](trading-platform/whatsapp.md)
 * [Chrome Extension](trading-platform/chrome-extension.md)
 * [Mobile App](trading-platform/mobile-app.md)
+* [TV App](trading-platform/tv-app.md)
 
 ***
 

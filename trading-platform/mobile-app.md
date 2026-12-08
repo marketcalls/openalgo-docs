@@ -278,6 +278,7 @@ again**.
 * [Device Sign-in (Mobile and TV Apps)](../new-features/device-sign-in/README.md) for the code sign-in the app uses
 * [Chart Sync for Phone and TV](../new-features/chart-sync.md) for the chart setup the app reads from `/trading`
 * [Network Access and OpenAlgo Mobile](../openalgo-desktop/network-access-and-openalgo-mobile.md) to use OpenAlgo Desktop from a phone
+* [TV App](tv-app.md), your OpenAlgo charts on an Android TV
 * [Chrome Extension](chrome-extension.md) for browser-based order entry
 * [Mini FOSS Universe](../mini-foss-universe.md) for the rest of the ecosystem
 * [Getting Started](../getting-started/README.md) to set up the server the app connects to
