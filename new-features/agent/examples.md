@@ -88,13 +88,13 @@ A turn is more than the paragraph at the end of it, and three parts of what you 
 
 **Thinking, then tokens.** While nothing has arrived yet the turn shows a "Thinking" indicator. On a model that emits its reasoning, a collapsed **Reasoning** block appears above the answer; open it to read what the model worked through, or leave it shut, which is the default.
 
-**The tool calls.** Every turn that touched a tool carries a collapsed timeline saying how many calls it made and, while it is running, which one is running now. Open it and you get one named row per call with the time it took, and each row expands to the arguments it was given, as formatted JSON, and the result it returned. Nothing in there is treated as markup: every value is rendered as text, so a tool result carrying HTML or somebody else's instructions is displayed rather than acted on. This is where you check that a number in the answer came from a tool and not from the model.
+**The tool calls.** Every turn that touched a tool shows its calls as steps. Calls that succeeded in a row fold into one pill saying how many steps there were and what they were; a call that failed or is still running stands on its own, so it is never hidden behind a summary. Each step opens to its status and the time it took, then the **Tool** it ran, its **Input** and its **Result**. A result shaped like rows is shown as a table of up to 25 rows. Nothing in there is treated as markup: every value is rendered as text, so a tool result carrying HTML or somebody else's instructions is displayed rather than acted on. This is where you check that a number in the answer came from a tool and not from the model.
 
-**Stop.** While a turn runs the send button becomes a stop button, and the line under the composer says "Running. Stop ends the turn on the server, not just here." That distinction matters: a run you merely stopped watching would still be running and still be billed.
+**Stop.** While a turn runs the send button becomes a stop button. Stop ends the turn on the server, not just on your screen, which matters: a run you merely stopped watching would still be running and still be billed. You can keep typing while it runs: in an existing chat on `/agent` the line under the composer reads "Running. Enter keeps your message for when it ends." (on an engine, "Running. Enter sends your message into this answer."), and **Send after this answer** sits beside Stop.
 
 ## The Chart Agent on /trading
 
-Open it from the right rail of the charting terminal: the third button, under Watchlist and Option chain, labelled **Assistant**. Press it again or press Escape to close it, drag its inner edge to change the width, and both the width and the fact it was open are remembered next time.
+Open it from the right rail of the charting terminal: the last button, labelled **Assistant**, below Watchlist, Option chain, Objects, Alerts, Data window, Scripts, Backtest and Strategies. Press it again or press Escape to close it, drag its inner edge to change the width, and both the width and the fact it was open are remembered next time.
 
 The panel reads the chart you are looking at: its symbol, its interval, its bars and your own drawings. It reads them at the moment you press send, so change the symbol first and then ask. In a multi-chart layout it reads the focused pane, so click the pane you mean before asking about it.
 
@@ -106,11 +106,11 @@ Draw the demand and supply zones on this chart.
 
 Two boxes appear on the real chart, labelled demand and supply, and the answer names the price band of each and the swing it came from with its IST timestamp: "Demand: 429.65 to 431.40, from the 13:05 IST swing low." The prices come from the candles, not from the model. They are ordinary drawings once placed, and `clear the zones you just drew` takes them off again.
 
-The panel has no model picker; it runs whichever model is your configured default. It also has no order tools at all, which is why its empty state says "It places no orders here." Its thread is not the same thing as a conversation on `/agent`: it starts fresh when you reload the page and does not appear in the `/agent` conversation list.
+The panel has its own model picker beside its composer. It offers API models only (engines answer only in the Agent chat) and remembers your pick in this browser. Its empty state reads "Ask about this chart", then either "Orders you ask for wait for your approval here before they are placed." when the agent's trading switch is on, or "Trading is off in the agent settings, so it places no orders." Its thread is not the same thing as a conversation on `/agent`: it starts fresh when you reload the page and does not appear in the `/agent` conversation list.
 
 ## Placing an Order
 
-Order tools are only ever offered on `/agent`, never on the chart panel.
+Order tools are offered only while trading is on in Agent settings. They work the same way on `/agent`, on the chart panel and in [chat apps](chat-apps.md).
 
 ```
 buy 1 share of RELIANCE on NSE at market, MIS
@@ -132,9 +132,9 @@ place_order
 
 Nothing has been sent. No order exists anywhere. Read the arguments, because they are the order, and the only thing between them and your broker is the button you press next.
 
-Press Reject and the run resumes with "Order not placed. You rejected the approval for this order:" and a summary of what it did not do. Press Approve and the tool runs, the risk limits are checked inside it, and the order goes wherever the platform is pointed.
+Press Reject and the run resumes, and the agent tells you the order was not placed. Press Approve and the tool runs, the risk limits are checked inside it, and the order goes wherever the platform is pointed.
 
-That last part is the one to be sure of before you approve anything. With the platform in live mode, an approved order is sent to your broker with real money. With the platform in analyzer mode, an approved order reaches the sandbox instead. The `/agent/config` trading panel states whichever of the two applies to your instance. Every order tool behaves this way: placing, modifying, cancelling, cancelling all, closing a position and closing all positions each pause for approval, individually, every time.
+That last part is the one to be sure of before you approve anything. With the platform in live mode, an approved order is sent to your broker with real money. With the platform in analyzer mode, an approved order reaches the sandbox instead. The **Trading** section of Agent settings states whichever of the two applies to your instance. A [bot](bots.md) with **Trade on paper** on always reaches the sandbox. Every order tool behaves this way: placing, modifying, cancelling, cancelling all, closing a position and closing all positions each pause for approval, individually, every time.
 
 ## Getting Better Answers
 
@@ -142,12 +142,12 @@ That last part is the one to be sure of before you approve anything. With the pl
 * **Ask for a table when you want values.** "in table format" is the difference between a paragraph summarising a trend and ten rows you can read down.
 * **Give indicator parameters in the prompt.** "supertrend 3,10" is answered with those; "supertrend" is answered with a default the answer then has to tell you about.
 * **Turn web search on for anything current**, and off for anything that should come only from your own platform.
-* **Raise the reasoning effort for analysis, not for lookup.** The control sits beside the model name in the composer: Default is the model's own, Low is fastest, Medium is balanced, High is deepest. A price lookup gains nothing from High; reading a chart's structure or weighing an options position does. The control appears only on models that take a reasoning effort.
+* **Raise the reasoning effort for analysis, not for lookup.** The **Reasoning** row is inside the model picker (in the chat header, or in the composer on a phone): Auto is the model's own setting, Low gives the fastest answers, Medium thinks a little first, High thinks longest, for hard questions. A price lookup gains nothing from High; reading a chart's structure or weighing an options position does. On a model that takes no reasoning effort, the row says it is not offered.
 * **Ask two questions rather than one enormous one.** A run stops after 25 tool calls, so a sweep across a long list of instruments is better split than crammed into a single prompt.
 
 ## Conversation Mechanics
 
-**The list on the left.** A thread is titled from the first 80 characters of your first message, and the rows are ordered by when each was last used. New chat creates nothing until you send something, so an abandoned thread leaves no empty row. The list collapses out of the way with the control at its top. Opening a thread, deleting one and New chat are all disabled while a turn is running, because switching thread mid-answer would discard the answer.
+**The list on the left.** Chats sit under the [bot](bots.md) they belong to. A thread is titled from the first 80 characters of your first message, and the rows are ordered by when each was last used. New chat creates nothing until you send something, so an abandoned thread leaves no empty row. The list collapses out of the way with the control at its top. Opening a thread, deleting one and New chat are all disabled while a turn is running, because switching thread mid-answer would discard the answer.
 
 **Delete.** The bin on a row asks first, and says what it does: the conversation and every message in it go, and it cannot be undone. Audit rows for orders are kept, because they are a trade record and they outlive the conversation the trade was typed into.
 
@@ -155,20 +155,20 @@ That last part is the one to be sure of before you approve anything. With the pl
 
 **Retry and copy.** Hover an answer for a copy control and, on a turn that failed, a retry control that asks the last question again. Copy takes the raw text of the answer, not the rendered page.
 
-**Attach files.** Use "Attach files" in the "+" menu, drag a file onto the composer, or paste one straight from the clipboard, which is how a screenshot gets in. Up to 4 files per turn, 4 MB each and 8 MB in total, covering PNG, JPEG, GIF and WebP images and plain text, CSV, TSV, Markdown, JSON, Python, XML and HTML. A text file over 20,000 characters is refused with its size named rather than quietly truncated. Attachments are replayed into context on later turns of the same conversation, which is the reason for the caps. On a model that cannot see images, attaching is withheld and the menu says so, naming the model.
+**Attach files.** Use "Attach files" in the "+" menu, drag a file onto the composer, or paste one straight from the clipboard, which is how a screenshot gets in. Up to 4 files per turn, 4 MB each and 8 MB in total, covering PNG, JPEG, GIF and WebP images, PDF, Word (`.docx`), Excel (`.xlsx`) and zip files, and plain text, CSV, TSV, Markdown, JSON, Python, XML and HTML. A text file over 20,000 characters is refused with its size named rather than quietly truncated; the text read from a Word, Excel or zip file stops at 20,000 characters. A PDF goes to the model whole, and only on the turn it was attached to. Other attachments are replayed into context on later turns of the same conversation, which is the reason for the caps. On a model that cannot see images, images and the chart screenshot are withheld and the menu says so, naming the model; PDF, text, Word, Excel and zip files still attach.
 
 **Attach the chart itself.** On `/trading` only, the "+" menu also offers "Attach chart screenshot", which photographs the pane your question is about. The chat page has no chart, so it does not offer this.
 
-**Every turn is costed.** Under each answer is its token usage, and the header carries the running total for the whole conversation. A turn billed to an API key shows a dollar figure. A turn that ran on a ChatGPT Plus or Pro plan reads "included in your ChatGPT plan", because it consumed plan quota rather than being free. A model with no published price shows a dash. None of the three ever renders as `$0.00`.
+**Every turn is costed.** Turn on **Show token usage in chats** (Agent settings, **Behaviour and limits**; it is off by default) to see each answer's token usage under it, with how many were read from the cache, and the running total for the whole conversation in the header. A turn billed to an API key shows a dollar figure. A turn that ran on a ChatGPT Plus or Pro plan reads "included in your ChatGPT plan", because it consumed plan quota rather than being free. A model with no published price shows a dash. None of the three ever renders as `$0.00`.
 
-**Conversations persist.** They reopen with their cards, charts and tables intact. The model is given the last eight turns of the thread as context rather than all of it, so a very long conversation will not remember its own beginning; say the thing again, or start a fresh thread for a fresh subject.
+**Conversations persist.** They reopen with their cards, charts and tables intact. A long chat on an API model is compacted on its own: after eight turns since the last summary, or when the last answer used most of the model's context window, the earlier turns are folded into a summary written by the model, and the last few stay word for word. Type `/compact` to do it by hand. A summary keeps the gist rather than every figure, so for an exact number from early in a long chat, ask again or start a fresh thread for a fresh subject. Engines condense their own sessions.
 
 ## Operational Boundaries
 
 * Prices, chains, candles and depth come from your broker and your entitlement. Nothing on this page changes what your account is allowed to see.
 * An intraday card, a live stream and an option chain are only as current as the feed behind them. The cards say when they are not streaming; believe the label rather than the number.
-* An approved order is a real order in live mode. Approval is the only gate, and it cannot be turned off for individual tools.
-* The chart panel is offered no order tools, so nothing typed into it can place an order. Order requests belong on `/agent`.
+* An approved order is a real order in live mode. Approval cannot be turned off for individual tools, and the risk limits still check the order after you approve it.
+* With trading off, no surface is offered an order tool, so nothing typed anywhere can place an order.
 * Web search results are third party text. The agent labels them and cites them so you can check them, which is worth doing before acting on one.
 * A generated script or workflow is a draft for you to read. Nothing generated starts itself.
 * Answers depend on the model you have configured. A cheaper or older model will call fewer tools and read the results less carefully than the examples above.

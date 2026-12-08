@@ -2,14 +2,16 @@
 
 The agent is not a chat window bolted onto OpenAlgo. It reaches the same service layer the rest of the platform uses, through a fixed set of tools that fetch their own data. The model decides which tool to call and what to ask it for; it does not supply prices, strikes, expiries or candles. A contract it cannot resolve against the instrument master is refused rather than guessed.
 
-There are 15 toolkits holding 57 tools. Which of them a turn is offered is decided before the model sees anything, by the surface it runs on and by two switches. A withheld tool is absent from the request entirely, so it cannot be called and cannot be talked into being called.
+There are 24 toolkits holding 74 tools. Which of them a turn is offered is decided before the model sees anything, by the surface it runs on, by three switches (trading, web search and connectors) and by the bot the chat belongs to. A withheld tool is absent from the request entirely, so it cannot be called and cannot be talked into being called.
 
-| Surface | Tools offered |
-| --- | --- |
-| `/agent`, the full page | 47, with trading and web search on |
-| `/trading`, the chart panel | 45 |
+| Surface | Tools offered with trading, web search and connectors on | With trading off |
+| --- | --- | --- |
+| `/agent`, the full page | 64 | 57 |
+| `/trading`, the chart panel | 60 | 53 |
 
-The chart panel gains ten chart tools that the page does not have, and loses the twelve the page keeps to itself: seven order tools, the general rendering tool, two strategy-writing tools and two Flow tools.
+The chart panel gains ten chart tools that the page does not have, and loses the fourteen the page keeps to itself: the general rendering tool, the question card, two strategy-writing tools, two Flow tools, four memory tools, and the check-back, routine and two watch tools. A [bot](bots.md) can narrow the list further, and a connector whose tools need your approval adds one more tool, `request_mcp_action`.
+
+On the chat page an API model is shown a core set of these tools in full and can open the rest on demand, which keeps each request small. Engines (Claude Code and Codex) are given a fixed set of their own.
 
 ## Market Data and Instruments
 
@@ -17,15 +19,15 @@ Symbol resolution comes first, because every other tool treats a symbol and exch
 
 For raw numbers there is `get_quote`, `get_quotes` (up to 50 instruments in one call), `get_depth` and `get_intervals`. An index is quoted on an index exchange, so a request for NIFTY on NSE is checked against the symbol database and moved to `NSE_INDEX` when that is what actually resolves. The correction is data driven and only ever moves towards an index exchange.
 
-The answer to "what is RELIANCE at" is `show_instrument`, which draws a full instrument card: the last traded price and the move against the previous close, the day's open, high, low and volume, an intraday price and volume chart, the 52 week range with how far below the high it sits, the top of the order book on both sides, and your own quantity, average price and unrealised profit or loss when you hold it. Every figure is a service call. The card carries no fundamentals, because OpenAlgo has no source for one: there is no price/earnings ratio, market capitalisation, earnings per share or dividend yield anywhere in the platform, and an absent tile is treated as more honest than a placeholder.
+The answer to "what is RELIANCE at" is `show_instrument`, which draws a full instrument card: the last traded price and the move against the previous close, the day's open, high, low and volume, an intraday price and volume chart, the 52 week range with how far below the high it sits, the top of the order book on both sides, and your own quantity, average price and unrealised profit or loss when you hold it. Every figure is a service call. The card carries no fundamentals, because your broker supplies none: there is no price/earnings ratio, market capitalisation, earnings per share or dividend yield tile, and an absent tile is treated as more honest than a placeholder. With web search on, the agent can read such figures from a web page and says which page they came from.
 
-Buy and Sell buttons sit at the foot of the card on the chat page, on a tradable instrument. They write an order request into the message box and place nothing: the card itself says nothing is ordered until you send it and approve it. They are absent on an index card, which is quote only, and absent on the chart panel.
+Buy and Sell buttons sit at the foot of the card on a tradable instrument, while trading is on. They write an order request into the message box and place nothing: the card itself says nothing is ordered until you send it and approve it. They are absent on an index card, which is quote only, and absent wherever trading is off.
 
 ## Charts and History
 
 `get_history` computes its summary over every row the service returned and then returns a bounded tail of at most 200 candles, saying how many older ones it dropped. Handing a month of minute bars to a model would spend the whole context answering a question about the last few.
 
-`plot_price_chart` draws a price chart in the conversation using `openalgo-charts` 2.6.9, the same engine `/trading` renders with. The tool fetches the candles itself, so the chart cannot show a bar the platform did not return, and the series never passes through the model's context: you get the chart and the answer gets one line of summary. Both tools can read the broker (`api`) or the local Historify store (`db`).
+`plot_price_chart` draws a price chart in the conversation using `openalgo-charts` 2.7.5, the same engine `/trading` renders with. The tool fetches the candles itself, so the chart cannot show a bar the platform did not return, and the series never passes through the model's context: you get the chart and the answer gets one line of summary. Both tools can read the broker (`api`) or the local Historify store (`db`).
 
 ## Options Analytics
 
@@ -46,13 +48,13 @@ The combined premium is two different series behind one tool. Name no legs and y
 
 This is the part most worth reading twice, because two different indicator libraries are in play and their names only partly overlap.
 
-**The chart draws.** `/trading` renders indicators from `openalgo-charts` 2.6.9, a JavaScript catalogue of **112** built-in indicators. The generated catalogue in the platform repository is the source of truth.
+**The chart draws.** `/trading` renders indicators from `openalgo-charts` 2.7.5, a JavaScript catalogue of **113** built-in indicators. The generated catalogue in the platform repository is the source of truth.
 
-**The agent computes.** The indicator tools calculate values with `openalgo.ta` from the pinned `openalgo` 2.0.5 SDK, a Rust-backed Python library of **127** indicators: 20 trend, 19 oscillators, 18 TA-Lib extras, 17 volume, 15 volatility, 13 utility, 9 momentum, 9 statistical, 7 hybrid.
+**The agent computes.** The indicator tools calculate values with `openalgo.ta` from the pinned `openalgo` 2.4.1 SDK, a Rust-backed Python library of **128** indicators: 20 trend, 19 oscillators, 18 TA-Lib extras, 17 volume, 16 volatility, 13 utility, 9 momentum, 9 statistical, 7 hybrid.
 
-**The two catalogues overlap only partly.** AlphaTrend and HalfTrend can be drawn on the chart and never tabulated. `adxr`, `crsi` and `beta` can be tabulated and never drawn. A name missing from one list says nothing about the other, and the agent is told to consult the right catalogue before concluding an indicator is unavailable.
+**The two catalogues overlap only partly.** AlphaTrend and HalfTrend can be drawn on the chart and never tabulated. `adxr` and `beta` can be tabulated and never drawn. A name missing from one list says nothing about the other, and the agent is told to consult the right catalogue before concluding an indicator is unavailable.
 
-The two catalogues also name some shared ideas differently, so the overlap of ids understates the overlap of concepts. Bollinger Bands is `bbands` in the Python library and `bollinger` on the chart, and both exist. If a name is rejected, ask for the other catalogue's spelling before assuming the indicator is missing.
+The two catalogues also name some shared ideas differently, so the overlap of ids understates the overlap of concepts. Bollinger Bands is `bbands` in the Python library and `bollinger` on the chart, and Connors RSI is `crsi` in one and `connors-rsi` in the other. If a name is rejected, ask for the other catalogue's spelling before assuming the indicator is missing.
 
 Five tools cover the computing side. `list_indicators` and `describe_indicator` search the catalogue by intent as well as by name, so "bollinger", "trend strength" and "money flow" find `bbands`, `adx` and `mfi`. `compute_indicator` runs one indicator over real candles it fetches itself. `compute_indicators_batch` runs up to eight on one shared candle fetch, so the values line up bar for bar and the broker sees one history request instead of eight. `scan_symbols` screens up to fifteen instruments for a single condition.
 
@@ -75,7 +77,7 @@ Provenance is stricter here than anywhere else in the product, because a level d
 
 Everything drawn goes into one of four named groups: `levels`, `trendline`, `zone` and `patterns`. A draw replaces its group rather than stacking a second set on the first, and a clear removes only shapes under the agent's own id prefix. Your own drawings are never touched.
 
-The panel runs the configured default model and has no model picker of its own, and on a vision-capable model the composer can attach a screenshot of the chart. [Agent by Example](examples.md) covers opening the panel and the starter chips above its composer.
+The panel has its own model picker, beside its composer, with the same Reasoning row as the chat page. It offers API models only, and remembers your pick in this browser. With an engine as the only model, the panel says "Engines answer only in the Agent chat. To ask about charts here, add an API model and make it the default." On a vision-capable model the composer can attach a screenshot of the chart. [Agent by Example](examples.md) covers opening the panel and the starter chips above its composer.
 
 If you have written your own chart indicators, they load in the browser at runtime from `strategies/indicators/` and cannot appear in `list_chart_indicators`. `add_chart_indicator` passes an unrecognised id through anyway and the chart accepts or ignores it, so a name absent from the list is worth trying.
 
@@ -97,24 +99,27 @@ Every result carries a mode of `live` or `analyze`, read at call time from the s
 
 ## Research on the Web
 
-`web_search` returns titles, URLs and snippets. `web_research` returns a synthesised answer with the citations behind it. They are separate tools so that one third-party summary cannot enter the conversation wearing the authority of primary sources. Which provider answers each of them, the keys they need and the per-turn and daily budgets are set on [Agent Configuration](configuration.md).
+`web_search` returns titles, URLs and snippets. `web_research` returns a synthesised answer with the citations behind it. `web_fetch` reads one page as text, tables included, and accepts only an address you wrote in your message or one a `web_search` in the same turn returned; a private or local address is refused. They are separate tools so that one third-party summary cannot enter the conversation wearing the authority of primary sources. Which provider answers each of them, the keys they need and the per-turn and daily budgets are set on [Agent Configuration](configuration.md).
 
-Web search is **on** by default and is switched off per conversation from the plus menu in the composer. Off is not a preference: the two tools are not built into the request at all, and the line under the composer says web search is off for this conversation.
+Web search is **on** by default and is switched off per conversation from the plus menu in the composer. Off is not a preference: the three tools are not built into the request at all, and the line under the composer says web search is off for this conversation.
 
 The query the model asked for never reaches a provider. The outgoing query is constructed so that every token in it is provably a substring of your own message for that turn; when nothing survives, your message is sent verbatim; when there is no operator message to build from, the search is refused. Results come back labelled as third-party content, lower trust than platform data, and the answer cites real links.
 
 ## Generated Code
 
-The agent writes OpenAlgo Python in the conversation, in a code block you can copy in one press. Two tools put generated work on disk, and both are chat-page only:
+The agent writes OpenAlgo Python in the conversation, in a code block you can copy in one press. Three tools put generated work on disk:
 
-* `save_python_strategy` writes into `strategies/scripts/`, the directory `/python` reads. It **writes a file and stops**: it never starts a strategy, never schedules one and never registers one for automatic start, because a hosted strategy runs as a subprocess with your decrypted API key. Starting it stays a separate, explicit action on `/python`. The source is refused, with the problem named so the model can correct itself, if it does not parse, if it hardcodes a credential, or if it does not read `OPENALGO_API_KEY`, `HOST_SERVER` and `WEBSOCKET_URL` from the environment. `list_python_strategies` reports what is already there so a generated file does not collide with one you have.
+* `save_python_strategy` writes into `strategies/scripts/`, the directory `/python` reads. It **writes a file and stops**: it never starts a strategy, never schedules one and never registers one for automatic start, because a hosted strategy runs as a subprocess with your decrypted API key. Starting it stays a separate, explicit action on `/python`. The source is refused, with the problem named so the model can correct itself, if it does not parse, if it hardcodes a credential, or if it does not read `OPENALGO_API_KEY` and `HOST_SERVER` from the environment (and `WEBSOCKET_URL` too, when it streams). `list_python_strategies` reports what is already there so a generated file does not collide with one you have.
 * `save_flow` validates workflow JSON against the same validator the `/flow` import endpoint uses, and imports a valid one as an **inactive** workflow. An invalid workflow is never saved, and the toolkit can neither activate nor execute one. `validate_flow` checks without saving.
+* `save_openscript` saves an OpenScript study or strategy to `strategies/openscript/`, and pauses for your approval first. `list_openscripts` lists what is there. Unlike the other two, it is offered on the chart panel as well as the chat page.
+
+`save_python_strategy` and `save_flow` are chat-page only.
 
 ## Orders, and the Approval Pause
 
 Trading is **off by default**. Read this section before switching it on.
 
-Seven order tools exist, all of them on the chat page only: `place_order`, `place_smart_order`, `modify_order`, `cancel_order`, `cancel_all_orders`, `close_position` and `close_all_positions`.
+Seven order tools exist: `place_order`, `place_smart_order`, `modify_order`, `cancel_order`, `cancel_all_orders`, `close_position` and `close_all_positions`. They are offered on the chat page, on the chart panel and in [chat apps](chat-apps.md) while trading is on, and to the voice agent only when its own order switch is on too. A [bot](bots.md) you make reaches them only when its **May place orders** switch is on.
 
 Every one of them is a human-in-the-loop tool. The run **pauses** on the call and shows a panel reading "This turn is waiting for your approval.", naming the tool and listing its exact arguments. Nothing is sent until you press Approve. Reject ends the call. The pause is enforced by construction rather than by prompt wording: the toolkit refuses to build at all if a tool it registers is not on the confirmation list.
 
@@ -122,16 +127,27 @@ Approval is not the last gate. After you approve, a risk guard runs inside the t
 
 The shipped limits are 20 orders a session, 10,000 units an order, INR 500,000 of notional an order, 5 percent maximum limit-price deviation, a 10 second duplicate window, and 100 percent funds utilisation. Account-wide destructive operations are **off**, which is why `cancel_all_orders` and `close_all_positions` refuse outright until you turn them on: the refusal is the intended answer, and the agent is told to offer to cancel the specific orders instead.
 
-Where an approved order lands is decided by the platform, not by the agent:
+Where an approved order lands is decided by your settings, never by the model:
 
 * In **live mode** it goes to your real broker with real money. The config page states exactly that, in a red alert, whenever trading is on and the instance is live.
 * In **analyzer mode** it goes to the sandbox instead, and the panel says so.
+* A bot with **Trade on paper** on sends its orders, and its account reads, to the sandbox whatever the platform's mode.
 
 The kill switch at the head of that check order has two forms, and the second one needs no browser. Besides the stored setting, the guard refuses every order while a **kill-switch file** exists, `agent_kill_switch` in the repository root by default. Create it from a shell and the agent stops trading on the next call; delete it and trading resumes. Nothing else is affected, so reading, charting and analysis carry on.
 
 Orders the agent places carry the strategy name `OpenAlgo Agent`, so they are identifiable in the order book alongside anything else you run. Every mutating call writes two rows to an append-only audit table in the instance's own database, one before the service is called and one after, plus a row for each approve or reject. Two rows rather than one, because an attempt with no matching result is how a call that hung becomes visible. Deleting the conversation does not delete them: they are a trade record and they outlive the conversation the trade was typed into.
 
-**The chart panel offers no order tools at all.** It never asks for trading, so the server never builds one into that run's schema. That is structural, not a matter of wording, and it is why there is no approval prompt on the panel and why the Buy and Sell buttons on an instrument card are withheld there.
+**The chart panel follows the same switch.** With trading on, an order you ask for in the panel stops on the same approval card as on the chat page, and the panel's empty state says "Orders you ask for wait for your approval here before they are placed." With trading off it says "Trading is off in the agent settings, so it places no orders.", and the order tools are not built into its requests at all.
+
+## Beyond a Single Answer
+
+A chat on `/agent` has more tools than the market and the account:
+
+* **A question card.** `ask_trader` puts up to six questions to you as a card, each with likely answers as buttons and room for your own words. Your answer is your next message.
+* **Memory and skills.** `memory_update` keeps a fact you ask the bot to remember, `memory_search` searches its past chats and its memory, `skill_manage` keeps a how-to for a kind of task, and `profile_update` changes the bot's name or one-line description when you ask. See [Bots](bots.md).
+* **Coming back later.** `check_back`, `watch_price` and `watch_order` bring the bot back to the chat at a time, at a price or when an order ends. See [Watches and Check-backs](watches.md).
+* **Routines.** `routine_manage` lists, makes, changes, pauses and deletes the bot's routines when you ask. See [Routines](routines.md).
+* **Connectors.** `list_mcp_tools` and `call_mcp_tool` read from an [MCP connector](connectors.md) such as the bundled NSE data, and `request_mcp_action` asks your approval before a call to a tool you have not trusted.
 
 ## What an Answer Is Allowed to Do
 
@@ -144,17 +160,17 @@ The provenance rules elsewhere on this page belong to the same posture. A chart 
 ## Operational Boundaries
 
 * Trading is off by default, so a fresh install reaches no order tool at all. Once it is on, what stands between a sentence and a broker is the approval pause, the risk guard and the limits above.
-* The agent never decides live versus sandbox. The platform's own analyzer toggle does. Switch to analyzer mode first if you want approved orders to reach the sandbox. See [API Analyzer](../api-analyzer.md).
-* OpenAlgo has no fundamentals source, so no tool returns a price/earnings ratio, market capitalisation, earnings per share or dividend yield, and no card shows one.
+* The agent never decides live versus sandbox. The platform's own analyzer toggle does, or a bot's **Trade on paper** switch. Switch to analyzer mode first if you want approved orders to reach the sandbox. See [API Analyzer](../api-analyzer.md).
+* Your broker supplies no fundamentals, so no card shows a price/earnings ratio, market capitalisation, earnings per share or dividend yield. A figure the agent reads from a web page is third-party content, and it names the page.
 * Every figure comes from your broker session, so history depth, available intervals, depth levels and entitlements are the broker's, not the agent's. A displayed quote is not a guarantee of execution price.
 * Generated work never runs itself. A saved Python strategy is started by you in [Python Strategy Hosting](../python-strategy-hosting.md); an imported workflow arrives inactive and is activated by you in [Flow](../flow-visual-strategy-builder.md).
-* The drawing catalogue (102) and the computing catalogue (127) share only 34 ids, and some shared ideas are spelled differently in each. Check the right catalogue, and try the other spelling, before concluding an indicator is missing.
+* The drawing catalogue (113) and the computing catalogue (128) share only 36 ids, and some shared ideas are spelled differently in each. Check the right catalogue, and try the other spelling, before concluding an indicator is missing.
 * `vi` and `ulcerindex` return all-NaN on the pinned SDK build and are refused with that reason rather than answering with a column of nulls.
 * Caps that shape an answer: 200 history candles returned, 50 instruments a multi-quote, 8 indicators a batch, 15 symbols a scan, 12 live instruments (4 in Depth), 8 payoff legs, 8 surface expiries, 100 option strikes.
 * **A single run may make 25 tool calls and then stops.** A question that would need more is answered from what it had rather than looping, so a request that fans out over many instruments is better asked as two questions than as one.
-* Web search is the only tool that leaves the machine. Turning it off is the only way to guarantee nothing does. Provider results are third-party content and are labelled as lower trust than platform data.
-* The risk limits are agent settings held in the instance's own database. The config page carries the master trading switch, the model registry, the ChatGPT subscription, the provider catalogue and the web search providers; the numeric limits have no panel of their own yet.
-* The audit trail is a database table with no screen in the UI. Read it with SQL when you need it.
+* Two kinds of tool leave the machine: web search and connectors. The NSE connectors are on by default and call NSE's servers. To guarantee nothing leaves, turn off web search and **Let the agent use connectors**. Results from both are third-party content and are labelled as lower trust than platform data.
+* The risk limits are agent settings held in the instance's own database. Agent settings carries the master trading switch, the model registry, the ChatGPT plan, the provider catalogue, connectors and the web search providers; the numeric limits have no panel of their own yet.
+* The audit trail is a database table. A bot's **Journal** tab shows each day's orders and other changes from it, with your approvals and rejections; for anything older or wider, read the table with SQL.
 * An answer is a model's reading of real data. It is not advice, and it is not a substitute for checking the order you are about to approve.
 
 ## See Also

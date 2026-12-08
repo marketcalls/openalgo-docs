@@ -1,0 +1,133 @@
+# Chat Apps: Telegram and WhatsApp
+
+Your bots can answer you from Telegram and from WhatsApp. Ask a question from your phone, get the answer in the same chat, and approve or deny an order the bot proposes without opening OpenAlgo. Each message becomes an ordinary chat of that bot, so you can open it later on `/agent` and carry on where you left off.
+
+Both apps are set up in **Agent settings**, section **Chat apps** (`/agent/config/chat-apps`). Only the account you pair reaches your bots, and on WhatsApp only your chat with yourself; messages from anyone else are ignored.
+
+## What You Can Ask
+
+Anything you would type on `/agent`: a quote, your positions, an option chain, a question about the market, a request to watch a price or to set a routine. The bot uses the same tools, the same limits and the same approval for orders as it does on the page.
+
+What comes back is text. Charts, live quote cards and tables the bot draws stay in OpenAlgo: open the chat on `/agent` to see them. When the bot asks you a question with suggested answers, the options arrive numbered, and you answer in your own words.
+
+While a bot is still answering, a second message gets "Your bot is still answering. Wait for its answer, or send /stop to stop it." instead of starting another answer.
+
+## Which Model Answers
+
+* A bot that has its own model answers on it.
+* Otherwise the message is answered on the default model you set in Agent settings.
+* When there is no default model (your only models are Claude Code or Codex, and an engine is never the default), the message is answered on the model you last picked in the Agent chat.
+
+A chat keeps the model it first answered on, so picking another model later moves only new chats.
+
+## Telegram
+
+### Before You Start
+
+OpenAlgo's own Telegram bot has to be running. Set it up on the [Telegram](../../trading-platform/telegram.md) page (`/telegram`). Until it runs, Chat apps says "Start OpenAlgo's Telegram bot on the Telegram page first: the code is sent to it."
+
+### Pairing Your Account
+
+1. Open **Agent settings**, **Chat apps**, and press **Pair** on the Telegram row.
+2. Press **Make a code**. A one-time code of twelve characters appears, in three groups of four.
+3. In Telegram, open a **private chat** with OpenAlgo's bot and send `/pair` followed by the code, for example `/pair ABCD-EFGH-JKMN`. **Copy the command** copies the whole line for you.
+4. The bot replies that the account is paired. From now on, what you write in that chat goes to your bot.
+
+Your OpenAlgo API key is never typed in Telegram: the code is the only thing you send. The code works once and expires after ten minutes. Making a new code replaces the one before it. Dashes, spaces and capital letters do not matter when you type it.
+
+A code sent in a group is refused with "Pair in a private chat with this bot, not in a group." Five wrong codes within five minutes lock that Telegram account out of pairing for five minutes.
+
+One Telegram account pairs with one OpenAlgo user, and each user has one Telegram pairing. Pairing again replaces the earlier pairing.
+
+### Talking to Your Bot
+
+Write a message. Telegram shows the bot as typing while it works, and the answer arrives in the chat, split into several messages when it is long.
+
+| Command | What it does |
+| --- | --- |
+| `/bots` | One button per bot, the built-in bot first. The bot you press answers your next message, in a new chat. Archived bots are not listed. |
+| `/new` | Your next message starts a new chat with the same bot. |
+| `/stop` | Stops the answer that is running. |
+| `/unpair` | Ends the pairing. The account no longer reaches your bots. **Manage**, then **Unpair**, on the Telegram row does the same from OpenAlgo. |
+
+Your first message after pairing goes to the built-in bot, in a new chat titled from your words.
+
+### Approving From Telegram
+
+When your bot needs your approval, for an order or for a connector call, Telegram shows what approving does, with **Approve** and **Deny** buttons:
+
+```
+Your bot asks to:
+Buy 1 RELIANCE on NSE at market (MIS).
+
+Approve it?
+```
+
+* **Approve** answers "Approved. Your bot goes on." and the bot continues. **Deny** answers "Denied. Your bot is told."
+* You can answer on the chat page in OpenAlgo instead. Whichever answer comes first counts, and the other is refused.
+* A call that lacks an argument it needs offers **Deny** only, and so does one too long to show in full in Telegram. Approve those in OpenAlgo, where you can read every argument.
+* A button is good for one press. The waiting call is held in memory for up to a day, so after OpenAlgo restarts, answer it in the chat in OpenAlgo.
+
+## WhatsApp
+
+### Before You Start
+
+OpenAlgo's WhatsApp bot is a device linked to your own WhatsApp account, set up on the [WhatsApp](../../trading-platform/whatsapp.md) page (`/whatsapp`). Only the OpenAlgo user who linked it can turn it on for the Agent. Another user sees "WhatsApp is linked to OpenAlgo by another user. Only the user who linked it can turn it on."
+
+### Turning It On
+
+1. Link WhatsApp on the WhatsApp page, if you have not already.
+2. Open **Agent settings**, **Chat apps**, and press **Turn on** on the WhatsApp row, then **Turn on WhatsApp**.
+
+There is no code to send. To stop, press **Manage** on the WhatsApp row, then **Turn off**.
+
+### Talking to Your Bot
+
+Open your chat with yourself in WhatsApp (Message yourself) and write. Every message you send yourself goes to your bot, and its answer comes back to that chat. Your chats with anyone else never reach your bots, and messages in groups are ignored.
+
+WhatsApp shows no typing indicator for a linked device, so the answer itself is the only sign the bot is working. A long answer arrives as several messages.
+
+| Command | What it does |
+| --- | --- |
+| `/bots` | Lists your bots, numbered, the built-in bot first. |
+| `/bot 2` | Talk to bot number 2 from the list. Your next message starts a new chat with it. |
+| `/new` | Your next message starts a new chat with the same bot. |
+| `/stop` | Stops the answer that is running. |
+
+Any other slash command is left to OpenAlgo's WhatsApp bot, as before. If WhatsApp is linked but not turned on for the Agent, your notes to yourself are left alone, and only an Agent command answers, saying how to turn it on.
+
+### Approving From WhatsApp
+
+A linked device cannot show buttons, so you type the answer. The request ends with "Reply approve or deny." Reply `approve` or `deny` as the next message. The word answers the latest request offered; with no request waiting, it goes to your bot as an ordinary message.
+
+A request that cannot be approved from WhatsApp (it lacks an argument, or part of it did not arrive) ends with "Reply deny." instead. Answer it in the chat in OpenAlgo.
+
+## Trading From a Chat App
+
+Trading from a chat app is **off** until you switch it on, separately for each app: **Trade from Telegram** and **Trade from WhatsApp**, on the app's row under Chat apps.
+
+A bot proposes an order from a chat app only when all three are on:
+
+* **Let the agent place orders**, under Agent settings, **Trading**;
+* the app's own **Trade from** switch;
+* for a bot you made, its own **May place orders** switch in its panel, which starts off (the built-in bot has no such switch).
+
+Even then, every order still waits for your Approve, in the chat app or on the page, and the risk guard still runs after you approve. Where an approved order lands (your broker in live mode, the sandbox in analyzer mode, or the sandbox for a bot that trades on paper) is decided exactly as it is on the page. See [Agent](README.md#order-safety).
+
+## Operational Boundaries
+
+* OpenAlgo has to be running, and so does its Telegram bot or WhatsApp bot. Telegram messages sent while OpenAlgo's Telegram bot is stopped are dropped when it starts, not answered late.
+* Answers are plain text. Cards, charts and live quotes are on `/agent` only.
+* Telegram splits an answer into messages of up to 4,000 characters, WhatsApp into messages of up to 3,500.
+* Only private chats count: Telegram groups and WhatsApp groups never reach a bot.
+* Pairing codes are held in memory as a hash only, for ten minutes. Restarting OpenAlgo voids a code that was not used.
+* If another OpenAlgo user links WhatsApp, your Agent pairing stops answering, and an answer still running when WhatsApp is linked again is not sent. Turn WhatsApp on again in Chat apps once it is linked to you.
+* A chat app reaches your bots with your account's full reach. Keep the phone locked and the Trade from switch off unless you mean to trade from it.
+
+## See Also
+
+* [Agent](README.md) for the overview and the order safety rules.
+* [Bots](bots.md) for what a bot is and how to pick one.
+* [Routines](routines.md) for tasks a bot does on its own, and bot reports sent to Telegram, WhatsApp, Slack and Discord.
+* [Agent Configuration](configuration.md) for the rest of Agent settings.
+* [Telegram](../../trading-platform/telegram.md) and [WhatsApp](../../trading-platform/whatsapp.md) for setting up OpenAlgo's own bots.

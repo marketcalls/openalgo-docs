@@ -7,7 +7,7 @@ A ChatGPT Plus or Pro plan can drive the OpenAlgo agent instead of an OpenAI API
 | `openai/gpt-5.4` | an API key you paste | your OpenAI API credits |
 | `chatgpt/gpt-5.4` | an OAuth sign-in | your ChatGPT Plus or Pro plan |
 
-Of the ten `chatgpt/` models LiteLLM lists, eight share a bare name with an OpenAI API model. Only `gpt-5.3-instant` and `gpt-5.3-codex-spark` exist on the plan path alone. So two rows in your model registry can both read GPT-5.4 and send the bill to two different places, and the only thing separating them is the prefix on the stored model name. Everything described below exists to make that difference visible before you send a question rather than after.
+Most plan models share a bare name with an OpenAI API model. So two rows in your model registry can both read GPT-5.4 and send the bill to two different places, and the only thing separating them is the prefix on the stored model name. Everything described below exists to make that difference visible before you send a question rather than after.
 
 ## When to Use Which
 
@@ -19,47 +19,59 @@ A plan turn is never free. It consumes plan quota, which is why OpenAlgo reports
 
 ## Where the Panel Is
 
-The ChatGPT subscription panel lives on `/agent/config`, the agent configuration page. Reach it from the admin section, where it is the **Agent Config** tile, or from the settings control in the `/agent` chat header.
+The plan lives in **Agent settings** (`/agent/config`). Reach it from the admin section, where it is the **Agent Config** tile, or from the settings gear in the `/agent` chat header.
 
-On that page the panel is the second section, directly under the registered models table and above the trading switch and the provider catalogue. It is titled **ChatGPT subscription**.
+Agent settings opens on **Models**. Under **Your models** is a group titled **Plans**, with one row: **ChatGPT plan**. Its status reads "Not signed in" or "Signed in" with the account's email, and its button reads **Set up** or **Manage**.
 
-## Connecting a Plan, Step by Step
+## Signing In on the Computer Running OpenAlgo
 
-1. Open `/agent/config` and find the **ChatGPT subscription** card. When no plan is connected it says so, and offers one button: **Connect ChatGPT plan**.
-2. Press it. OpenAlgo makes a single request to OpenAI's device endpoint and comes straight back with a short code. It does not hold the request open.
-3. The panel now shows **Your code** in large type, a **Copy code** button, an **Open the sign-in page** button, and a live countdown reading `Expires in m:ss`.
-4. Press **Open the sign-in page**. It opens a new tab on OpenAI's own site, at the Codex device authorisation page. This is the Codex device flow, not the ChatGPT web app sign-in.
-5. Sign in there with the account your ChatGPT plan belongs to, and enter the code when it asks for one. **Your ChatGPT password and any second factor go to OpenAI in that tab and never pass through OpenAlgo.** OpenAlgo only ever sends the device identifier and the code back to OpenAI while it polls, and receives the resulting token.
-6. Come back to the OpenAlgo tab. The panel polls every couple of seconds and notices on its own, including while the tab is in the background, so you do not have to refresh anything.
+This is the path when OpenAlgo runs on the computer in front of you, such as the desktop app or a local install opened at `127.0.0.1`.
 
-A code is accepted for about fifteen minutes and then stops working. If the countdown runs out, the panel says the code was not entered in time and offers **Try connecting again**, which issues a fresh one. **Cancel sign-in** stops a sign-in you no longer want.
+1. Open **Agent settings**, **Models**, and press **Set up** on the **ChatGPT plan** row.
+2. Press **Continue with ChatGPT**. OpenAI's own sign-in page opens in a new tab.
+3. Sign in there with the account your ChatGPT plan belongs to, and allow plan usage. **Your ChatGPT password and any second factor go to OpenAI in that tab and never pass through OpenAlgo.** There is no code to copy or type.
+4. OpenAI hands the sign-in back to OpenAlgo on this computer, and the tab says "OpenAlgo is finishing your ChatGPT sign-in. You can close this tab and return to OpenAlgo."
+5. Come back to the OpenAlgo tab. The panel notices on its own within a few seconds, without a refresh.
 
-One security note the panel makes itself: nobody but you should ever be asked for that code. If anything other than OpenAI's own device page asks you to enter it, cancel instead.
+While it waits, the panel says "Waiting for you to finish signing in", offers a link to open OpenAI's page again if no tab opened, counts down the time left, and offers **Cancel sign-in**. A sign-in not finished in fifteen minutes stops, and the panel says so: cancel it and start again.
 
-## If the Sign-In Page Asks You to Log In First
+OpenAI returns the sign-in to port 1455 on `127.0.0.1`, or to another free port when that one is taken. If no port can be opened, the panel says "OpenAlgo could not open a local port for the ChatGPT sign-in." Close other programs that are signing in to ChatGPT and try again.
 
-If the browser you open the device page in has no ChatGPT session, OpenAI asks you to sign in, or to create an account, before it will show the code prompt. That is the page doing its job, not a broken feature, and it is why step 5 above is a step of its own.
+## Signing In for a Remote Server or a Docker Install
 
-Sign in there with the account the plan belongs to, then use the code that is still on the OpenAlgo panel. It stays valid for the full fifteen minutes, and the panel is still polling for it.
+OpenAI's sign-in page can hand a sign-in back only to the computer the browser runs on. When OpenAlgo runs on a remote server, in Docker, or behind nginx or a tunnel, the panel offers **Sign in on your own computer** instead, in four steps:
 
-Do not reach for Cancel and Connect as the first move. One sign-in runs at a time, and the device endpoint applies a five-minute cooldown after issuing a code, so pressing Connect again inside that window hands you back the code you already have rather than a new one. Start over only once the countdown has actually expired.
+1. **Download the sign-in tool** from the panel. It is one file, `chatgpt_sign_in.py`, and needs Python 3.8 or newer on your computer.
+2. **Get an import code**. It works once, for ten minutes, and has a **Copy code** button. An expired code offers **Get a new code**. "Enter this code only in the sign-in tool on your own computer. If anything else asks you for it, get a new code."
+3. On your computer, open a terminal in the folder you saved the tool to and run the command the panel shows, with your own OpenAlgo address in it (on Windows, type `py` in place of `python3`):
 
-## What Connected Shows
+   ```
+   python3 chatgpt_sign_in.py --server https://<your-openalgo-domain>
+   ```
 
-Once the code is approved, the card title gains a **Connected** badge and the panel lists four things:
+   The tool opens OpenAI's sign-in page in your browser. Sign in with the account your plan belongs to, allow plan usage, then enter the import code when the tool asks for it.
+4. Come back to the panel. It notices on its own within a few seconds once the sign-in arrives. Your server checks the sign-in with OpenAI before it keeps it.
 
-* **Credential**, a fingerprint, in the same form an API key row shows: the last four characters and a truncated SHA-256. The token itself is never rendered, not masked and not partial. The fingerprint is taken over the durable half of the credential, so it stays the same identifier after a routine token refresh.
-* **Account**, the OpenAI account id the plan belongs to, when the record names one.
-* **Access token expires**, a local date and time, followed by "It is refreshed on its own." You do not have to do anything when it passes.
-* **Stored**, where the credential lives. Normally "Encrypted in this instance database, and cached for LiteLLM in" followed by the cache directory under `db/chatgpt_oauth`. The database copy is the record of truth and the file is a cache rebuilt from it, so a restored database is already authorised.
+The tool sends a sign-in only to an `https` address, or to OpenAlgo on the same computer. If the settings page is open over plain `http` from another machine, the panel warns you and asks you to open OpenAlgo over `https` first.
 
-Two buttons sit below: **Sign in again**, which is how you move this instance to a different ChatGPT account, and **Disconnect**.
+The tool can also keep the sign-in in a file and upload it later: `--save FILE` saves it, readable only by you, and `--upload FILE --server <address>` sends it. ChatGPT refuses a saved sign-in more than 30 days old. Delete a saved file once it is uploaded, because it holds access to your plan. `--no-browser` prints the sign-in address instead of opening it. Restarting OpenAlgo voids an import code that was not used.
+
+## What Signed In Shows
+
+The first time, a card says "You're using your ChatGPT plan", with **Got it**. After that the panel lists:
+
+* **Signed in as**: the email of the ChatGPT account.
+* **ChatGPT plan**: "Plan usage allowed" or "Plan usage not allowed". When it is not allowed, `chatgpt/` models cannot run: disconnect, then sign in again and allow plan usage on OpenAI's page.
+* **Credential**: a fingerprint of the sign-in, never the token itself.
+* **Signed in from**: "The machine running OpenAlgo" or "Your own computer, with the sign-in tool".
+
+Below them are **Disconnect** and a **Manage usage** link to your ChatGPT settings. The sign-in is kept encrypted in this instance's database, and OpenAlgo renews it on its own.
 
 ## Adding a Plan Model
 
 Connecting the plan does not register a model. Do that from the same page:
 
-1. Scroll to **Providers**. The ChatGPT provider is not one of the pinned cards, so use the provider search box or **Show more providers** to find the card named **ChatGPT**. It carries a `runs on your plan` badge instead of the key badges the other providers show.
+1. Scroll to **Add a model**, under **Plans**. The ChatGPT provider is not one of the pinned cards, so use the provider search box or **Show more providers** to find the card named **ChatGPT**. It carries a `runs on your plan` badge instead of the key badges the other providers show.
 2. Open it. A notice at the top reads "These bill to your plan, not to API credits", and repeats that most of these models also exist under OpenAI with the same name and a per-token price.
 3. Pick a model and add it. The dialog offers no API key field for a `chatgpt/` model, because there is no key to give: its credential is the sign-in you just made. The model is stored with its `chatgpt/` prefix intact and its provider kind is LiteLLM.
 4. The suggested display name is **ChatGPT Plan: GPT-5.4** rather than GPT-5.4. The billing path leads because that is the half you scan for when two rows share a model name, and because the model column is the one most likely to truncate. The name stays editable.
@@ -70,45 +82,44 @@ Connecting the plan does not register a model. Do that from the same page:
 Once a plan model is registered, the billing path is labelled everywhere the model is named:
 
 * In the models table, a `ChatGPT plan` badge sits next to the model id, and the Key column reads the plan fingerprint with "your ChatGPT plan sign-in" under it. Before a plan is connected it reads "No plan connected yet" instead.
-* In the composer's model button, the word `on plan` appears next to the model name. That button is the last thing you see before sending a question.
-* In the model menu, each plan row carries the same `ChatGPT plan` badge.
-* Under the answer, the usage line reports tokens as usual and then, in place of a price, the words `included in your ChatGPT plan`. Not `$0.00`, which would claim the turn was free, and not the dash used for a model whose price is unknown. A conversation held entirely on the plan says so instead of showing a running total.
+* In the model button (in the chat header, or in the composer on a phone), the word `on plan` appears next to the model name.
+* In the model menu, plan models sit under their own provider, **ChatGPT plan**, with the note "On your ChatGPT plan, not API credits."
+* When **Show token usage in chats** is on (Agent settings, **Behaviour and limits**; it is off by default), the usage line under an answer reports tokens as usual and then, in place of a price, the words `included in your ChatGPT plan`. Not `$0.00`, which would claim the turn was free, and not the dash used for a model whose price is unknown. A conversation held entirely on the plan says so instead of showing a running total.
 
-If a plan model is the registry default, it is also what the chart agent panel on [`/trading`](../trading-terminal.md) runs, because that panel always uses the default model and offers no picker of its own.
+A plan model can also answer in the chart panel on [`/trading`](../trading-terminal.md): pick it in the panel's own model menu, or make it the default.
 
 ## Which Models the Plan Serves
 
-LiteLLM lists ten models under the `chatgpt` provider. OpenAlgo registers four more that LiteLLM omits, measured against a real subscription, because a model missing from LiteLLM's registry is routed to the wrong endpoint and comes back as a Cloudflare interstitial rather than an answer. That is fourteen models offered on the ChatGPT provider card.
+Once you are signed in, the ChatGPT provider card lists the models OpenAI offers your account, read from OpenAI and refreshed every five minutes, so a new model appears without an OpenAlgo update. With no sign-in, or when OpenAI's list cannot be read, the card shows OpenAlgo's own list instead and says so.
 
-| Measured against a live plan | Models |
-| --- | --- |
-| Listed by LiteLLM | `gpt-5.4`, `gpt-5.4-pro`, `gpt-5.3-chat-latest`, `gpt-5.3-instant`, `gpt-5.3-codex`, `gpt-5.3-codex-spark`, `gpt-5.2`, `gpt-5.2-codex`, `gpt-5.1-codex-max`, `gpt-5.1-codex-mini` |
-| Added by OpenAlgo | `gpt-5.5`, `gpt-5.6-sol`, `gpt-5.6-luna`, `gpt-5.6-terra` |
-| Refused by the backend on a plan | `gpt-5.6`, `gpt-5.6-cyber`, `gpt-5.5-pro`, `gpt-5.5-codex`, `gpt-5.6-codex` |
-
-`gpt-5.6` being refused while three of its variants work is how the backend behaves, so the list is enumerated rather than derived from a pattern.
-
-Treat the catalogue as advisory. These are the models the provider serves; which of them a particular plan may use is between you and OpenAI, and a Plus plan need not match a Pro one. The **Test** button on the model row is what answers for your account.
+Treat the list as advisory. Which models a particular plan may use is between you and OpenAI, and a Plus plan need not match a Pro one. The **Test** button on the model row is what answers for your account.
 
 ## Signing Out, and a Lapsed Plan
 
-**Disconnect** asks for confirmation first, and the dialog says what it does: the stored credential is deleted and cannot be read back, so reconnecting means signing in again. Any model you registered under `chatgpt/` stays in the registry and stops working until you do, which is why those rows are not removed for you. That is deliberate: the rows are your configuration, and you probably want them back the moment you sign in again.
+**Disconnect** asks first, in a dialog titled "Disconnect your ChatGPT plan": "OpenAlgo deletes its copy of your ChatGPT sign-in and asks OpenAI to withdraw OpenAlgo's access." A sign-in made with the sign-in tool cannot be withdrawn by OpenAI from here, so the dialog asks you to remove OpenAlgo's access in your ChatGPT settings as well. Any model you registered under `chatgpt/` stays in the registry and stops working until you sign in again, which is why those rows are not removed for you: they are your configuration, and you probably want them back the moment you sign in again.
 
-The same applies when a subscription lapses rather than being disconnected. The model row stays, and the plan behind it does not. A `chatgpt/` model with no usable credential is refused before the first token of the answer, with a message telling you to sign in to ChatGPT from agent settings, rather than being allowed to start and fail halfway. Press **Test** on the row to see the provider's own reason.
+OpenAlgo remembers the account it was last signed in to, and the next sign-in has to use that same account. To move this instance to a different ChatGPT account, disconnect, then press **Remove saved ChatGPT account**, then sign in with the other account.
+
+The same applies when a subscription lapses rather than being disconnected. The model row stays, and the plan behind it does not. A `chatgpt/` model with no usable credential is refused before the first token of the answer, with "Sign in with ChatGPT in agent settings to use your ChatGPT plan.", rather than being allowed to start and fail halfway. Press **Test** on the row to see the provider's own reason.
+
+## Upgrading From an Earlier Sign-In
+
+Earlier versions signed in to a ChatGPT plan with a code typed on OpenAI's device page. That sign-in cannot be carried over, so the upgrade removes it. Run the upgrade migrations (`cd upgrade && uv run migrate_all.py`), then sign in again as described above. Until you do, `/agent` shows a banner, "Sign in to ChatGPT again", with **Sign in again** and **Dismiss**, and the ChatGPT plan panel says your earlier sign-in was removed.
 
 ## Operational Boundaries
 
 * A plan turn reports tokens and no cost. It is neither free nor unpriced: it consumed quota you pay for monthly, and there is no per-token price to show.
 * A plan is not an entitlement. Model availability is decided by OpenAI for your account, and the newest frontier models reach the API before the plan.
-* Nothing here is read from `.env`. The credential is encrypted in this instance's own database and cached in `db/chatgpt_oauth`, which Docker mounts as a volume.
-* The panel needs a LiteLLM new enough to carry its ChatGPT provider. On an older one the panel says this server cannot answer for a ChatGPT plan yet, and offers **Try again**. Every other model on the page is unaffected.
-* One sign-in runs at a time. Pressing Connect while a code is outstanding returns the code already on screen rather than issuing a second one.
+* Nothing here is read from `.env`. The sign-in is one encrypted row in this instance's own database.
+* If the panel cannot read whether a plan is signed in, it says "OpenAlgo could not read whether a ChatGPT plan is signed in." and offers **Try again**. Every other model on the page is unaffected.
+* One sign-in runs at a time. While one is waiting, the panel offers only **Cancel sign-in**.
+* Signing in directly needs a browser on the computer running OpenAlgo, with nothing such as nginx or a tunnel in between. Anything else uses the sign-in tool.
 * The billing path changes nothing about order safety. Every order tool still pauses for your approval whichever model proposed it. See [Agent](README.md) for that path, and [Analyzer mode](../api-analyzer.md) for where an approved order lands.
 
 ## See Also
 
 * [Agent](README.md) for the overview and the three surfaces.
 * [Voice Agent](voice.md) for Vega, the microphone on `/agent`.
-* [Agent Configuration](configuration.md) for the rest of `/agent/config`: registering a model, storing an API key, the trading switch and web search.
+* [Agent Configuration](configuration.md) for the rest of Agent settings: registering a model, storing an API key, the trading switch and web search.
 * [What the Agent Can Do](capabilities.md) for the toolkits a plan model is given, which are the same ones any other model gets.
 * [Agent by Example](examples.md) for what a plan turn looks like in a conversation.

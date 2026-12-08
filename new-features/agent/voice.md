@@ -12,7 +12,9 @@ Two different models, and the split is the point.
 
 **OpenAI's `gpt-live-1` is the ears and the mouth.** It hears you, and it reads the answer out. It decides nothing: it is run in a mode where it has no tools, no data and no access to your platform, and every answer it speaks was handed to it.
 
-**Your own model does the thinking.** Whatever you registered on `/agent/config` and made the default answers the question, through LiteLLM, using the same toolkits a typed question uses. Run your agent on Claude, on Gemini, on a local Ollama model, and it stays that way when you turn the microphone on.
+**Your own model does the thinking.** A spoken question is sent like a typed one: it answers on the model picked for that chat, or on the default model when none is picked, through LiteLLM, using the same toolkits a typed question uses. In a bot's chat it runs as that bot, within that bot's limits. Run your agent on Claude, on Gemini, on a local Ollama model, and it stays that way when you turn the microphone on.
+
+Engines (Claude Code and Codex) do not answer spoken questions. In a chat running on an engine, a spoken question is refused with "Engines answer in the Agent chat, for now." Pick an API model for that chat to use voice.
 
 So the voice is one vendor and the intelligence is yours. That is why voice needs its own OpenAI key even on an instance whose agent runs on something else entirely.
 
@@ -20,13 +22,15 @@ So the voice is one vendor and the intelligence is yours. That is why voice need
 
 ## Turning It On
 
-Voice ships off. On `/agent/config`, scroll to **Voice**.
+Voice ships off. Open **Agent settings**, section **Voice** (`/agent/config/voice`), and press **Set up** on the **Talk to the agent** row. Its status reads "Off", "Needs an OpenAI key" or "On".
 
-1. **Paste an OpenAI API key** into the key field and press **Save key**. It is stored encrypted in this instance's own database, is never sent back to the browser, and is separate from any OpenAI model key you may already have registered above.
-2. **Press Test.** It opens a real session and throws it away. A pass reads "gpt-live-1 answered. Your key works."
-3. **Switch on "Let the agent listen and speak".** The microphone appears in the composer on `/agent`.
+1. **Switch on "Let the agent listen and speak"** at the top of the panel.
+2. **Paste an OpenAI API key** into the **API key** field under **OpenAI key**, at the bottom of the panel, and press **Save key**. It is stored encrypted in this instance's own database, is never sent back to the browser, and is separate from any OpenAI model key you may already have registered under **Models**.
+3. **Press Test.** It opens a real session and throws it away. A pass reads "gpt-live-1 answered. Your key works."
 
-The other fields have working defaults and can be left alone:
+The microphone appears in the composer on `/agent` only once the switch is on and a key is stored.
+
+The other fields have working defaults and can be left alone. Change one and press **Save settings**:
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -57,7 +61,7 @@ Every finalised line is recorded, including the ones that never reach the agent.
 
 ## Placing Orders By Voice
 
-**Off by default, and subject to the Trading switch above it.** Turning it on while the platform's own trading switch is off changes nothing, so there is still exactly one place to stop all order flow.
+**Off by default, and subject to the agent's trading switch**, "Let the agent place orders" in the **Trading** section of Agent settings. Turning it on while that switch is off changes nothing, so there is still exactly one place to stop all order flow. The voice panel shows **Reachable** or **Not reachable** beside its own switch.
 
 With both on, a spoken order follows the same pause a typed one does. The run stops, the confirmation card appears on screen exactly as it always has, and Vega reads the order back in full: action, quantity, the contract as a person says it, the exchange, the product and the order type. You then confirm out loud, or tap the card.
 
@@ -83,7 +87,7 @@ Speech is billed by OpenAI separately from whatever your own model costs per tok
 
 **A secure address.** Browsers only allow a microphone on `https`, or on `localhost`. `http://127.0.0.1:5000` is fine. A plain `http://` LAN address such as `http://192.168.1.50:5000` can never use a microphone, whatever the permissions say. Every OpenAlgo installer sets up HTTPS for a domain, so this affects home setups reached by IP.
 
-**A current browser.** Chrome, Edge, Firefox and Safari all work, on Windows, macOS and Ubuntu.
+**A current browser.** Chrome, Edge or Firefox, on Windows, macOS and Ubuntu. These are the browsers OpenAlgo names when a browser cannot run voice.
 
 **Microphone permission**, in the browser and in the operating system. Windows and macOS each have a system-level switch for whether a browser may use the microphone at all, and it is easy to have granted one and not the other.
 
@@ -99,6 +103,6 @@ The agent tells you what to do rather than showing an error code. A few worth kn
 ## See Also
 
 * [Agent](README.md) for the overview and the three surfaces.
-* [Agent Configuration](configuration.md) for the model registry, the trading switch and the rest of `/agent/config`.
+* [Agent Configuration](configuration.md) for the model registry, the trading switch and the rest of Agent settings.
 * [What the Agent Can Do](capabilities.md) for every toolkit a spoken question can reach.
 * [Agent by Example](examples.md) for prompts that work as well spoken as typed.

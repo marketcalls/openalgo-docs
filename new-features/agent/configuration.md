@@ -1,12 +1,12 @@
 # Agent Configuration
 
-The agent ships with nothing configured. Before it can answer a question you have to register at least one model, give it a credential, and test that credential. All of that happens on one page, `/agent/config`, and every value it holds lives in your own OpenAlgo database.
+The agent ships with nothing configured. Before it can answer a question you have to register at least one model, give it a credential, and test that credential. All of that happens on one page, **Agent settings** at `/agent/config`, and every value it holds lives in your own OpenAlgo database.
 
 ## Nothing Belongs in .env
 
 Provider, model, credential and policy settings for the agent are database rows, not environment variables. The settings module never reads the process environment, so there is no agent key, no model name and no trading switch to add to `.env`, and nothing to restart after a change.
 
-API keys are stored encrypted at rest in the same database. A key is write only: it is sent once when you paste it and no endpoint ever returns it again, not even masked. What you see afterwards is a fingerprint, the last four characters plus a truncated SHA-256, which is enough to confirm the key that is stored is the one you pasted and not enough to recover any of it.
+API keys are stored encrypted at rest in the same database, sealed under a key kept outside the database and outside `.env` (Windows Credential Manager, the macOS Keychain, or an owner-only file beside the database on Linux and Docker). A key is write only: it is sent once when you paste it and no endpoint ever returns it again, not even masked. What you see afterwards is a fingerprint, the last four characters plus a truncated SHA-256, which is enough to confirm the key that is stored is the one you pasted and not enough to recover any of it.
 
 This is also why the settings page exists at all. Everything on it could be a row edited by hand; none of it should have to be.
 
@@ -15,7 +15,7 @@ This is also why the settings page exists at all. Everything on it could be a ro
 Three routes lead to `/agent/config`:
 
 * **Admin.** The Admin page carries an **Agent Config** card, described as "LLM providers and models, API keys, trading switch, and web search". This is the canonical entry point; the agent's settings sit with the other configuration surfaces rather than in the profile menu.
-* **The chat header.** A settings control sits beside the model picker on `/agent`, labelled "Agent settings". It is the shortest route from a conversation back to its own configuration.
+* **The chat header.** A settings gear sits in the header on `/agent`, labelled "Agent settings". It is the shortest route from a conversation back to its own configuration.
 * **The setup screen.** An unconfigured instance renders a **Configure the agent** button that lands here.
 
 The profile menu carries **Agent**, which opens `/agent` itself, not the settings.
@@ -28,28 +28,32 @@ Open `/agent` on a fresh install and you get a setup screen rather than a compos
 
 The chart agent on `/trading` shows the same gate in a narrower form. Both read one status query, so they always agree.
 
-The gate is not decoration on top of a working chat. "Configured" has an exact meaning: one model that is **enabled**, holds the **default**, and whose **last credential test passed**. Until that is true every chat route on the server answers `409` rather than opening a stream, so the setup screen is describing a refusal that is really there. A status call that cannot be answered at all is read as unconfigured, never as an error.
+The gate is not decoration on top of a working chat. "Configured" has an exact meaning: one model that is **enabled**, holds the **default**, and whose **last credential test passed**. The chat page also opens for an engine (Claude Code or Codex, in **Engines**) that is set up and has passed its Test; the chart panel does not, because engines answer only in the Agent chat. Until that is true every chat route on the server answers `409` rather than opening a stream, so the setup screen is describing a refusal that is really there. A status call that cannot be answered at all is read as unconfigured, never as an error.
 
 Two further conditions are checked on the server rather than on this page, and each has its own refusal so you are not left guessing which one bit. The `agno` package has to be installed, which a standard `uv sync` handles. And **your OpenAlgo API key has to exist**: generate one at `/apikey`. That is the platform's own key, nothing to do with a model provider, and it is what the agent's tools resolve your user, broker and auth token through. Without it a chat request comes back with "This deployment has no OpenAlgo API key. Generate one at /apikey so the agent's tools can reach the platform." A model can be registered, tested and default and the agent still answer nothing until that key is there.
 
 ## The Page Itself
 
-Six sections, in this order:
+The page is titled **Agent settings**. Its sections are listed on the left (a row of tabs on a phone), and each has its own address under `/agent/config/`:
 
-1. **Models**, the registry of what you have already added.
-2. **ChatGPT subscription**, the OAuth sign-in for a Plus or Pro plan.
-3. **Trading**, the order switch.
-4. **Voice**, the microphone switch, the OpenAI speech key and Vega's settings. See [Voice Agent](voice.md).
-5. **Providers**, the browsable catalogue.
-6. **Web search**.
+| Section | Address | What it holds |
+| --- | --- | --- |
+| **Models** | `models` | **Your models** (the registry), **Plans** with the **ChatGPT plan** row, and **Add a model**, the provider catalogue. See [ChatGPT Subscription](chatgpt-subscription.md) for the plan. |
+| **Engines** | `engines` | Claude Code, Codex and a backup model. |
+| **Behaviour and limits** | `behaviour` | Quick model, noticing facts, token usage and the monthly spend limit (below). |
+| **Trading** | `trading` | The order switch. |
+| **Chat apps** | `chat-apps` | Telegram and WhatsApp. See [Chat Apps](chat-apps.md). |
+| **Connectors** | `connectors` | Tools from MCP servers. See [Connectors](connectors.md). |
+| **Web search** | `web-search` | Search and page reading. |
+| **Voice** | `voice` | Talk to the agent. See [Voice Agent](voice.md). |
 
-A header button, **Add model**, opens the same dialog the catalogue uses, with nothing prefilled.
+Most sections are rows with a status and a **Set up** or **Manage** button that opens the row in place.
 
 <figure><img src="../../.gitbook/assets/openalgo-ui-agent-config.png" alt="Agent configuration page"><figcaption></figcaption></figure>
 
 ## Choosing a Provider
 
-The Providers section is read live from LiteLLM's own in-package data every time the page loads. There is no catalogue table in the database and no generated list in the frontend, so upgrading the LiteLLM package is the whole maintenance story: new providers and new models appear on their own.
+The provider catalogue, **Add a model** in the Models section, is read live from LiteLLM's own in-package data every time the page loads. There is no catalogue table in the database and no generated list in the frontend, so upgrading the LiteLLM package is the whole maintenance story: new providers and new models appear on their own.
 
 At the version OpenAlgo currently pins that is **93 chat providers**. Twenty four cards are drawn at a time, with a **Show more providers** button and a search box that filters the whole list; the count line under the grid always names the total. The providers a trader actually reaches for lead the grid, and everything else follows in the server's own order.
 
@@ -94,20 +98,23 @@ Anything that only checks configuration, such as an OpenAI-compatible model regi
 
 The registry table gives every model an **Enabled** switch and a **Default** radio.
 
-Enabled decides whether a model is offered anywhere. The chat model picker lists every enabled row; a disabled one appears in neither the picker nor the default column.
+Enabled decides whether a model is offered anywhere. The model picker lists every enabled row; a disabled one appears in neither the picker nor the default column.
 
 Exactly one model carries the default, and the server enforces it in a single transaction so there is never a moment with two. The default is what a request that names no model resolves to. A row that cannot hold it has its radio disabled with the reason in the tooltip, and the server refuses the promotion as well, so the two agree:
 
 * "Enable this model before making it the default"
 * "Test this model before making it the default"
+* "An engine answers only in the Agent chat, so it cannot be the default model"
 
-The default governs more than the chat picker's initial selection. **The chart agent on `/trading` has no model picker at all and always runs the default.** Changing the default here changes what that panel talks to, with no other setting involved.
+The note under the table says what the default governs: "The default model answers wherever no model is picked. It has to be enabled and to have passed a test, and an engine cannot be the default: with no default, new chats, chat apps and routines run on the model last picked in the Agent chat."
+
+So the default is what a new chat starts on, what a bot with no model of its own runs on, and what the chart panel uses until you pick another model in its own picker. With no API model as the default (for example, when your only models are Claude Code or Codex), a new chat starts on the model you last picked in the Agent chat, and so do chat-app messages and routine runs. Either way, a chat keeps the model it first answered on.
 
 Removing a model warns you when it is the only one, in which case `/agent` goes back to the setup screen, and when it is the default, in which case the server hands the default to another enabled model that has passed a test. Removing a model takes its per-model key override with it; a key shared with the rest of the provider stays, because other models still answer to it.
 
 ## Trading
 
-The **Trading** panel is one switch, labelled "Allow the agent to place, modify and cancel orders". **It is off by default.** Until it is on, the order tools are never built into the run's schema at all, so the agent declines to trade rather than asking you to approve anything. Placing, modifying and cancelling are opt-in.
+The **Trading** section is one switch, labelled "Let the agent place orders". **It is off by default.** Its status reads "On · Live: approved orders reach your broker" or "On · Analyzer mode: orders stay in the sandbox", and the line under it says "Every order the agent proposes stops for your approval, and the risk limits still apply after it." Until it is on, the order tools are never built into the run's schema at all, so the agent declines to trade rather than asking you to approve anything. Placing, modifying and cancelling are opt-in.
 
 What the switch does *not* do is place anything. Every order tool pauses the run and shows you its exact arguments, and a risk guard runs after you approve. [What the Agent Can Do](capabilities.md) covers that path in full, including the shipped limits.
 
@@ -117,40 +124,52 @@ Where an approved order lands is a separate question, decided by the platform's 
 
 On an analyzer instance it says the opposite, plainly: an approved order reaches the sandbox rather than your broker.
 
-The risk limits themselves are settings in the same database, and this page has no panel for them yet. The chart agent on `/trading` is offered no order tools under any setting.
+This switch is the master. Below it, each [bot](bots.md) you make has its own **May place orders** switch (off until you turn it on) and **Trade on paper** switch, the voice agent has its own spoken-order switch, and each [chat app](chat-apps.md) has a **Trade from** switch. None of them can let the agent trade while this switch is off. With this switch on, the chart panel on `/trading` offers orders too, behind the same approval.
+
+The risk limits themselves are settings in the same database, and this page has no panel for them yet.
 
 ## Reasoning Effort
 
-Reasoning effort is chosen per question, in the composer, next to the model. Four options:
+Reasoning effort is chosen per chat, in the **Reasoning** row of the model picker (in the chat header, or in the composer on a phone). Four options:
 
-| Option | What it means |
+| Option | What the picker says |
 | --- | --- |
-| Default | the model's own |
-| Low | fastest |
-| Medium | balanced |
-| High | deepest |
+| Auto | The model's own setting |
+| Low | Fastest answers |
+| Medium | Thinks a little first |
+| High | Thinks longest, for hard questions |
 
-**Default** sends no override at all and leaves the model row's own configured effort in place.
+**Auto** sends no override at all and leaves the model row's own configured effort in place. That row's effort is set in the registry table: each model that reasons has a Reasoning control in its Capabilities cell, "How hard this model thinks in a chat whose reasoning is left on Auto". A [bot](bots.md) can carry its own reasoning setting too.
 
-The control only appears for a model that actually reasons. GPT-4 and GPT-4o take no reasoning effort, and the server refuses to send one for them whatever is asked, so offering the menu would be a control that silently did nothing. Select such a model and the menu says so instead: "does not take a reasoning effort. Pick a reasoning model to control how hard it thinks."
+GPT-4 and GPT-4o take no reasoning effort, and the server refuses to send one for them whatever is asked. Pick such a model and the Reasoning row says "Not offered by" the model rather than offering a control that would silently do nothing.
 
 Whether a model reasons is resolved against LiteLLM's own capability table, not against a checkbox. The **Supports reasoning** toggle in the edit dialog only fills in for a model LiteLLM has never heard of, such as one served by a local endpoint. That is why the picker and the run never disagree.
 
-In the registry table, the Capabilities column shows **Reasoning** followed by that model's configured default effort for a model that reasons, plus **Vision** and **Tools unreliable** where they apply, and reads **Text and tools** for a model that has none of them.
+In the registry table, the Capabilities column shows that Reasoning control for a model that reasons, plus **Vision** and **Tools unreliable** where they apply, and reads **Text and tools** for a model that has none of them.
+
+## Behaviour and Limits
+
+Four rows, all off or empty by default:
+
+* **Quick model for simple questions.** "A short question with nothing to act on goes to a smaller, faster model from the same provider, such as Haiku or a mini model, when you have one. Anything that could place an order stays on the model you chose." An answer the quick model gave is offered no order tools.
+* **Notice lasting facts in chats.** After every six messages you send in a chat, a model reads them and keeps lasting facts you stated about yourself, such as how you trade, in that bot's memory, marked noticed. Each read is a model call billed like an answer, on the quick model when you have one.
+* **Show token usage in chats.** Shows each answer's input and output tokens, and its cost where the model has a published price, under the answer, with the conversation's total in the chat header. Nothing is sent or charged differently either way.
+* **Monthly spend limit**, in US dollars. "API models billed per token stop taking new messages once this month's spend reaches the limit; an answer already running finishes. ChatGPT plan models and engines are not counted and keep answering." Months follow India time. Routine runs, watches and check-backs count like any other answer, and an answer on a model with no published price is not counted.
 
 ## Web Search
 
-Web search is **on by default and toggled per conversation**, in the composer's plus menu rather than here. When it is off the composer footer says so, and the turn is given no web search tools at all: the two tool schemas cost input tokens whether or not they are used, so off is also cheaper. What this page owns is which provider answers, the keys, and the budgets.
+Web search is **on by default and toggled per conversation**, in the composer's plus menu rather than here. When it is off the composer footer says so, and the turn is given no web tools at all: the tool schemas cost input tokens whether or not they are used, so off is also cheaper. What the **Web search** section (**Search and page reading**) owns is which provider answers, the keys, and the budgets.
 
-Three providers are configured on this page, and the routing is the part worth reading, because it is not guessable from a provider list:
+"DuckDuckGo works with nothing set up. A key for Tavily, Firecrawl or TinyFish replaces it, and Firecrawl and TinyFish can also read a whole page. Perplexity answers questions with citations through a separate tool." The routing is the part worth reading, because it is not guessable from a provider list:
 
-* **DuckDuckGo** needs no key, is the default, and answers link searches out of the box. It scrapes rather than calling an API, so it throttles under load.
-* **Tavily** needs a key and answers link searches in place of DuckDuckGo once that key is stored. Select it without a key and link searches silently fall back to DuckDuckGo; the panel warns you rather than letting you find out at run time.
-* **Perplexity** needs a key and returns a synthesised answer with citations rather than links, so it answers a different tool. Selecting it leaves link searches on DuckDuckGo.
+* **Search provider.** DuckDuckGo needs no key, is the default, and answers link searches out of the box. It scrapes rather than calling an API, so it throttles under load. Tavily, Firecrawl or TinyFish answers link searches in its place once its key is stored. Select one without a key and link searches fall back to DuckDuckGo; the panel warns you rather than letting you find out at run time.
+* **Page fetch provider.** Firecrawl or TinyFish opens a page for `web_fetch`, and if one fails the other is tried. **Read pages from this server** (on by default) lets the agent read a page from this machine when no key reads it: "only a page you wrote or a search returned, and never a private or local address. The site sees this machine's address, as it would for your browser."
+* **Perplexity** needs a key and returns a synthesised answer with citations rather than links, so it answers a different tool, `web_research`. Selecting it leaves link searches on DuckDuckGo.
+* **Preferred sources for company figures.** For a company's fundamentals (market cap, P/E, results, ratios) the agent looks at these sites first, in order, and searches the open web only when none of them has the page. Up to 5, comma separated.
 
 A key is saved, tested and removed per provider, and **Test** works on a key typed but not yet saved. Keys here follow the same rule as model keys: never rendered, blank means keep the stored one.
 
-Two budgets guard the spend. **Searches per turn** accepts 0 to 50 and defaults to 5. **Daily cap** accepts 0 to 10000 and defaults to 200, is counted in the database on the IST date, and resets by the date itself rather than by a scheduled job, because a per-turn budget alone is bypassed by sending another message. A meter shows how many searches are left today. A daily cap of 0 disables web search entirely and says so.
+Two budgets guard the spend. **Web calls per turn** accepts 0 to 50 and defaults to 10; a search, a page fetch and a research question each count as one, and reading further down a page already opened does not. **Daily cap** accepts 0 to 10000 and defaults to 200, is counted in the database on the IST date, and resets by the date itself rather than by a scheduled job, because a per-turn budget alone is bypassed by sending another message. A meter shows how many searches are left today. A daily cap of 0 disables web search entirely and says so.
 
 Results returned by a search are treated as lower-trust than the platform's own data, and an answer built on them cites its sources as real links.
 
@@ -173,8 +192,8 @@ There is no "clear key" action, because there is no route for one. Removing the 
 * A passing credential test proves the provider accepted one one-token request. It is not a guarantee of quota, rate limit headroom or of the model's behaviour on a long tool-driven turn.
 * A model that cannot call tools cannot drive this agent at all, whatever else it is good at.
 * Registered keys cannot be read back from any endpoint or any screen. Losing one means pasting it again from wherever you keep it.
-* The voice key is a second, separate credential. It is stored encrypted like every other key here, is never sent back to the browser, and is used only to mint a speech session - the thinking still runs on whichever model you made the default.
-* Everything on this page is instance-wide. OpenAlgo is single user per deployment, so there is no per-session or per-surface override of the model, the trading switch or the search budget.
+* The voice key is a second, separate credential. It is stored encrypted like every other key here, is never sent back to the browser, and is used only to mint a speech session: the thinking still runs on the chat's model.
+* Everything on this page is instance-wide. OpenAlgo is single user per deployment. A bot can still have its own model, reasoning, tools, connectors and trading switches, a chat keeps its own model, and each chat app has its own trading switch, but none of them can turn on what this page has off.
 * The agent's own routes are rate limited like the rest of the platform: 30 streamed turns a minute, 12 model tests a minute, and 240 other agent API calls a minute. A throttled request comes back as an error in the page rather than as a redirect.
 * With trading on and the platform in live mode, an order you approve reaches your broker with real capital. Test the agent's order path in analyzer mode first.
 
@@ -182,7 +201,8 @@ There is no "clear key" action, because there is no route for one. Removing the 
 
 * [Agent](README.md) for the overview and the three surfaces.
 * [Voice Agent](voice.md) for Vega, the microphone on `/agent`.
-* [ChatGPT Subscription](chatgpt-subscription.md) for the plan billing path, the OAuth sign-in, and which models it covers.
+* [ChatGPT Subscription](chatgpt-subscription.md) for the plan billing path, Sign in with ChatGPT, and which models it covers.
+* [Bots](bots.md), [Chat Apps](chat-apps.md), [Routines](routines.md) and [Connectors](connectors.md) for the other sections of Agent settings and what they drive.
 * [What the Agent Can Do](capabilities.md) for the toolkits a registered model is given, and the order path in full.
 * [Agent by Example](examples.md) for what these settings look like from inside a conversation.
 * [Chart Trading Terminal](../trading-terminal.md) for the chart the docked agent reads and draws on.
