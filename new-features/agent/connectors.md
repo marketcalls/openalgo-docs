@@ -35,7 +35,7 @@ OpenAlgo offers exactly 26 NSE tools, 13 from each server, all of them read only
 
 The built-in connectors can be switched off and tested, but not edited, deleted or pointed at another address. Each row carries NSE's own terms: "NSE provides this data for informational and educational purposes, not for real-time trading, commercial deployment, or training AI models."
 
-NSE's servers are sometimes slow. OpenAlgo gives them tight limits (3 seconds to connect, 8 to read, 12 for a whole call) and stops calling one for a while after two failures in a row, so a slow NSE costs a few seconds and the chat carries on.
+NSE's servers are sometimes slow. OpenAlgo gives them tight limits (3 seconds to connect, 8 to read, 12 for a whole call), tries a call once more after a gateway error or a timeout if the 12 seconds allow, and stops calling one for a while after two failures in a row, so a slow NSE costs a few seconds and the chat carries on.
 
 ## Turning Connectors On and Off
 
@@ -95,13 +95,19 @@ Every tool of a connector you add starts **unticked**. A tick is your decision a
 
 When the agent wants an unticked tool, the turn pauses on a card naming the connector, the tool and the exact arguments about to leave your machine, with Approve and Reject, just as an order does. From a [paired chat app](chat-apps.md), the same request arrives with Approve and Deny. Nothing is sent until you approve.
 
+## A Tool Call Is Sent Once
+
+A connector tool can do something at the service: generate an image, save a file, start a job. So OpenAlgo sends a tool call again only when it never left your computer (the connection was refused or never opened). If the service received the call and the answer was lost, the connection dropped or the service failed, the agent tells you the request was sent and no answer came back, and does not call the tool again. Check the service for the result before you ask again.
+
+The NSE tools are the exception: they only read, OpenAlgo has reviewed them, and calling one twice changes nothing, so a call is tried once more after a gateway error or a timeout. A tool you ticked, or one a server says only reads, is still sent once: a server can claim anything about itself.
+
 ## Limits
 
 * Only MCP servers that speak the streamable HTTP transport. Servers started as a local program (stdio) and the older HTTP with SSE transport are not supported.
 * An address must be `https`, or plain `http` to this computer only. It may not carry a user name or password, a key in its query string, or a `#` part. Cloud metadata addresses are refused.
 * OpenAlgo's own MCP server cannot be added as a connector: the agent already has OpenAlgo's tools, with your approval for orders.
 * At most 20 connectors of your own, and at most 100 tools listed from any one connector.
-* A connector you add waits 5 seconds to connect and 10 for a reply, and one call may take 25 seconds in all, with at most one retry. After three failures in a row it is paused for a minute and answered "unavailable" meanwhile.
+* A connector you add waits 5 seconds to connect. One tool call may take up to two minutes, because generating an image or a video can, and its answer is waited for however long the server stays silent. Listing its tools and the connection test give up after 25 seconds. After three failures in a row it is paused for a minute and answered "unavailable" meanwhile; a slow tool call does not count as a failure.
 * A connector's tool list is kept for an hour, so a tool the server adds appears within the hour.
 * A long answer comes to the agent page by page, and the agent can ask one SQL query over a table answer instead of reading every page.
 
