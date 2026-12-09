@@ -141,4 +141,5 @@ A service's file address usually works for a short time only. OpenAlgo fetches t
 * [Agent Configuration](configuration.md) for the rest of Agent settings.
 * [What the Agent Can Do](capabilities.md) for the agent's own tools.
 * [Bots](bots.md) for limiting a bot to some connectors.
+* [Connector Guide for MCP Vendors](connector-guide-for-vendors.md) for providers who want their MCP server listed in OpenAlgo.
 * [MCP](../../mcp/README.md) for the opposite direction: OpenAlgo as an MCP server that an outside AI app calls.
