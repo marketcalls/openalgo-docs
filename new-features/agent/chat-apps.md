@@ -8,7 +8,7 @@ Both apps are set up in **Agent settings**, section **Chat apps** (`/agent/confi
 
 Anything you would type on `/agent`: a quote, your positions, an option chain, a question about the market, a request to watch a price or to set a routine. The bot uses the same tools, the same limits and the same approval for orders as it does on the page.
 
-What comes back is text. Charts, live quote cards and tables the bot draws stay in OpenAlgo: open the chat on `/agent` to see them. When the bot asks you a question with suggested answers, the options arrive numbered, and you answer in your own words.
+What comes back is text. Charts, live quote cards and tables the bot draws stay in OpenAlgo: open the chat on `/agent` to see them. An image or a video a [connector](connectors.md#images-and-videos-from-a-connector) made is sent after the answer, up to 4 per answer, each with a short caption. Telegram gets a photo (or a file above 10 MB), an animation, a video or an audio message. WhatsApp gets an image, and a video as a file, because WhatsApp's link cannot send a playable video. When the bot asks you a question with suggested answers, the options arrive numbered, and you answer in your own words.
 
 While a bot is still answering, a second message gets "Your bot is still answering. Wait for its answer, or send /stop to stop it." instead of starting another answer.
 

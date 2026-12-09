@@ -101,6 +101,22 @@ A connector tool can do something at the service: generate an image, save a file
 
 The NSE tools are the exception: they only read, OpenAlgo has reviewed them, and calling one twice changes nothing, so a call is tried once more after a gateway error or a timeout. A tool you ticked, or one a server says only reads, is still sent once: a server can claim anything about itself.
 
+## Images and Videos From a Connector
+
+When a connector makes a picture or a clip, for example an image from fal.ai, the chat shows it under the answer and in the tool call's step, instead of a bare link. An image is a preview that opens full size, and a video plays in the chat. Each one has a **Download** link. The preview stays after a reload.
+
+What happens to the file:
+
+* **Only the connector's answer counts.** OpenAlgo takes an image or video only from what the connector sent back: an image block, a link to an image or video file, or an https address ending in png, jpg, jpeg, webp, gif, mp4, webm or mov. An address that appears in the call's own arguments is never fetched. A picture written into the agent's own text is still not shown. At most 8 items are kept per answer.
+* **OpenAlgo fetches it once and keeps it.** The file is stored on your OpenAlgo server with the chat and shown from OpenAlgo's own address, never loaded from the service by your browser. Only you can open it, and deleting the chat deletes its files.
+* **Every download is checked.** The address must be https on the standard port and on the public internet, with at most 3 redirects, each one checked again. The file must be the kind it says it is, judged by its first bytes, and SVG is refused. No cookie, key or connector header is sent with the download.
+* **Size and time limits.** An image may be up to 20 MB and a video up to 100 MB. Each file gets 45 seconds, and all files of one answer 90 seconds together. To change the sizes, set `AGENT_MEDIA_MAX_IMAGE_MB` (at most 50) or `AGENT_MEDIA_MAX_VIDEO_MB` (at most 500) in `.env`.
+* **When a file is refused,** too large, unreadable or not what it claims, the chat says so where the preview would be, and the agent gives you the link instead.
+
+On Telegram the files arrive as a photo, an animation, a video or an audio message, and on WhatsApp as an image, or as a file for a video: see [Chat Apps](chat-apps.md).
+
+A service's file address usually works for a short time only. OpenAlgo fetches the file once, as soon as the answer arrives, so ask again if a preview says it could not be loaded. OpenAlgo has to be opened at the address it serves from: media does not load from a frontend served from another address.
+
 ## Limits
 
 * Only MCP servers that speak the streamable HTTP transport. Servers started as a local program (stdio) and the older HTTP with SSE transport are not supported.
