@@ -43,6 +43,7 @@ Open the bot's panel (its name in the chat header, or **Edit profile** in its si
 * **Only on trading days** (schedule only, not for Once): skips the days NSE is closed. On by default.
 * **May search the web**: on by default.
 * **May offer orders**: off by default. "Every order still waits for you to approve it."
+* **May trade on its own** (a scheduled routine that may offer orders): off by default. See [Trading on Its Own](#trading-on-its-own).
 
 Press **Add routine**. Each bot can hold up to 20 routines, and the built-in bot has routines too.
 
@@ -141,8 +142,24 @@ Event routines share the webhook limits: the same order event runs once, an even
 * A run opens a new chat under the bot, titled with the routine's name and time, and starts with your task. A scheduled run's first line reads `[Routine] <name>, the run for <time IST>`, with how many minutes late it started when it is late; a webhook or event run says what started it.
 * The run uses the routine's own switches: **May search the web** and **May offer orders**. Its web searches are built from words you typed (the task on the Routines page, or your messages in the chat where you asked for the routine), never from what a webhook or an event sent.
 * A run cannot set watches or check-backs, or change routines: the routine runs again on its schedule.
-* An order a run suggests stops for your approval in the run's chat, exactly as in a chat you started, and the inbox marks the run "Waits on you".
+* An order a run suggests stops for your approval in the run's chat, exactly as in a chat you started, and the inbox marks the run "Waits on you", unless the routine [trades on its own](#trading-on-its-own).
 * Runs answer on the bot's own model, or on the default model when the bot has none. When no model is the default (your only models are Claude Code or Codex), they answer on the model you last picked in the Agent chat.
+
+## Trading on Its Own
+
+A scheduled routine can place orders without waiting for you, for example "every weekday at 15:15, close my intraday positions". You turn this on yourself, for one routine at a time:
+
+1. Open the bot's **Routines** page and edit a routine that starts **On a schedule**.
+2. Turn on **May offer orders**, then **May trade on its own**: "Its scheduled runs place, change and cancel orders without asking you, up to 10 a run. Your risk limits still apply."
+
+What it changes, and what it does not:
+
+* **Only its scheduled runs trade on their own.** A run you start with **Run now** still asks you to approve each order, and a webhook or event routine always waits for you.
+* **Up to 10 order calls a run.** An eleventh waits for your approval like any order.
+* **Only OpenAlgo's own order tools.** A connector action still waits for you.
+* **The usual guards still apply.** The agent's trading switch in Agent settings has to be on, your risk limits run on every order, each order is in the audit log under the routine's name, and order alerts reach you as usual. Where the order lands (your broker in live mode, the sandbox in analyzer mode, or the sandbox for a bot that trades on paper) is decided exactly as for any approved order.
+* **Changing the routine from a chat turns it off.** If a chat changes the routine's task or schedule, it stops trading on its own until you turn it back on from the Routines page. No chat and no tool can turn it on.
+* It works the same whether the bot runs on an API model, Claude Code or Codex. With Claude Code or Codex, the run's chat says each order was approved by its routine.
 
 ## Seeing How It Went
 
