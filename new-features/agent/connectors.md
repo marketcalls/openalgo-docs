@@ -41,65 +41,67 @@ NSE's servers are sometimes slow. OpenAlgo gives them tight limits (3 seconds to
 
 **Let the agent use connectors** switches all of them at once. Off, the agent answers from your broker alone and is not told about any connector. On, it uses the ones switched on below it. The change applies from the next message.
 
-Each connector has its own switch on its row. A bot can also be limited to some connectors: open its panel, **Connectors**, and choose. **All connectors** includes ones you add later.
+Each connector has its own switch. A bot can also be limited to some connectors: open its panel, **Connectors**, and choose. **All connectors** includes ones you add later.
+
+## Connector Pages
+
+**Connectors** lists every connector as a card: the ones you added and the reviewed ones you have not added yet, with a search box and an **Add connector** menu. Each connector has a page of its own (`/agent/config/connectors/...`) with three tabs:
+
+* **Overview**: what it does, how it is connected, its address, the vendor's terms, and **Try in chat**.
+* **Configuration**: how it signs in, its name, and when the agent should use it.
+* **Permissions**: what each of its tools may do (see below).
 
 ## Adding Your Own Connector
 
-1. Press **Add connector**.
-2. Paste what the server's provider gives you into the box at the top. It reads any of:
-   * the server's https address;
-   * a `claude mcp add --transport http <name> <address>` line, with its `--header` options;
-   * an `mcpServers` block whose entries have a URL;
-   * a provider's `connector.json`.
+Adding is two steps, and nothing is saved until the connector answers.
 
-   It fills in the name, the address, the description and the headers. A placeholder such as `YOUR_API_KEY` or `$API_KEY` is flagged rather than saved as written.
-3. Check the fields:
-   * **Name**. The agent calls the connector by a short key made from it, shown under the name, and the key cannot change after you save.
-   * **Server address**. It has to be `https://`. Plain `http://` is accepted only for a server on this computer.
-   * **What it offers** and **When the agent should use it**, both optional. The second is what tells the agent when to reach for it, so one plain sentence is worth writing.
-   * **Headers**, for a server that needs a key. Values are stored encrypted and never shown again.
-4. Press **Save**. **A connector is saved off.**
-5. Press **Test**. OpenAlgo connects, lists the server's tools, and says "Connected to" the connector, with how many tools it offers, or why it could not.
-6. Under **Tools that may run without asking you**, tick the tools you trust (see below).
-7. Switch it on from its row.
+1. Press **Add connector** and give the server's https address. You can also paste what the provider gives you: a `claude mcp add --transport http <name> <address>` line with its `--header` options, an `mcpServers` block, or a provider's `connector.json`. OpenAlgo fills in the name, the address, the description and the headers. A placeholder such as `YOUR_API_KEY` is flagged rather than saved. Headers from a pasted configuration are used only when its address matches the one you are adding, so a key never goes to another endpoint.
+2. OpenAlgo looks at the address and you choose how it signs in:
+   * **Sign in (OAuth)**: you sign in at the service in a new tab, and OpenAlgo keeps the sign-in and renews it. OpenAlgo registers itself (**Automatic registration (DCR)**), or you enter **Your own OAuth client** for a service that only accepts apps registered with it in advance.
+   * **API key or token in a header**: a key from the service, sent with every call. Values are stored encrypted and never shown again.
+   * **No sign-in**: the server answers anyone who has its address.
 
-Changing the address or a header retires the last test: test again before switching it back on. **Delete** removes the connector and the header values saved for it. You can add up to 20 connectors of your own.
+OpenAlgo tests the connector with exactly those settings and saves it, switched on, only when it answers. **Sign in when needed** saves it now and asks for the sign-in the first time the agent needs it.
 
-## Servers That Ask You to Sign In
+The agent calls a connector by a short key made from its name, and the key cannot change once saved. **When the agent should use it** is what tells the agent when to reach for it, so one plain sentence there is worth writing. **Delete** removes the connector and everything saved for it. You can add up to 20 connectors of your own.
 
-Some MCP servers (fal.ai, for example) want you to sign in with your account at the service instead of pasting a key. OpenAlgo supports this sign-in (OAuth):
+## Signing In
 
-1. Add the connector with its address and no key header, save it, and press **Test**.
-2. When the server answers that it needs a sign-in, the connector's row says it asks you to sign in, with a **Sign in** button.
-3. **Sign in** opens the service's own sign-in page in a new tab. Sign in there and approve OpenAlgo.
-4. Come back to OpenAlgo: it tests the connector again and lists its tools. Tick the ones you trust and switch it on, as for any connector.
+Some MCP servers (fal.ai, for example) want you to sign in with your account at the service instead of pasting a key.
 
-What happens after that:
+* **One last check.** After you sign in at the service, OpenAlgo shows which account, connector and provider it is about to link, and links them only when you press **Connect**.
+* **Your sign-in stays on your OpenAlgo server.** The tokens are kept encrypted with the agent's other keys, renewed before they expire, and sent only to that connector.
+* **When a sign-in expires** or the service stops accepting it, the connector shows **Sign-in expired** with **Reconnect**. A chat that needs it shows a sign-in card, and an unattended run's Inbox line links to the connector's page. A busy moment at the service does not end your sign-in.
+* **Sign out** forgets the sign-in and asks the service to withdraw it when the service offers that. Changing how a connector signs in signs it out first.
+* **Your own OAuth client stays with the service that issued it.** If the service's details later name a different issuer, the sign-in is refused before the client secret is sent anywhere.
+* **An OAuth connector never also carries a key header.**
+* **Every address is checked**, at every step: adding, signing in, editing, testing and reconnecting. Link-local addresses (such as cloud metadata at 169.254.169.254, however it is written), multicast and reserved addresses are refused.
 
-* **Your sign-in stays on your OpenAlgo server.** OpenAlgo registers itself with the service, keeps the tokens encrypted with the agent's other keys, renews them before they expire, and sends them only to that connector.
-* **If the service stops accepting it,** for example because you withdrew access on the service's side, the row asks you to sign in again. Sign in once more to carry on. A busy moment at the service does not end your sign-in.
-* **Sign out** forgets the sign-in and asks the service to withdraw it when the service offers that. Deleting the connector, changing its address or saving a key header for it also forgets the sign-in.
-* **Servers that need no sign-in, such as NSE, work as before.** OpenAlgo looks for a sign-in only when a server refuses a request, and never for a connector you saved with a key or token header such as `X-Api-Key` or `Authorization`.
-* **Every address in the sign-in is checked.** A connector on the internet cannot make OpenAlgo connect to your own computer or private network while signing in.
+The service sends you back to the address in `HOST_SERVER` (or to OpenAlgo on this computer), so open OpenAlgo at that address before you sign in. A service that identifies apps by a client ID metadata document is not supported yet: add its token as a header instead.
 
-Not covered yet: a service that only signs in apps registered with it in advance, or that identifies apps by a client ID metadata document, is refused with a sentence saying so. Add its token as a header instead. The service sends you back to the address in `HOST_SERVER` (or to OpenAlgo on this computer), so open OpenAlgo at that address before you press **Sign in**.
+## Permissions for Each Tool
 
-## Which Tools Run Without Asking
+Each tool is set to one of three:
 
-| Connector | Runs without asking | Asks you first |
-| --- | --- | --- |
-| NSE, built in | Its 26 tools, all read only | None |
-| One you added | The tools you ticked | Every other tool it offers |
+| Setting | What happens |
+| --- | --- |
+| **Allow** | The agent calls it without asking. |
+| **Ask first** | The turn pauses on a card naming the connector, the tool and the exact arguments about to leave your machine, with Approve and Reject, just as an order does. From a [paired chat app](chat-apps.md) the same request arrives with Approve and Deny. Nothing is sent until you approve. |
+| **Blocked** | The agent is never offered it. |
 
-Every tool of a connector you add starts **unticked**. A tick is your decision alone: "Ticking a tool trusts this server with whatever the model writes in its arguments. An unticked tool stops and shows you the exact request before anything is sent." A suggestion appears under a tool when the server says it only reads, or when the provider's `connector.json` marks it read only, but OpenAlgo never ticks anything for you, because a server can claim anything about itself.
+A connector has a default that its tools follow unless you set one of them on its own. Tools are grouped as read only or write and delete, and a tool the server marks as destructive is flagged. "Allowing a tool trusts this server with whatever the model writes in its arguments."
 
-When the agent wants an unticked tool, the turn pauses on a card naming the connector, the tool and the exact arguments about to leave your machine, with Approve and Reject, just as an order does. From a [paired chat app](chat-apps.md), the same request arrives with Approve and Deny. Nothing is sent until you approve.
+* **New connectors start on Allow.** Set the default to Ask first for a server you do not fully trust.
+* **Some tools can never be set to Allow:** a tool named for an order or money action (place, modify, cancel, exit, transfer), and a reviewed connector's tools marked as changing something.
+* **Some tools are never offered at all:** a tool that reads as a trading or money action is listed under **Not available**.
+* **The NSE connectors' 26 tools are read only** and run without asking.
+* **Connectors you added before this release keep what they did:** the tools you had ticked are set to Allow and the default is Ask first.
 
 ## A Tool Call Is Sent Once
 
 A connector tool can do something at the service: generate an image, save a file, start a job. So OpenAlgo sends a tool call again only when it never left your computer (the connection was refused or never opened). If the service received the call and the answer was lost, the connection dropped or the service failed, the agent tells you the request was sent and no answer came back, and does not call the tool again. Check the service for the result before you ask again.
 
-The NSE tools are the exception: they only read, OpenAlgo has reviewed them, and calling one twice changes nothing, so a call is tried once more after a gateway error or a timeout. A tool you ticked, or one a server says only reads, is still sent once: a server can claim anything about itself.
+The NSE tools are the exception: they only read, OpenAlgo has reviewed them, and calling one twice changes nothing, so a call is tried once more after a gateway error or a timeout. A tool you allowed, or one a server says only reads, is still sent once: a server can claim anything about itself.
 
 ## Images and Videos From a Connector
 
@@ -129,7 +131,7 @@ A service's file address usually works for a short time only. OpenAlgo fetches t
 
 ## Operational Boundaries
 
-* What the agent sends to a connector leaves your machine. A ticked tool sends whatever the model writes, so tick only tools of a server you trust with your questions.
+* What the agent sends to a connector leaves your machine. A tool set to Allow sends whatever the model writes, so allow only tools of a server you trust with your questions.
 * A connector's answer is its publisher's data. OpenAlgo does not check it against your broker. NSE's own terms say its data is not for real-time trading.
 * Connectors are read-only by design: no connector tool can place, modify or cancel an order, close a position or move money, and review of any connector shipped with OpenAlgo refuses one that tries.
 * Header values are sealed with the agent's other keys and never returned by any screen or endpoint.
