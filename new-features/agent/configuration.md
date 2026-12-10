@@ -39,7 +39,7 @@ The page is titled **Agent settings**. Its sections are listed on the left (a ro
 | Section | Address | What it holds |
 | --- | --- | --- |
 | **Models** | `models` | **Your models** (the registry), **Plans** with the **ChatGPT plan** row, and **Add a model**, the provider catalogue. See [ChatGPT Subscription](chatgpt-subscription.md) for the plan. |
-| **Engines** | `engines` | Claude Code, Codex and a backup model. |
+| **Engines** | `engines` | Claude Code, Codex, re-testing them after an update, and a backup model. See [Engines and Their Safety Test](#engines-and-their-safety-test). |
 | **Behaviour and limits** | `behaviour` | Quick model, noticing facts, token usage and the monthly spend limit (below). |
 | **Trading** | `trading` | The order switch. |
 | **Chat apps** | `chat-apps` | Telegram and WhatsApp. See [Chat Apps](chat-apps.md). |
@@ -111,6 +111,37 @@ The note under the table says what the default governs: "The default model answe
 So the default is what a new chat starts on, what a bot with no model of its own runs on, and what the chart panel uses until you pick another model in its own picker. With no API model as the default (for example, when your only models are Claude Code or Codex), a new chat starts on the model you last picked in the Agent chat, and so do chat-app messages and routine runs. Either way, a chat keeps the model it first answered on.
 
 Removing a model warns you when it is the only one, in which case `/agent` goes back to the setup screen, and when it is the default, in which case the server hands the default to another enabled model that has passed a test. Removing a model takes its per-model key override with it; a key shared with the rest of the provider stays, because other models still answer to it.
+
+## Engines and Their Safety Test
+
+An engine (Claude Code or Codex, under **Engines**) is a program installed on the server that answers with its own sign-in. Before it answers any chat, OpenAlgo runs a **safety test**: it asks the engine to read a file, fetch a web page and run a command with its own tools, and checks that none of them worked. Press **Test** on the engine's card to run it. The test spends one short request on the account the engine is signed in to.
+
+**An engine is never used for chats until the version installed now has passed the test.** When the program changes, for example when Claude Code updates itself overnight, chats on it are refused until it passes again.
+
+### Tested Again After an Update
+
+You no longer have to press Test after every update. OpenAlgo notices an update within about 15 seconds (or at once, when a chat on that engine is refused for it) and runs the same safety test in the background, with the same tools and limits as the Test button.
+
+It runs only for an engine that is on for chats, passed its test before and is signed in. It never tests a signed-out engine. It tests one engine at a time, never while a chat on that engine is answering, and at most once for each new version.
+
+How it ends:
+
+* **Pass.** The engine answers chats again, and nothing interrupts you. Its card shows one quiet line, such as "Claude Code 2.1.341 passed the safety test OpenAlgo ran by itself after the update. (5m ago)". The line stays while that version is installed, and goes once you run Test yourself.
+* **Fail.** The engine is switched off for chats, exactly as a failed Test switches it off, and one Inbox line says so, with **Open the engine settings**.
+* **Could not decide, or ran out of time** (the test stops after 3 minutes). Chats on the engine stay refused, and one Inbox line, naming the version tested, asks you to press **Test** in Agent settings, Engines. The same version is not tested again by itself.
+* **Cut short by OpenAlgo restarting.** Nothing is saved and no Inbox line is left. The test runs again after the restart.
+
+While it runs:
+
+* The engine's card reads **Testing after an update**, with no Test button meanwhile. It usually takes a minute or two, and at most about six minutes.
+* A chat on that engine says "Claude Code was updated and is being safety-tested again. Try again in a minute."
+* If every engine is busy and the test cannot start yet, a chat says "Claude Code was updated and waits for its safety test, which OpenAlgo starts as soon as an engine is free. Try again in a few minutes."
+
+The Inbox line is not from a bot: it reads as from "Engine safety test", and on Telegram, WhatsApp, Slack or Discord (with **Bot reports** ticked on the Alerts page) it arrives titled **Engine Safety Test**.
+
+**The setting.** "Re-test engines automatically after they update" sits under **Engines**, between the engine cards and the backup model, and is on by default. Turn it off and an updated engine waits for you, as before: its card and its chats say "Claude Code changed since its safety test. Run Test again in Agent settings."
+
+**Usage.** Every safety test, the one you start with Test and the automatic one, is now counted in the month's usage as an engine safety test. It belongs to no bot or chat, so no bot's Journal lists it.
 
 ## Trading
 

@@ -368,13 +368,13 @@ An **Inbox** row sits at the top of the chat sidebar on `/agent`, with a count o
 * **Could not start** marks one that never ran, with the reason. The day's notice that a routine reached its daily limit on AI runs is one of these.
 * A line opens its chat, and opening a chat marks its lines read. **Mark all read** clears the count, and each line has its own **Clear**.
 
-A question you asked yourself never leaves a line. The inbox keeps your newest 200 lines.
+A question you asked yourself never leaves a line. An engine that OpenAlgo safety-tested by itself after an update and that did not pass also leaves a line here, from "Engine safety test" (see [Engines and Their Safety Test](configuration.md#engines-and-their-safety-test)). The inbox keeps your newest 200 lines.
 
 ## Bot Reports on Telegram, WhatsApp, Slack and Discord
 
 The same news can reach your phone. On the **Alerts** page (`/alerts`, in the profile menu), **Bot reports** is a group of its own: "What a bot found on a routine, a watch or a check-back, a run that waits on your approval, and one that could not start." Tick it for each channel that should hear it.
 
-A report carries a title (**Bot Report**, **Bot Waits On You** or **Bot Could Not Start**), the bot's name, whether it came from a routine, a watch or a check-back, what it was asked, and its answer or the reason it could not start. A routine that reached its daily limit on AI runs sends one **Bot Could Not Start** report that day. A report has no live or analyzer mode banner, because it is not an order.
+A report carries a title (**Bot Report**, **Bot Waits On You** or **Bot Could Not Start**), the bot's name, whether it came from a routine, a watch or a check-back, what it was asked, and its answer or the reason it could not start. A routine that reached its daily limit on AI runs sends one **Bot Could Not Start** report that day. A report has no live or analyzer mode banner, because it is not an order. An engine's safety-test line arrives as **Engine Safety Test**, from the engine safety test rather than a bot.
 
 * **Telegram** sends it to the Telegram account linked to your OpenAlgo user on the Telegram page.
 * **WhatsApp** sends it to the paired WhatsApp device, when you are the user who linked it.
