@@ -61,8 +61,8 @@ The bot's name in the chat header opens its panel beside the chat. On a phone it
 **Details** holds:
 
 * its **Model** and **Reasoning**;
-* **What it keeps**: **Memory** ("Notes and skills every chat with it reads") and **Instructions**;
-* **What it may do**: **Tools**, **Connectors**, **May place orders** ("Every order still asks you first"), **Trade on paper** ("Orders and account reads use the sandbox") and **Routines** ("Tasks it does on a schedule");
+* **What it keeps**: **Memory** ("Notes and skills every chat with it reads"), **Instructions** and **Automations** ("Tasks it does on a schedule or when called", with how many are on), which opens the bot's [Automations page](routines.md#the-automations-page);
+* **What it may do**: **Tools**, **Connectors**, **May place orders** ("Every order still asks you first") and **Trade on paper** ("Orders and account reads use the sandbox");
 * its latest **Conversations**, and **New chat**.
 
 Every change but the instructions saves as you make it. The instructions save from their own page, so a half-typed instruction is not a change. The gear opens Settings: the instructions, the **History** of every change to the bot's settings, and delete.
@@ -92,7 +92,7 @@ This keeps the start of each request the same from message to message, so the pr
 
 **Archive** is in the bot's sidebar menu, before Delete. It asks first: the bot "leaves the sidebar, and every chat is kept."
 
-An archived bot answers nothing until you restore it. Its chats stay with it, its routines wait, and it is not offered in a chat app's bot list. **N archived** at the foot of the sidebar opens **Archived bots**, where each can be restored or deleted. Archiving the bot of the chat on screen starts a new chat with the built-in bot.
+An archived bot answers nothing until you restore it. Its chats stay with it, its routines wait (restoring it runs none of the times that passed meanwhile), and it is not offered in a chat app's bot list. **N archived** at the foot of the sidebar opens **Archived bots**, where each can be restored or deleted. Archiving the bot of the chat on screen starts a new chat with the built-in bot.
 
 ## Saving a Bot to a File, and a File Becoming a Bot
 

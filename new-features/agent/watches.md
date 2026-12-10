@@ -86,7 +86,7 @@ A watch or a check-back keeps the switches of the turn that set it: whether web 
 
 ## See Also
 
-* [Routines](routines.md) for tasks on a schedule, from a webhook or on an event, the Inbox and bot reports.
+* [Routines and Automations](routines.md) for tasks on a schedule, from a webhook or on an event, the Automations page, the Inbox and bot reports.
 * [Bots](bots.md) for the bot that owns each chat.
 * [Chat Apps](chat-apps.md) for setting a watch from Telegram or WhatsApp.
 * [Agent](README.md) for the order safety rules.

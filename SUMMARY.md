@@ -13,7 +13,7 @@
     * [Agent Configuration](new-features/agent/configuration.md)
     * [Bots](new-features/agent/bots.md)
     * [Chat Apps: Telegram and WhatsApp](new-features/agent/chat-apps.md)
-    * [Routines](new-features/agent/routines.md)
+    * [Routines and Automations](new-features/agent/routines.md)
     * [Watches and Check-backs](new-features/agent/watches.md)
     * [Connectors](new-features/agent/connectors.md)
       * [Connector Guide for MCP Vendors](new-features/agent/connector-guide-for-vendors.md)

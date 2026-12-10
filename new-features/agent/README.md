@@ -18,7 +18,7 @@ The panel has its own model picker, offering API models only, and always answers
 
 `/agent/config` is the configuration screen, titled **Agent settings**. It is reachable from the Admin page as **Agent Config**, and from the settings gear in the chat header.
 
-The agent also reaches beyond these three. Your bots can answer you in [Telegram and WhatsApp](chat-apps.md), run [routines](routines.md) on a schedule, from a webhook or on an order event, and [come back](watches.md) to a chat at a time, at a price or when an order ends. Every order any of them proposes still waits for your approval.
+The agent also reaches beyond these three. Your bots can answer you in [Telegram and WhatsApp](chat-apps.md), run [routines](routines.md) on a schedule, from a webhook or on an order event, and [come back](watches.md) to a chat at a time, at a price or when an order ends. Every order any of them proposes still waits for your approval, unless you let a scheduled routine trade on its own.
 
 ## First Run
 
@@ -49,7 +49,7 @@ An existing install that never touched the setting also picks the new value up o
 
 **Where an approved order lands is decided by your settings, not by the agent.** In live mode it goes to your broker with real money, and the Trading section states that in a red warning. Switch the platform to [Analyzer mode](../api-analyzer.md) if you want approved orders routed to the sandbox instead. A bot with **Trade on paper** on always trades in the sandbox.
 
-**Every surface asks the same way.** The chat page, the chart panel, chat apps and runs nobody is watching all stop on the same approval. A routine or a watch never places an order on its own: its run waits for you, and your Inbox marks it "Waits on you".
+**Every surface asks the same way.** The chat page, the chart panel, chat apps and runs nobody is watching all stop on the same approval. A watch never places an order on its own, and neither does a routine unless you turn on **May trade on its own** for a scheduled one: otherwise its run waits for you, and your Inbox marks it "Waits on you".
 
 Every mutating call writes an audit row before it runs and another when it finishes, so a call that hung or a worker that died mid-order is visible as an attempt with no result.
 
@@ -123,7 +123,7 @@ API keys, connector headers and the ChatGPT sign-in are sealed with AES-256-GCM 
 
 ## What It Is Not
 
-* It is not a strategy that trades on its own. A routine or a watch can start a bot's turn without you, but every order it proposes waits for your approval. Unattended execution belongs to the [Python Strategy Host](../python-strategy-hosting.md), [Flow](../flow-visual-strategy-builder.md) and the [Strategy RMS Engine](../strategy-rms-engine.md).
+* It is not a strategy that trades on its own. A routine or a watch can start a bot's turn without you, but every order it proposes waits for your approval. The one exception is a scheduled routine you let [trade on its own](routines.md#trading-on-its-own), up to 10 order calls a run and still inside your risk limits. Unattended execution belongs to the [Python Strategy Host](../python-strategy-hosting.md), [Flow](../flow-visual-strategy-builder.md) and the [Strategy RMS Engine](../strategy-rms-engine.md).
 * It is not a backtester and it is not the [MCP server](../../mcp/README.md), which exposes OpenAlgo to an external AI client rather than hosting one.
 * It is not a second order pipeline. Approved orders go through the platform's normal service layer, subject to the same analyzer routing and the same broker.
 
@@ -145,7 +145,7 @@ API keys, connector headers and the ChatGPT sign-in are sealed with AES-256-GCM 
 * [Agent Configuration](configuration.md) covers Agent settings: registering a model, storing a key, the trading switch, reasoning effort and web search.
 * [Bots](bots.md) covers making a bot, the panel, a new bot setting itself up, archive, export and import, and the Journal tab.
 * [Chat Apps](chat-apps.md) covers talking to your bots from Telegram and WhatsApp.
-* [Routines](routines.md) covers tasks on a schedule, from a webhook or on an order event, the Inbox, and bot reports on Telegram, WhatsApp, Slack and Discord.
+* [Routines and Automations](routines.md) covers tasks on a schedule, from a webhook or on an order event, the Automations page where you manage them, the daily limit on AI runs, the Inbox, and bot reports on Telegram, WhatsApp, Slack and Discord.
 * [Watches and Check-backs](watches.md) covers a bot coming back at a time, at a price or when an order ends.
 * [Connectors](connectors.md) covers the bundled NSE data and adding an MCP server of your own.
 * [Voice Agent](voice.md) covers Vega: the microphone on `/agent`, what speaks and what thinks, spoken orders and what an open session costs.
