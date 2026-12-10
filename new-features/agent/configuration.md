@@ -141,7 +141,7 @@ The Inbox line is not from a bot: it reads as from "Engine safety test", and on 
 
 **The setting.** "Re-test engines automatically after they update" sits under **Engines**, between the engine cards and the backup model, and is on by default. Turn it off and an updated engine waits for you, as before: its card and its chats say "Claude Code changed since its safety test. Run Test again in Agent settings."
 
-**Usage.** Every safety test, the one you start with Test and the automatic one, is now counted in the month's usage as an engine safety test. It belongs to no bot or chat, so no bot's Journal lists it.
+**Usage.** Every safety test, the one you start with Test and the automatic one, is now counted in the month's usage as an engine safety test. It belongs to no bot or chat, so no bot's Journal lists it. Safety tests count in usage but not toward the monthly spend limit: they run on the engine's own sign-in, so OpenAlgo books them at no cost.
 
 ## Trading
 
