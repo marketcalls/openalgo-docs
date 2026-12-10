@@ -49,12 +49,12 @@ curl -X POST http://127.0.0.1:5000/api/v1/market/timings \
     {
       "exchange": "NFO",
       "start_time": 1766115900000,
-      "end_time": 1766139000000
+      "end_time": 1766139300000
     },
     {
       "exchange": "BFO",
       "start_time": 1766115900000,
-      "end_time": 1766139000000
+      "end_time": 1766139300000
     },
     {
       "exchange": "MCX",
@@ -117,15 +117,19 @@ These are the shipped defaults. An operator can override any of them from the ad
 |----------|------|-------|
 | NSE | 09:15 | 15:30 |
 | BSE | 09:15 | 15:30 |
-| NFO | 09:15 | 15:40 |
-| BFO | 09:15 | 15:40 |
+| NFO | 09:15 | 15:45 |
+| BFO | 09:15 | 15:45 |
 | CDS | 09:00 | 17:00 |
 | BCD | 09:00 | 17:00 |
 | MCX | 09:00 | 23:55 |
 | NCO | 09:00 | 23:55 |
 | CRYPTO | 00:00 | 23:59:59 |
 
-NFO and BFO close at 15:40, not 15:30. SEBI's Closing Auction Session applies to the equity cash segment only, so the derivatives segment keeps trading past the cash close and the F&O window is deliberately wider.
+NFO and BFO close at 15:45 from 7 December 2026 (15:40 before). Index and stock futures and options trade to 15:45, stock derivatives on their expiry day included. NSE and BSE stay at 15:30: the cash market trades continuously to 15:30, and stocks with derivatives then go through the closing auction from 15:30 to 15:45. CDS, BCD, MCX, NCO and CRYPTO are unchanged.
+
+An index future or option stops at 15:30 on its own expiry day, while the same index's later expiries trade to 15:45 that day. That cutoff belongs to the contract, not the exchange, so this endpoint does not apply it: on an index expiry day it still returns 15:45 for NFO and BFO.
+
+An existing install moves an NFO or BFO close still at a value OpenAlgo shipped earlier (15:40, or 15:30 from before August 2026) to 15:45 at its next start. A close an operator set on the admin market-timings page stays as it is.
 
 ## Notes
 

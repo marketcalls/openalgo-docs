@@ -36,6 +36,25 @@ Integrating with Fyers API marks the beginning of a new realm of possibilities f
 
 <br>
 
+### API Plan
+
+Fyers sets its API limits by plan. Choose yours under **API plan** on [Broker Configuration](../broker-configuration.md): **Standard** or **Prime**. Choose Prime only if your Fyers account has a FYERS Prime API subscription. The choice applies at once and does not sign you out.
+
+OpenAlgo paces Fyers requests to stay within the chosen plan's limits, per second and over a rolling minute. Market data has its own budget, so a burst of quotes never queues an order behind it.
+
+| Requests | Standard | Prime |
+| --- | --- | --- |
+| Market data (quotes, depth, history, option chain) | 5 a second, 50 a minute, 5,000 a day | 10 a second, 500 a minute, 500,000 a day |
+| Orders and account | 10 a second, 200 a minute, 100,000 a day | 10 a second, 500 a minute, 500,000 a day |
+
+Until you choose a plan, requests are paced for Standard. Pacing a Prime account as Standard is only slower, while pacing a Standard account as Prime can get it blocked: Fyers blocks an account for the rest of the day once it goes over the per-minute limit more than three times.
+
+**Streaming symbols.** Fyers caps how many symbols one user may stream on its market data feed, across all connections together: **100 on Standard** and **5,000 on Prime**. OpenAlgo checks the cap when a symbol is subscribed. A symbol over the cap is refused with an error that names the plan and the counts, instead of being acknowledged and never streaming, for example:
+
+> Fyers Standard plan streams at most 100 symbols per user, all connections together. 100 are in use, so NSE:SBIN was not subscribed. Unsubscribe other symbols or choose Prime on Broker Configuration if your Fyers API subscription is Prime.
+
+Symbols already streaming are never dropped to make room, a change of plan included. Fyers has no unsubscribe message on this feed, so a symbol you unsubscribe keeps counting until the feed reconnects, and the refusal says how many are held that way. The streaming limits live in `broker/fyers/fyers_ws_limits.toml`; restart OpenAlgo after editing it. A missing or invalid file stops the Fyers feed with an error that names the file.
+
 ### Supported Exchanges
 
 OpenAlgo reads this plugin's exchange list from `broker/fyers/plugin.json` and serves it to the app, so symbol search, the Strategy Builder and the tools pages only offer what the plugin actually handles.

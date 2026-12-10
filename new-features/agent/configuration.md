@@ -89,8 +89,8 @@ The dialog offers **Test now** the moment a model is registered, and the registr
 
 The test is the cheapest real call the provider allows: one streamed completion capped at a single token, with retries off. It streams because streaming is the only way the agent ever runs a model, so a test that passed on a different code path would be worth nothing.
 
-* **A pass** records the time it took and clears any stored error, and the row's Last test column reads **Passed** with a relative timestamp. If no model currently holds the default and this one is enabled, the first passing test promotes it, because a passing test that leaves the platform unconfigured is a dead end with no obvious next click.
-* **A failure** stores the provider's own message verbatim, minus the key itself in case the provider quoted the credential it rejected. That is deliberate: "invalid API key" and "model not found" need different fixes, and a generic failure message helps nobody. A failing test also strips the default from a model that held it, because requests must not resolve to credentials that are known not to work.
+* **A pass** records the time it took and clears any stored error, and the row's Last test column reads **Passed** with a relative timestamp. If no model currently holds the default and this one is an enabled API model, the first passing test promotes it, because a passing test that leaves the platform unconfigured is a dead end with no obvious next click. A passing test never promotes an engine and never takes the default from one.
+* **A failure** stores the provider's own message verbatim, minus the key itself in case the provider quoted the credential it rejected. That is deliberate: "invalid API key" and "model not found" need different fixes, and a generic failure message helps nobody. A failing test also strips the default from an API model that held it, because requests must not resolve to credentials that are known not to work. An engine that is the default keeps it (see below).
 
 Anything that only checks configuration, such as an OpenAI-compatible model registered with no endpoint, fails without a network call and says which field is wrong.
 
@@ -104,13 +104,22 @@ Exactly one model carries the default, and the server enforces it in a single tr
 
 * "Enable this model before making it the default"
 * "Test this model before making it the default"
-* "An engine answers only in the Agent chat, so it cannot be the default model"
 
-The note under the table says what the default governs: "The default model answers wherever no model is picked. It has to be enabled and to have passed a test, and an engine cannot be the default: with no default, new chats, chat apps and routines run on the model last picked in the Agent chat."
+The note under the table says what the default governs: "The default model answers wherever no model is picked. It has to be enabled and to have passed a test, which for an engine is its safety test on the program installed now. An engine as the default answers new chats, chat apps and routines; the chart assistant and voice still need an API model. With no default, new chats, chat apps and routines run on the model last picked in the Agent chat."
 
-So the default is what a new chat starts on, what a bot with no model of its own runs on, and what the chart panel uses until you pick another model in its own picker. With no API model as the default (for example, when your only models are Claude Code or Codex), a new chat starts on the model you last picked in the Agent chat, and so do chat-app messages and routine runs. Either way, a chat keeps the model it first answered on.
+So the default is what a new chat starts on, what a bot with no model of its own runs on, and, when it is an API model, what the chart panel uses until you pick another model in its own picker. With no model as the default, a new chat starts on the model you last picked in the Agent chat, and so do chat-app messages and routine runs. Either way, a chat keeps the model it first answered on.
 
-Removing a model warns you when it is the only one, in which case `/agent` goes back to the setup screen, and when it is the default, in which case the server hands the default to another enabled model that has passed a test. Removing a model takes its per-model key override with it; a key shared with the rest of the provider stays, because other models still answer to it.
+Removing a model warns you when it is the only one, in which case `/agent` goes back to the setup screen, and when it is the default, in which case the server hands the default to another enabled API model that has passed a test, never to an engine. Removing a model takes its per-model key override with it; a key shared with the rest of the provider stays, because other models still answer to it.
+
+### An Engine as the Default
+
+Claude Code or Codex can hold the default too. An engine row's **Default** radio works once the row is enabled and its Test has passed for the program installed now. Choosing it runs the engine's check again before anything is saved: if the program updated itself since its safety test, is switched off for chats or is signed out, the server refuses with the reason, such as "Claude Code changed since its safety test. Run Test again in Agent settings.", and the default stays where it was.
+
+With an engine as the default, everything that names no model of its own runs on it, exactly as a chat you start on that engine does, with its safety rules and approvals: a new Agent chat, a Telegram or WhatsApp message, a routine run, a check-back and a watch. A chat that names an API model still answers on that model.
+
+**A later failed check keeps it the default.** If the engine updates itself, signs out or is switched off after you chose it, it stays the default, and each message on it is refused with the reason (run Test again, sign in, turn it on) until the check passes. Then it answers again with no other click. Your chats, chat apps and routines are never moved to another model without you, and OpenAlgo never makes an engine the default by itself: only choosing Default does.
+
+**The chart assistant and voice still need an API model.** With an engine as the default and no API model picked, the chart panel on `/trading` says so instead of offering a box to ask in, and a voice turn on the engine default is refused.
 
 ## Engines and Their Safety Test
 
