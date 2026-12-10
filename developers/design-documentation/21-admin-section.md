@@ -155,15 +155,15 @@ Seeded from `DEFAULT_MARKET_TIMINGS` in `database/market_calendar_db.py` when th
 |----------|-------------|--------------|
 | NSE | 09:15 | 15:30 |
 | BSE | 09:15 | 15:30 |
-| NFO | 09:15 | 15:40 |
-| BFO | 09:15 | 15:40 |
+| NFO | 09:15 | 15:45 |
+| BFO | 09:15 | 15:45 |
 | CDS | 09:00 | 17:00 |
 | BCD | 09:00 | 17:00 |
 | MCX | 09:00 | 23:55 |
 | NCO | 09:00 | 23:55 |
 | CRYPTO | 00:00 | 23:59 |
 
-NFO and BFO close at 15:40, not 15:30: SEBI's Closing Auction Session applies to the cash segment only, and derivatives keep trading past the cash close.
+NFO and BFO close at 15:45 from 7 December 2026 (SEBI circular HO/47/11/11(3)2025-MRD-POD2/I/23843/2026): derivatives trade to 15:45 while the cash market holds its closing auction from 15:30 to 15:45. An index future or option stops at 15:30 on its own expiry day. An install still on the old 15:40 close moves to 15:45 when it starts or runs `migrate_all.py`; a close an admin set is kept.
 
 ### Example Request
 
