@@ -110,7 +110,7 @@ A bot proposes an order from a chat app only when all three are on:
 
 * **Let the agent place orders**, under Agent settings, **Trading**;
 * the app's own **Trade from** switch;
-* for a bot you made, its own **May place orders** switch in its panel, which starts off (the built-in bot has no such switch).
+* the bot's own **May place orders** switch in its panel, which starts off for a bot you make and on for the built-in bot.
 
 Even then, every order still waits for your Approve, in the chat app or on the page, and the risk guard still runs after you approve. Where an approved order lands (your broker in live mode, the sandbox in analyzer mode, or the sandbox for a bot that trades on paper) is decided exactly as it is on the page. See [Agent](README.md#order-safety).
 
