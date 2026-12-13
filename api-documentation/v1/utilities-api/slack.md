@@ -15,6 +15,14 @@ same page sends one message about it, once per release, with the steps to
 update your kind of install and links to the release notes and the
 [upgrade guide](../../../getting-started/upgrade.md).
 
+When WhatsApp logs out the linked device OpenAlgo sends from, WhatsApp alerts
+stop, so OpenAlgo says so unasked, once per logout: an item in the Agent's
+Inbox, and one alert on every other channel that is switched on, with the
+address of the `/whatsapp` page where the device is paired again. It is not an
+event group and cannot be unticked. Pairing the device again, or unlinking it,
+closes the Inbox item, and only a logout after that is announced again. See
+[WhatsApp](../../../trading-platform/whatsapp.md).
+
 ## Set up Slack
 
 1. Open api.slack.com/apps and create an app for your workspace ("From scratch").

@@ -164,6 +164,12 @@ parameter.
   owner. It is sent once per release; a restart does not send it again.
   Untick the group to stop it, or turn the check off with
   `OPENALGO_UPDATE_CHECK = 'False'` in `.env`. See [Upgrade](../../../getting-started/upgrade.md).
+- When WhatsApp logs the device out, OpenAlgo clears the session and tells
+  the trader once, in the Agent's Inbox and on the other alert channels that
+  are switched on (Telegram, Slack, Discord), never on WhatsApp itself.
+  Pairing the device again, or unlinking it, closes the Inbox item. From
+  1 January 2027 the phone must also hold the number's SIM; see
+  [WhatsApp](../../../trading-platform/whatsapp.md).
 - Image / document paths are read from the OpenAlgo server's filesystem,
   not uploaded by the API call. Place files in a server-readable location
   first.

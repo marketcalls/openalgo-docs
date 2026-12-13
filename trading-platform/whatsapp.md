@@ -35,6 +35,16 @@ That's the entire setup. No bot token, no developer account, no external service
 
 > **Note:** WhatsApp permits a maximum of four (currently) linked devices per account. If you're already at the cap, remove an unused linked device on your phone before pairing OpenAlgo.
 
+**Keep the Number's SIM in the Phone (India, from 1 January 2027)**
+
+From 1 January 2027, a rule of India's Department of Telecommunications (DoT) binds messaging apps to the SIM, as the Press Information Bureau release of 12 December 2026 on the DoT's SIM-binding directions announced: the phone the WhatsApp account runs on must hold the SIM of that account's number. OpenAlgo is a linked device of that account, so:
+
+* Keep the paired number's SIM in the phone WhatsApp runs on. A dual-SIM phone may show a prompt asking which SIM the account belongs to.
+* If WhatsApp logs that phone's account out, its linked devices are dropped with it, OpenAlgo included.
+* WhatsApp may also log a linked device out on its own. It has not published when it does.
+
+Either way OpenAlgo tells you once: an item in the Agent's Inbox, and a message on your other alert channels that are switched on (Telegram while its bot runs, Slack, Discord), with the link to `/whatsapp`. Pair the device again there; that closes the Inbox item, and so does unlinking the device.
+
 **2. (Optional) Generate an OpenAlgo API Key**
 
 Slash-command queries (`/orderbook`, `/positions`, and the rest) execute against the OpenAlgo SDK using **your own** OpenAlgo API key, looked up server-side by the owner username captured at pair time. If you haven't generated one yet:
@@ -425,6 +435,10 @@ Per-user notification toggles (`order_notifications`, `trade_notifications`, `pn
 2. Check that you have an OpenAlgo API key generated at `/apikey` (slash-commands need it for SDK calls).
 3. Confirm the order actually flowed through `/api/v1/placeorder` (or the SDK, a strategy, or any other API path). Orders placed directly via a broker website do NOT trigger event-bus events.
 4. Check the server logs for lines like `WhatsApp alert queued for owner user=<username> type=placeorder`. If present, the alert was dispatched.
+
+**"WhatsApp logged this device out" (HTTP 409)**
+
+WhatsApp ended the linked device's session: it was removed under **Linked devices** on your phone, the phone's own account was logged out (from 1 January 2027 this happens when the phone lacks the number's SIM, see Setup), or WhatsApp refused its login. OpenAlgo has cleared the session it can no longer use, and told you in the Agent's Inbox and on your other alert channels. Open `/whatsapp` and pair the device again.
 
 **"WhatsApp is not paired or not connected" (HTTP 409)**
 

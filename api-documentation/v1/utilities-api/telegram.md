@@ -51,6 +51,8 @@ A failed or rejected order never raises an alert. The Flow Telegram node also ch
 
 When a newer OpenAlgo release is out, the **OpenAlgo updates** group on `/alerts` sends one Telegram message about it: the new version and the one you run, the first points of the release notes, the steps to update your kind of install, and links to the release notes and the upgrade guide. It goes to the Telegram account linked to the admin user, while the bot is running, once per release; a restart does not send it again. Untick the group on `/alerts` to stop these messages, or turn the check off with `OPENALGO_UPDATE_CHECK = 'False'` in `.env`. See [Upgrade](../../../getting-started/upgrade.md).
 
+When WhatsApp logs out the linked device OpenAlgo sends from, WhatsApp alerts stop, so OpenAlgo says so unasked, once per logout: an item in the Agent's Inbox, and one Telegram message, while the bot runs, to the account linked to the trader who paired the device (the admin when the pairing names nobody), with the address of the `/whatsapp` page where the device is paired again. It is not an event group and cannot be unticked. Pairing the device again, or unlinking it, closes the Inbox item, and only a logout after that is announced again. See [WhatsApp](../../../trading-platform/whatsapp.md).
+
 ## Bot-Running Gate On Notify
 
 `/telegram/notify` is refused with HTTP 409 and `Telegram bot is stopped. Start the bot to send notifications.` while the bot is stopped, so stopping the bot stops strategy messages as well as order alerts. The `/alerts` switch and event groups do not apply to `notify`; they govern order alerts only. The test-message and broadcast buttons on the `/telegram` page stay available while the bot is stopped.
