@@ -40,7 +40,7 @@ The page is titled **Agent settings**. Its sections are listed on the left (a ro
 | --- | --- | --- |
 | **Models** | `models` | **Your models** (the registry), **Plans** with the **ChatGPT plan** row, and **Add a model**, the provider catalogue. See [ChatGPT Subscription](chatgpt-subscription.md) for the plan. |
 | **Engines** | `engines` | Claude Code, Codex, re-testing them after an update, and a backup model. See [Engines and Their Safety Test](#engines-and-their-safety-test). |
-| **Behaviour and limits** | `behaviour` | Quick model, noticing facts, token usage and the monthly spend limit (below). |
+| **Behaviour and limits** | `behaviour` | Quick model, noticing facts, token usage, what Enter does while a bot works, and the monthly spend limit (below). |
 | **Trading** | `trading` | The order switch. |
 | **Chat apps** | `chat-apps` | Telegram and WhatsApp. See [Chat Apps](chat-apps.md). |
 | **Connectors** | `connectors` | Tools from MCP servers. See [Connectors](connectors.md). |
@@ -107,7 +107,7 @@ Exactly one model carries the default, and the server enforces it in a single tr
 
 The note under the table says what the default governs: it answers wherever no model is picked; it has to be enabled and to have passed a test, which for an engine is its safety test on the program installed now; and with no default, new chats, chat apps and routines run on the model last picked in the Agent chat.
 
-So the default is what a new chat starts on, what a bot with no model of its own runs on, and what the agent panel on `/trading` runs on, engines included: the panel picks its model exactly as a chat on `/agent` does. With no model as the default, a new chat starts on the model you last picked in the Agent chat, and so do chat-app messages and routine runs. Either way, a chat keeps the model it first answered on.
+So the default is what a new chat starts on, and what a bot with no model of its own runs on, engines included. That covers the agent panel on `/trading` too, which is the built-in bot: it answers on the default while the built-in bot has no model of its own, and the bot's panel shows "(default)" after the model's name meanwhile (see [The Built-in Bot](bots.md#the-built-in-bot)). With no model as the default, a new chat starts on the model you last picked in the Agent chat, and so do chat-app messages and routine runs. Either way, a chat keeps the model it first answered on.
 
 Removing a model warns you when it is the only one, in which case `/agent` goes back to the setup screen, and when it is the default, in which case the server hands the default to another enabled API model that has passed a test, never to an engine. Removing a model takes its per-model key override with it; a key shared with the rest of the provider stays, because other models still answer to it.
 
@@ -179,7 +179,7 @@ Where an approved order lands is a separate question, decided by the platform's 
 
 On an analyzer instance it says the opposite, plainly: an approved order reaches the sandbox rather than your broker.
 
-This switch is the master. Below it, each [bot](bots.md) you make has its own **May place orders** switch (off until you turn it on) and **Trade on paper** switch, the voice agent has its own spoken-order switch, and each [chat app](chat-apps.md) has a **Trade from** switch. None of them can let the agent trade while this switch is off. With this switch on, the chart panel on `/trading` offers orders too, behind the same approval.
+This switch is the master. Below it, each [bot](bots.md) has its own **May place orders** switch (off for a bot you make until you turn it on, on for the built-in bot) and **Trade on paper** switch, the voice agent has its own spoken-order switch, and each [chat app](chat-apps.md) has a **Trade from** switch. None of them can let the agent trade while this switch is off. With this switch on, the chart panel on `/trading` offers orders too, behind the same approval.
 
 The risk limits themselves are settings in the same database, and this page has no panel for them yet.
 
@@ -204,11 +204,12 @@ In the registry table, the Capabilities column shows that Reasoning control for 
 
 ## Behaviour and Limits
 
-Four rows, all off or empty by default:
+Five rows. All but **Sending while a bot works** are off or empty by default:
 
 * **Quick model for simple questions.** "A short question with nothing to act on goes to a smaller, faster model from the same provider, such as Haiku or a mini model, when you have one. Anything that could place an order stays on the model you chose." An answer the quick model gave is offered no order tools.
 * **Notice lasting facts in chats.** After every six messages you send in a chat, a model reads them and keeps lasting facts you stated about yourself, such as how you trade, in that bot's memory, marked noticed. Each read is a model call billed like an answer, on the quick model when you have one.
 * **Show token usage in chats.** Shows each answer's input and output tokens, and its cost where the model has a published price, under the answer, with the conversation's total in the chat header. Nothing is sent or charged differently either way.
+* **Sending while a bot works.** What Enter does with a message you send while a bot is answering: **Steer into the running turn** (the default) or **Queue for after it**. Its status reads "Enter: Steer now" or "Enter: Queue". "Steer adds it to the answer being written, which changes what the bot does next; Queue sends it as its own turn once the answer ends." Ctrl+Enter (Cmd+Enter on a Mac) does the other, the menu beside Send also offers Stop and send, and a message never answers an approval or a question the bot is waiting on. See [Sending While the Bot Works](README.md#sending-while-the-bot-works).
 * **Monthly spend limit**, in US dollars. "API models billed per token stop taking new messages once this month's spend reaches the limit; an answer already running finishes. ChatGPT plan models and engines are not counted and keep answering." Months follow India time. Routine runs, watches and check-backs count like any other answer, and an answer on a model with no published price is not counted.
 
 ## Web Search

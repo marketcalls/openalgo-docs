@@ -2,7 +2,7 @@
 
 Every chat on `/agent` belongs to a bot. A bot is a name, a job, standing instructions of its own, a model and the tools it may use. Make one bot that watches the market, another for options, another that only reads your positions, and each keeps its own chats, memory, journal and [routines](routines.md).
 
-OpenAlgo starts with one, the **built-in bot**, named OpenAlgo until you rename it. It runs on your default model with every tool, and it trades only when the agent's trading switch is on. The agent panel on `/trading` is the built-in bot, with the same skills, memory, connectors and settings: a chat started there is one of its chats, listed under it on `/agent` with a small **Trading** tag.
+OpenAlgo starts with one, the **built-in bot**, named OpenAlgo until you rename it. It answers every chat without a bot of its own, and it is a bot like any other: its panel changes its name, look, model, instructions, tools, connectors, skills and switches (see [The Built-in Bot](#the-built-in-bot)). The agent panel on `/trading` is the built-in bot, with the same skills, memory, connectors and settings: a chat started there is one of its chats, listed under it on `/agent` with a small **Trading** tag.
 
 ## What a Bot Changes
 
@@ -10,9 +10,10 @@ OpenAlgo starts with one, the **built-in bot**, named OpenAlgo until you rename 
 
 * **Tools.** A bot can be limited to some toolkits, such as market data and options only. A bot without web search runs with web search off, and one without connectors runs with connectors off.
 * **Connectors.** A bot can be limited to some [connectors](connectors.md).
-* **Orders.** A bot you make **may not trade until you switch on May place orders** in its panel, and even then only while the agent's own trading switch is on. Every order still asks you first. Ask such a bot for an order while the switch is off and it says so, with a card whose **Open this bot's settings** button opens its panel at the switch; it never turns the switch on itself. A bot without its account or connector tools names those the same way.
-* **Sandbox.** **Trade on paper** sends the bot's orders, and its funds, positions and books, to the sandbox with virtual funds, whatever the platform's own mode. The built-in bot follows the platform.
+* **Orders.** A bot you make **may not trade until you switch on May place orders** in its panel, and even then only while the agent's own trading switch is on. The built-in bot starts with May place orders on, so the agent's trading switch alone decides for it until you turn it off. Every order still asks you first. Ask such a bot for an order while the switch is off and it says so, with a card whose **Open this bot's settings** button opens its panel at the switch; it never turns the switch on itself. A bot without its account or connector tools names those the same way.
+* **Sandbox.** **Trade on paper** sends the bot's orders, and its funds, positions and books, to the sandbox with virtual funds, whatever the platform's own mode. Every bot starts with it off, the built-in bot too, and then follows the platform.
 * **Model and reasoning.** A bot can have a model of its own and its own reasoning setting. With none, it uses the default model.
+* **Skills.** Each skill is off until you turn it on for the bot, on its [Skills](skills.md) page.
 * **Instructions** are added to the agent's own rules, never in place of them, so the safety rules hold in every bot.
 
 A bot can also remember what you ask it to keep, learn how you want a task done, and keep a journal of its day.
@@ -50,22 +51,22 @@ The sidebar lists your bots, the built-in bot first, each with its chats under i
 | **Archive** | Puts the bot away, with its chats kept. |
 | **Delete** | Deletes the bot. Its chats move to the built-in bot. |
 
-The built-in bot's menu has Memory, Journal and Export only.
+The built-in bot's menu has Edit profile, Memory, Journal and Export: it cannot be archived or deleted.
 
 The sidebar and an open panel update when a bot changes, in another tab or by the bot itself, without a reload.
 
 ## The Panel
 
-The bot's name in the chat header opens its panel beside the chat. On a phone it covers the chat instead. At the top are its mascot, its name and its job line; both edit in place. Under them, two tabs.
+The bot's name in the chat header opens its panel beside the chat, and so does **Edit profile** in its sidebar menu. On a phone it covers the chat instead. At the top are its mascot, its name and its job line; the name and the job edit in place. Press the mascot (**Edit avatar**) to pick its shape, **Colour** and **Face** (**Cut out**, **White** or **Black**); **Reset** makes it green with its face cut out, in the candle shape for a bot you make and the hexagon for the built-in bot, and **Done** closes the editor. Under them, two tabs.
 
 **Details** holds:
 
-* its **Model** and **Reasoning**;
-* **What it keeps**: **Memory** ("Notes and skills every chat with it reads"), **Instructions** and **Automations** ("Tasks it does on a schedule or when called", with how many are on), which opens the bot's [Automations page](routines.md#the-automations-page);
+* its **Model** and **Reasoning**. While the bot has no model of its own, the Model row names the default model set in Agent settings with "(default)" after it. Pick a model to give the bot its own; **Use the default model** in the same menu goes back;
+* **What it keeps**: **Memory** ("Notes and skills every chat with it reads"), **Instructions**, **Automations** ("Tasks it does on a schedule or when called", with how many are on), which opens the bot's [Automations page](routines.md#the-automations-page), and **Skills** ("Guides it reads for a kind of task", with how many are on), which opens its [Skills](skills.md) page;
 * **What it may do**: **Tools**, **Connectors**, **May place orders** ("Every order still asks you first") and **Trade on paper** ("Orders and account reads use the sandbox");
 * its latest **Conversations**, and **New chat**.
 
-Every change but the instructions saves as you make it. The instructions save from their own page, so a half-typed instruction is not a change. The gear opens Settings: the instructions, the **History** of every change to the bot's settings, and delete.
+Every change but the instructions saves as you make it. The instructions save from their own page, so a half-typed instruction is not a change. The gear opens Settings: the instructions, the **History** of every change to the bot's settings, and delete (for the built-in bot, a line saying why it cannot be deleted).
 
 **Journal** is the bot's day, beside the chat, today first, with **Previous day** and **Next day**:
 
@@ -74,6 +75,37 @@ Every change but the instructions saves as you make it. The instructions save fr
 * **Spend**: what the bot used that day, by kind (such as answers and summaries) and by how it was billed.
 
 A chat named in the journal opens beside the panel, so you can read the chat and go on through the day. On a phone, where the panel covers the chat, opening a chat closes the panel.
+
+## The Built-in Bot
+
+The built-in bot answers every chat without a bot of its own, the agent panel on `/trading`, and the voice agent outside a bot's chat. It has the same panel as a bot you make, and every row in it works: its name, job and look, **Model** and **Reasoning**, **Memory**, **Instructions**, **Automations**, **Skills**, **Tools**, **Connectors**, **May place orders** and **Trade on paper**, and its **Journal** tab. Every change is kept in its **History**, under Settings. Open the panel from its name in the chat header, or from **Edit profile** in its sidebar menu.
+
+How it starts, on a new install:
+
+| Setting | Starts as |
+| --- | --- |
+| Name | OpenAlgo |
+| Job | None, shown as "Every chat without a bot of its own" until you write one |
+| Look | Green, the **Hexagon** shape, its face cut out |
+| Model | The default model, shown with "(default)" |
+| Tools and connectors | All |
+| Skills | None on (see [Skills](skills.md)) |
+| May place orders | On: the agent's own trading switch still decides, and every order asks you first |
+| Trade on paper | Off |
+
+An upgrade keeps the name, skills and Automations switch it had, and starts the rest as above (see [Upgrade](../../getting-started/upgrade.md)).
+
+* **Its look is drawn everywhere**: in the sidebar, the chat header and its answers, its panel, the Automations page, the Memory panel and the agent panel on `/trading`. **Reset** in its look editor brings back the green hexagon.
+* **It cannot be archived or deleted.** Its sidebar menu has no Archive or Delete, and its Settings page says why: it "answers every chat without a bot of its own and runs the Assistant on the trading page, so it cannot be archived or deleted."
+* **Export** saves it like any bot, with the name, job, look, instructions, tools and skills you gave it.
+
+### On the Trading Page
+
+The agent panel on `/trading` is the built-in bot, so what you set in its panel applies there:
+
+* **Its header** shows the bot's look and name. Press it ("About" the bot) to open the bot's panel over the column, and change it without leaving the chart.
+* **Its tools, connectors, skills and switches** limit what a turn in the panel may do, and its job and instructions are given to it there as in a chat on `/agent`.
+* **Its model.** The panel answers on the built-in bot's own model, an engine included, unless you pick another for that chat. With no model of its own, it answers as a new chat on `/agent` does: on the default model, or, with no model as the default, on the model you last picked. The panel's model picker offers **Use OpenAlgo's model** (with the bot's name) to go back to it.
 
 ## Renaming a Bot by Asking
 
@@ -114,13 +146,15 @@ In the **New bot** dialog, **Import a file** reads a bot file and shows what it 
 
 * Up to 50 bots. A bot can hold up to 20 routines.
 * Bots belong to the chat page and to [chat apps](chat-apps.md). The agent panel on `/trading` is always the built-in bot, and the voice agent answers as the built-in bot unless the voice question is asked in a bot's chat.
-* A bot can never give itself tools, a model, trading or a sandbox setting. Only you can, in its panel.
+* The built-in bot cannot be archived or deleted.
+* A bot can never give itself tools, a model, skills, trading or a sandbox setting. Only you can, in its panel.
 * Instructions are capped at 6,000 characters.
 * Deleting a bot keeps its chats, under the built-in bot, and its recorded orders and spend move with them. Its memory, skills, routines, watches, check-backs and Inbox items are deleted. Archive it instead to keep everything.
 
 ## See Also
 
 * [Agent](README.md) for the overview and the order safety rules.
+* [Skills](skills.md) for the guides a bot reads, uploading your own, and the switches for the skills it learned.
 * [Routines](routines.md) and [Watches and Check-backs](watches.md) for what a bot does on its own.
 * [Chat Apps](chat-apps.md) for talking to your bots from Telegram and WhatsApp.
 * [Agent Configuration](configuration.md) for models, trading and the rest of Agent settings.

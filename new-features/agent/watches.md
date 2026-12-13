@@ -72,6 +72,16 @@ Besides the chat, a watch's or a check-back's answer can go to Telegram, WhatsAp
 
 To change where one goes, press **Also send to** (the paper plane) on its line above the box you type in and tick the channels under "Also send the answer to", or ask the bot. With no channel set up, the menu says "No alert channel is set up. Set one up on the Alerts page." Keys and tokens are masked before anything leaves OpenAlgo.
 
+## Pausing One
+
+The [Automations page](routines.md#watches-and-check-backs) lists the watches and check-backs your bots' chats wait on, under **Watches and check-backs**, each with **Open chat**, a switch, and **Stop** or **Cancel**.
+
+* **A price watch switched off is not checked.** It keeps its end time: "Paused: not checked. Still ends at" that time.
+* **An order watch switched off** reads its order once when you turn it back on, so an order that ended meanwhile still brings the bot back.
+* **A check-back switched off does not start**, even once due, and waits until you turn it back on.
+
+A bot's **Automations on** switch and **Pause all**, on the same page, hold all of its price watches and check-backs at once, and each keeps its own switch. A check-back that came due meanwhile starts once they are back on, and an order watch still notes its order's end meanwhile and brings the bot back then (see [Automations On, and Pause All](routines.md#automations-on-and-pause-all)).
+
 ## What a Return Turn May Do
 
 A watch or a check-back keeps the switches of the turn that set it: whether web search and orders were allowed in that chat at the time. Its web searches are built from the last message you typed in the chat, never from the bot's own words. Orders still need trading switched on (in Agent settings, and for the bot), and every order waits for your approval.
@@ -98,7 +108,7 @@ A watch or a check-back keeps the switches of the turn that set it: whether web 
 
 ## See Also
 
-* [Routines and Automations](routines.md) for tasks on a schedule, from a webhook or on an event, the Automations page, where results go, and the Inbox.
+* [Routines and Automations](routines.md) for tasks on a schedule, from a webhook or on an event, the Automations page where watches and check-backs are paused, where results go, and the Inbox.
 * [Bots](bots.md) for the bot that owns each chat.
 * [Chat Apps](chat-apps.md) for setting a watch from Telegram or WhatsApp.
 * [Agent](README.md) for the order safety rules.

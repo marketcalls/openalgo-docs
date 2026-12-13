@@ -12,6 +12,7 @@
     * [What the Agent Can Do](new-features/agent/capabilities.md)
     * [Agent Configuration](new-features/agent/configuration.md)
     * [Bots](new-features/agent/bots.md)
+    * [Skills](new-features/agent/skills.md)
     * [Chat Apps: Telegram and WhatsApp](new-features/agent/chat-apps.md)
     * [Routines and Automations](new-features/agent/routines.md)
     * [Watches and Check-backs](new-features/agent/watches.md)

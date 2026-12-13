@@ -10,7 +10,7 @@ It runs on your server. The models it talks to are the ones you register, the ke
 
 `/trading` carries the default agent as a docked panel beside the chart. Open it from the right rail of the charting terminal, where it is the last button, labelled **Agent**. The same button closes it again, and so does Escape, as long as the cursor is not in a text box and nothing else is open for Escape to dismiss first. The panel is dragged wider or narrower from its inner edge, and both that width and which panel was last open are remembered for your next visit.
 
-The panel is the built-in bot: its header shows the bot's face and name (OpenAlgo until you rename it), and it answers on the bot's default model, Claude Code and Codex included. It has the same skills, memory, connectors, settings and safety as that bot's chats on `/agent`, and every feature of the chat works in it: cards on real data, live quotes, payoff and straddle charts, web search, questions with answer buttons, saves, routines, watches and check-backs. Its model picker is the Agent page's, engines included. See [The Agent Beside the Chart](#the-agent-beside-the-chart).
+The panel is the built-in bot: its header shows the bot's look and name (a green hexagon named OpenAlgo until you change them) and opens the bot's panel over the column, and it answers on the bot's own model, or on the default model while it has none, Claude Code and Codex included. It has the same skills, memory, connectors, settings and safety as that bot's chats on `/agent`, and every feature of the chat works in it: cards on real data, live quotes, payoff and straddle charts, web search, questions with answer buttons, saves, routines, watches and check-backs. Its model picker is the Agent page's, engines included. See [The Agent Beside the Chart](#the-agent-beside-the-chart).
 
 The panel reads the symbol, interval and bars of the focused pane at the moment you press send, so a question about "this chart" is a question about what is on screen rather than about whatever was loaded when the panel opened. In a multi-chart layout it follows the focused pane. It can draw levels, trendlines and zones back onto that chart, and it can be handed a screenshot of the chart itself. Four starter chips fill the composer rather than sending: Analyse this chart, Draw demand and supply, Candlestick patterns, and Read my drawings.
 
@@ -49,7 +49,7 @@ An engine (Claude Code or Codex, under **Engines** in Agent settings) that is se
 
 Read this section before enabling anything.
 
-**Trading is off by default.** On a fresh install the agent is offered no order tools at all, so it declines to trade rather than asking you to approve anything. Placing, modifying and cancelling are opt-in. The switch lives in Agent settings, section **Trading**, labelled "Let the agent place orders". A [bot](bots.md) you make also needs its own **May place orders** switch, and a chat app its own **Trade from** switch.
+**Trading is off by default.** On a fresh install the agent is offered no order tools at all, so it declines to trade rather than asking you to approve anything. Placing, modifying and cancelling are opt-in. The switch lives in Agent settings, section **Trading**, labelled "Let the agent place orders". Each [bot](bots.md) also needs its own **May place orders** switch (off for a bot you make until you turn it on, on for the built-in bot until you turn it off), and a chat app its own **Trade from** switch.
 
 An existing install that never touched the setting also picks the new value up on upgrade, so an agent that could trade stops being able to until someone switches it on. An operator who set the switch either way keeps what they set.
 
@@ -123,7 +123,7 @@ API keys, connector headers and the ChatGPT sign-in are sealed with AES-256-GCM 
 
 * Conversations persist and can be reopened from the list. Starting a new chat creates nothing until the first message is sent, so an abandoned thread leaves no empty row behind.
 * A question can be edited in place. The edit replaces the answer below it and everything after.
-* An answer can be copied, a failed turn can be retried, and a running turn can be stopped.
+* An answer can be copied, a failed turn can be retried, and a running turn can be stopped. A message you send while it runs goes into that answer or waits for its turn (see [Sending While the Bot Works](#sending-while-the-bot-works)).
 * Files can be attached by clicking, dragging or pasting: images on vision-capable models, and PDF, Word, Excel, zip and text files. On the chart panel the same menu also offers Attach chart screenshot.
 * The tool calls a turn made are shown as steps you can open to read the input and the result of each one. A grey step, "Loaded the tool's details", is a model reading a tool's details before its first real call: nothing ran, and the call after it is the real one. A grey "Looked up the tool's name" step is Claude Code calling a tool by a short name it does not have: nothing ran there either.
 * Asking for something a switch of yours keeps off, such as an order with trading off, gets a card that names the switch and where it is, with a button to that settings page. The agent never turns a switch on itself.
@@ -131,6 +131,52 @@ API keys, connector headers and the ChatGPT sign-in are sealed with AES-256-GCM 
 * A new chat starts on the model you last picked when no API model is the default, and a chat keeps the model it first answered on.
 
 [Agent by Example](examples.md) covers all of this with what each control actually does.
+
+## Sending While the Bot Works
+
+You can keep typing while a bot answers, in the Agent chat and in the agent panel on `/trading`, on every model: API models, Claude Code and Codex.
+
+* **Enter steers.** By default Enter sends your message into the answer being written, and the bot takes it into account in what it does next. The box says so while the bot works: "OpenAlgo is working. Enter sends this into the running turn", with the bot's name. Several messages in a row are all taken in, in order. An API model takes a message in between its steps, never in the middle of a batch of tool calls. A message the answer took in reads "sent mid-turn" under its text, then and after a reload, and the answer is stored around it: what came before, your message, then the rest.
+* **Ctrl+Enter queues** (Cmd+Enter on a Mac): the message waits, and is sent as its own turn once the answer ends.
+* **Stop** ends the answer. It wears the working bot's colour.
+
+The menu beside Send ("Ways to send while the bot works") lists every way to send the message, with the key for each:
+
+| Choice | What it does |
+| --- | --- |
+| **Steer now** | "Steer it into the running turn" |
+| **Queue** | "Run after the current turn" |
+| **Stop and send** | "Start the turn over with this message. Also stops the work it started" |
+
+To make Enter queue instead, set **Sending while a bot works** to **Queue for after it** in Agent settings, **Behaviour and limits** (see [Agent Configuration](configuration.md#behaviour-and-limits)). Ctrl or Cmd with Enter then steers.
+
+### The Queue Above the Box
+
+Messages waiting for their turn are listed above the box you type in, with a line saying when they go, such as "Sends when this turn finishes."
+
+* **Steer**, or **Steer all** when several wait, takes them into the answer now. The arrow beside it offers **Stop and send**; when several wait, it offers **Steer next**, **Stop and send next** and **Stop and send all** instead.
+* **Edit** (the pencil) moves a message back into the box to change it, and the bin deletes it.
+* A message on its way in reads **Steering** until the answer takes it in.
+* When the answer cannot take a message, the first button is **Stop and send** instead of Steer.
+* A message the server could not take goes back into the box, with the reason.
+
+In the sidebar on `/agent`, a working chat reads "Answering · 2 queued", and a chat with messages waiting and no answer running reads "2 queued".
+
+When the answer ends, the oldest waiting message goes as the next turn, together with the ones queued after it with the same settings, each within two minutes of the one before. A message with files goes on its own, and messages sent with Stop and send go first. Up to 10 messages can wait in a chat: "At most 10 messages can wait in a chat. Send or remove one first."
+
+### When a Message Waits Instead
+
+* **A card waits on you.** While an approval or a question card waits, a message never answers it: "Sends after you answer the card above. A message never answers it for you." It is sent once you have answered.
+* **Files.** Claude Code takes pictures into its running answer. On other models a message with files waits for the next turn: "This bot's running turn can't take these files. Your message will be sent as the next turn."
+* **A turn the server started**, such as a routine's run or a check-back, takes no message. Yours waits and runs as your own turn, with your approvals, and the menu beside Send offers Queue and Stop and send rather than Steer.
+* **Voice.** A spoken message sent while the chat answers is refused.
+
+### Nothing Is Lost
+
+* **Waiting messages live on the server.** They survive a page reload and an app restart, and the server sends them as the chat's next turn when the answer ends, whether or not the page is still open. A message the answer never took in waits again in its place.
+* **A second tab**, or an older page, sending into a running chat steers or queues the same way, rather than starting a second answer.
+* **On `/trading`**, a message keeps the chart it was sent beside. After a symbol switch the bot reads the chart the message is about, and messages that waited beside different charts run one by one, each beside its own.
+* **Telegram and WhatsApp** messages wait for their chat's turn and are answered in the app (see [Chat Apps](chat-apps.md#what-you-can-ask)). They are never taken into an answer running on the page.
 
 ## What It Is Not
 
@@ -154,7 +200,8 @@ API keys, connector headers and the ChatGPT sign-in are sealed with AES-256-GCM 
 
 * [What the Agent Can Do](capabilities.md) covers every toolkit in detail: what the agent can read, draw, compute and write, and the order path in full.
 * [Agent Configuration](configuration.md) covers Agent settings: registering a model, storing a key, the trading switch, reasoning effort and web search.
-* [Bots](bots.md) covers making a bot, the panel, a new bot setting itself up, archive, export and import, and the Journal tab.
+* [Bots](bots.md) covers making a bot, the panel, the built-in bot, a new bot setting itself up, archive, export and import, and the Journal tab.
+* [Skills](skills.md) covers turning skills on per bot, uploading your own, and the switches for the skills a bot learned.
 * [Chat Apps](chat-apps.md) covers talking to your bots from Telegram and WhatsApp.
 * [Routines and Automations](routines.md) covers tasks on a schedule, from a webhook or on an order event, run as AI, as your own Python code, or as a free check that wakes the AI, the Automations page where you manage them, the daily limit on AI runs, where results go and how background runs take turns, and the Inbox of what needs you, with its alerts on Telegram, WhatsApp, Slack and Discord.
 * [Watches and Check-backs](watches.md) covers a bot coming back at a time, at a price or when an order ends.

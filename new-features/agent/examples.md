@@ -2,7 +2,7 @@
 
 This page is a set of prompts that work, and what each one gives back. Every example here was typed into a running OpenAlgo instance and the description is of what actually came out. Start at the top: the first two sections cover what most people try first.
 
-Type into the box at the bottom of `/agent`, which prompts you to "Ask about your positions, a symbol, a strategy or a workflow". Enter sends and Shift with Enter starts a new line, except while an input method editor is mid-composition, where Enter commits the composition instead. The same box, narrower, sits in the agent panel on the right of `/trading`, under the built-in bot's name.
+Type into the box at the bottom of `/agent`, which prompts you to "Ask about your positions, a symbol, a strategy or a workflow". Enter sends and Shift with Enter starts a new line, except while an input method editor is mid-composition, where Enter commits the composition instead. While the bot is answering, Enter by default sends your message into that answer and Ctrl+Enter (Cmd+Enter on a Mac) keeps it for after (see [Sending While the Bot Works](README.md#sending-while-the-bot-works)). The same box, narrower, sits in the agent panel on the right of `/trading`, under the built-in bot's name.
 
 ## Quotes and Instruments
 
@@ -106,7 +106,7 @@ Draw the demand and supply zones on this chart.
 
 Two boxes appear on the real chart, labelled demand and supply, and the answer names the price band of each and the swing it came from with its IST timestamp: "Demand: 429.65 to 431.40, from the 13:05 IST swing low." The prices come from the candles, not from the model. They are ordinary drawings once placed, and `clear the zones you just drew` takes them off again.
 
-The panel is the built-in bot, on its default model, Claude Code and Codex included. Its model picker beside the composer is the Agent page's. Its empty state reads "Ask OpenAlgo about this chart" (with your bot's name if you renamed it), then either "Orders you ask for wait for your approval here before they are placed." when the agent's trading switch is on, or "Trading is off in the agent settings, so it places no orders."
+The panel is the built-in bot, on its own model or, while it has none, the default model, Claude Code and Codex included. Its header shows the bot's look and name, and opens the bot's panel over the column. Its model picker beside the composer is the Agent page's. Its empty state reads "Ask OpenAlgo about this chart" (with your bot's name if you renamed it), then either "Orders you ask for wait for your approval here before they are placed." when the agent's trading switch is on, or "Trading is off in the agent settings, so it places no orders."
 
 A chat in the panel is a conversation like any other: it is kept, the panel comes back to it when you open the panel again, and `/agent` lists it under the built-in bot with a small **Trading** tag, where you can continue it without the chart. The **Recent chats** button in the panel's header reopens your "Chats opened beside the chart", and **New conversation** (the pen) starts a new one.
 

@@ -55,6 +55,31 @@ The list puts the ones that need you first, then waiting, on, paused and done; w
 
 The switch turns an automation on or off at once. If OpenAlgo refuses, the reason shows beside the switch. While a change is on its way the switch holds what you asked and cannot be pressed again, so a double click sends one change.
 
+### Automations On, and Pause All
+
+Two switches hold work without changing any automation's own switch:
+
+* **Automations on**, one per bot, sits beside the picker when one bot is shown, and beside each bot's name in **All bots**. Off, none of that bot's routines, check-backs or price watches runs, and each keeps its own switch: "OpenAlgo's automations are off, so none of its routines, check-backs or price watches runs, and each keeps its own switch. Turn on Automations on to run them again." The built-in bot has one too.
+* **Pause all**, beside the picker in **All bots**, holds every bot's at once: "Pause all is on, so no routine, check-back or price watch of any bot runs. A routine's times passed while paused are skipped, and a check-back waits. Press Resume all to run them again." It becomes **Resume all** while on. Shown for one bot, the page says "Pause all is on, so no automation runs. Open All bots and press Resume all to run them again."
+
+While either holds a bot:
+
+* **A routine's times that pass are skipped**, and a webhook or an event starts nothing. A webhook or event run still waiting for a slot ends without starting: "Not started: its bot's automations, or Pause all, were switched off before it started. Turn them on in OpenAlgo, Agent, Automations."
+* **A check-back that came due** starts once the switches are back on.
+* **An order watch still notes its order's end**, and the bot comes back to the chat once the switches are back on.
+* **A webhook call** gets `409` with `{"status": "paused"}`, so the sender can tell nothing ran (see [From a Webhook](#from-a-webhook)).
+
+Turning them back on never runs a time already passed, as with any switch (see [Missed, Late and Skipped Runs](#missed-late-and-skipped-runs)).
+
+### Watches and Check-backs
+
+Below the list, **Watches and check-backs** shows the price watches, order watches and check-backs the bot's chats wait on (every bot's in **All bots**, each starting with its bot's name). Each line shows what it watches or when it comes back, its note, **Open chat**, a switch, and **Stop** for a watch or **Cancel** for a check-back.
+
+* **A watch switched off is not checked**: "Paused: not checked. Still ends at" its end time. Turning an order watch back on reads its order once, so an order that ended while the watch was off still brings the bot back.
+* **A check-back switched off does not start**: "Paused: does not start, even once due at" its time. It waits until you turn it back on.
+
+See [Watches and Check-backs](watches.md) for what each one does.
+
 ### Limit Warnings
 
 A yellow warning above the list names an automation that is on and held back by its [daily limit on AI runs](#the-daily-limit-on-ai-runs):
@@ -84,7 +109,7 @@ Its buttons:
 
 * **Run now** runs a scheduled automation at once, outside its schedule. It is not counted against the daily limit and is never held back by it. It is refused while the previous run is still answering: "The run before is still answering: wait for it to finish, then run it again." It starts ahead of any run waiting for a slot, and when every slot is taken it says so, such as "2 background runs are already answering. Run it again when one finishes."
 * **Test run**, on a webhook or event automation, runs it with nothing having come. The bot is told it is a test and not to place, change or cancel any order, and to say what it would look at and do when it comes for real.
-* **Pause** or **Resume**. A paused webhook automation answers its caller "This routine is paused."
+* **Pause** or **Resume**. A paused webhook automation, or one whose bot's automations are off or held by Pause all, answers its caller with `409`, `{"status": "paused"}` and "This automation is paused, so nothing ran. Turn it on in OpenAlgo, Agent, Automations."
 * **Edit** opens the editor.
 * **Undo** puts back your last change (see [Undo](#undo)).
 * **Delete** asks first: "It stops running, and its run history goes with it. The chats its runs opened stay."
@@ -453,7 +478,7 @@ The caller gets its answer at once and never waits for the bot:
 | --- | --- |
 | `202` | Accepted. The run starts as soon as a background slot is free. |
 | `200` | The same call already arrived; it runs once. |
-| `409` | Skipped (the previous run is still answering), or the routine is paused. |
+| `409` | Skipped (the previous run is still answering), or paused: the routine is paused, or its bot's **Automations on** or **Pause all** holds it (the body says `"status": "paused"`). |
 | `429` | Skipped: more than 30 calls and events in the last hour, past the routine's daily limit on AI runs, or too many calls a minute. |
 | `404` | Unknown or replaced address. |
 | `413` or `400` | The body is too large, or is not UTF-8 text. |
@@ -576,6 +601,7 @@ An **Inbox** row sits at the top of the chat sidebar on `/agent`, with a count. 
 | **Sign in** | A sign-in or connection a run waits on. |
 | **Could not run** | A routine that could not start or kept failing, once per streak, saying what to fix, and the day's notice that a routine reached its daily limit on AI runs. |
 | **Engine off** | An engine its safety test switched off after an update (see [Engines and Their Safety Test](configuration.md#engines-and-their-safety-test)). |
+| **Skills** | Once, after the upgrade that turned skills on per bot: whether to turn OpenScript and Flow on for a bot (see [Skills](skills.md#after-an-upgrade)). |
 
 Each item names its bot (or "Engine safety test"), what it is about and when. Answer it right there:
 

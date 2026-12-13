@@ -10,7 +10,9 @@ Anything you would type on `/agent`: a quote, your positions, an option chain, a
 
 What comes back is text. Charts, cards and live quote cards the bot draws stay in OpenAlgo, and the reply says so in one line: "This answer also has a chart or view, which shows in OpenAlgo's chat." Open the chat on `/agent` to see them. An image or a video a [connector](connectors.md#images-and-videos-from-a-connector) made is sent after the answer, up to 4 per answer, each with a short caption. Telegram gets a photo (or a file above 10 MB), an animation, a video or an audio message. WhatsApp gets an image, and a video as a file, because WhatsApp's link cannot send a playable video. When the bot asks you a question with suggested answers, the options arrive numbered, and you answer in your own words.
 
-While a bot is still answering, a second message gets "Your bot is still answering. Wait for its answer, or send /stop to stop it." instead of starting another answer.
+While a bot is still answering in that chat, another message waits for its turn instead of being turned away: "Your bot is still answering. It reads this next. Send /stop to stop it and read this now." Once the answer ends, the bot answers it in the app, as that app's turn, so orders stay off unless the app's **Trade from** switch lets it trade. Messages sent close together while it answers are read together. A message from a chat app is never taken into an answer running on the page.
+
+A reply to a routine report's question sent while that chat is busy is still turned away, with "Your bot is still answering. Wait for its answer, or send /stop to stop it.", and the question stays open for your next message.
 
 When you ask for something one of your switches keeps off, such as an order while trading from the app is off, the reply names the switch and where it is in one line with the page's link, for example `Placing orders from this chat app is off. Turn on "Trade from Telegram, or Trade from WhatsApp" in Agent settings, Chat apps:` followed by the address. The bot never turns a switch on itself.
 
@@ -112,6 +114,17 @@ A linked device cannot show buttons, so you type the answer. The request ends wi
 
 A request that cannot be approved from WhatsApp (it lacks an argument, or part of it did not arrive) ends with "Reply deny." instead. Answer it in the chat in OpenAlgo.
 
+## Pausing a Chat App
+
+Each app's row under Chat apps has an **Answer in Telegram** or **Answer in WhatsApp** switch, under **Manage**. It is on once you pair or turn the app on. Turn it off to pause your bots in that app without unpairing: "Paused: messages from Telegram start nothing, and each gets one reply saying so. Turn on to answer again."
+
+While it is off:
+
+* **A message there starts nothing.** It gets one line, such as "OpenAlgo is paused here. Turn it back on in OpenAlgo, Agent settings, Chat apps.", with the name of the bot it would have reached.
+* **A message that was waiting** for the bot's answer when you switched it off runs in OpenAlgo and is answered there, not in the app.
+* **An approval answered there does nothing.** Approve or Deny in Telegram, or approve or deny typed in WhatsApp, answers no call, and Telegram keeps its buttons, so they work again once the switch is back on. The reply says where the request waits, such as "Telegram is off for OpenAlgo, so this request waits in OpenAlgo:" followed by a link to the request's chat, or to the Inbox once the request is no longer held there.
+* **A routine's report still arrives there**, when the routine sends to that app, but a question in it is not offered there: it waits in your Inbox, and no reply in the app answers it.
+
 ## Trading From a Chat App
 
 Trading from a chat app is **off** until you switch it on, separately for each app: **Trade from Telegram** and **Trade from WhatsApp**, on the app's row under Chat apps.
@@ -120,7 +133,7 @@ A bot proposes an order from a chat app only when all three are on:
 
 * **Let the agent place orders**, under Agent settings, **Trading**;
 * the app's own **Trade from** switch;
-* for a bot you made, its own **May place orders** switch in its panel, which starts off (the built-in bot has no such switch).
+* the bot's own **May place orders** switch in its panel, which starts off for a bot you made and on for the built-in bot.
 
 Even then, every order still waits for your Approve, in the chat app or on the page, and the risk guard still runs after you approve. Where an approved order lands (your broker in live mode, the sandbox in analyzer mode, or the sandbox for a bot that trades on paper) is decided exactly as it is on the page. See [Agent](README.md#order-safety).
 
@@ -130,6 +143,7 @@ Even then, every order still waits for your Approve, in the chat app or on the p
 * Answers are plain text. Cards, charts and live quotes are on `/agent` only.
 * Telegram splits an answer into messages of up to 4,000 characters, WhatsApp into messages of up to 3,500.
 * Only private chats count: Telegram groups and WhatsApp groups never reach a bot.
+* Up to 10 messages can wait in one chat while its answer runs, counting those sent from the page.
 * Pairing codes are held in memory as a hash only, for ten minutes. Restarting OpenAlgo voids a code that was not used.
 * If another OpenAlgo user links WhatsApp, your Agent pairing stops answering, and an answer still running when WhatsApp is linked again is not sent. Turn WhatsApp on again in Chat apps once it is linked to you.
 * A chat app reaches your bots with your account's full reach. Keep the phone locked and the Trade from switch off unless you mean to trade from it.
