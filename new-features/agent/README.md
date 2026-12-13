@@ -16,7 +16,7 @@ The panel reads the symbol, interval and bars of the focused pane at the moment 
 
 With trading on, an order you ask for there stops on the same approval card as on the chat page; with trading off, its empty state says "Trading is off in the agent settings, so it places no orders."
 
-`/agent` also listens. The microphone in the composer opens a spoken session with **Vega**, which hears the question and reads the answer out while the answer itself still arrives on screen as an ordinary message, with its tool timeline and any chart it drew. It is the same agent on the same tools; only the way you reach it changes. Voice ships off and needs an OpenAI key of its own. See [Voice Agent](voice.md).
+`/agent` also listens. The microphone in the composer opens a spoken session with **Vega**, which hears the question and reads the answer out while the answer itself still arrives on screen as an ordinary message, with any chart it drew. It is the same agent on the same tools; only the way you reach it changes. Voice ships off and needs an OpenAI key of its own. See [Voice Agent](voice.md).
 
 `/agent/config` is the configuration screen, titled **Agent settings**. It is reachable from the Admin page as **Agent Config**, and from the settings gear in the chat header.
 
@@ -125,7 +125,7 @@ API keys, connector headers and the ChatGPT sign-in are sealed with AES-256-GCM 
 * A question can be edited in place. The edit replaces the answer below it and everything after.
 * An answer can be copied, a failed turn can be retried, and a running turn can be stopped. A message you send while it runs goes into that answer or waits for its turn (see [Sending While the Bot Works](#sending-while-the-bot-works)).
 * Files can be attached by clicking, dragging or pasting: images on vision-capable models, and PDF, Word, Excel, zip and text files. On the chart panel the same menu also offers Attach chart screenshot.
-* The tool calls a turn made are shown as steps you can open to read the input and the result of each one. A grey step, "Loaded the tool's details", is a model reading a tool's details before its first real call: nothing ran, and the call after it is the real one. A grey "Looked up the tool's name" step is Claude Code calling a tool by a short name it does not have: nothing ran there either.
+* While a turn runs, a line under it says what the bot is doing, and the chat then shows the answer (see [What the Bot Is Doing, and When](#what-the-bot-is-doing-and-when)). With **Show tool calls** on, the tool calls a turn made are shown as steps you can open to read the input and the result of each one. A grey step, "Loaded the tool's details", is a model reading a tool's details before its first real call: nothing ran, and the call after it is the real one. A grey "Looked up the tool's name" step is Claude Code calling a tool by a short name it does not have: nothing ran there either.
 * Asking for something a switch of yours keeps off, such as an order with trading off, gets a card that names the switch and where it is, with a button to that settings page. The agent never turns a switch on itself.
 * With **Show token usage in chats** on (off by default), each turn reports its token usage and its cost. A model with no published price renders a dash rather than `$0.00`, because unknown is not zero. A turn that ran on a ChatGPT plan reports tokens and reads "included in your ChatGPT plan", because plan quota was consumed rather than nothing being spent.
 * A new chat starts on the model you last picked when no API model is the default, and a chat keeps the model it first answered on.
@@ -160,7 +160,7 @@ Messages waiting for their turn are listed above the box you type in, with a lin
 * When the answer cannot take a message, the first button is **Stop and send** instead of Steer.
 * A message the server could not take goes back into the box, with the reason.
 
-In the sidebar on `/agent`, a working chat reads "Answering · 2 queued", and a chat with messages waiting and no answer running reads "2 queued".
+In the sidebar on `/agent`, a working chat reads what its bot is doing with the count, such as "Checking prices · 2 queued", and a chat with messages waiting and no answer running reads "2 queued".
 
 When the answer ends, the oldest waiting message goes as the next turn, together with the ones queued after it with the same settings, each within two minutes of the one before. A message with files goes on its own, and messages sent with Stop and send go first. Up to 10 messages can wait in a chat: "At most 10 messages can wait in a chat. Send or remove one first."
 
@@ -177,6 +177,17 @@ When the answer ends, the oldest waiting message goes as the next turn, together
 * **A second tab**, or an older page, sending into a running chat steers or queues the same way, rather than starting a second answer.
 * **On `/trading`**, a message keeps the chart it was sent beside. After a symbol switch the bot reads the chart the message is about, and messages that waited beside different charts run one by one, each beside its own.
 * **Telegram and WhatsApp** messages wait for their chat's turn and are answered in the app (see [Chat Apps](chat-apps.md#what-you-can-ask)). They are never taken into an answer running on the page.
+
+## What the Bot Is Doing, and When
+
+A chat shows what the bot is doing while it works, then its answer, in the Agent chat and in the agent panel on `/trading`, on API models, Claude Code and Codex alike.
+
+* **A live line under the answer.** While a bot works, its mascot appears, then turns into three dots in its colour beside a short phrase of what it is doing in plain words: what it is thinking about, the sentence it just wrote, or what its step does, such as "Checking the NIFTY price". The line never shows a tool's name, code or the arguments of a call. With nothing to say yet it reads "Thinking" or a few other words for the same. With reduced motion turned on in your system, the dots stay still.
+* **The sidebar shows it too.** On `/agent`, a chat whose bot is working shows the bot's dots and the kind of step it is on, such as "Checking prices", "Searching the web" or "Waiting for you".
+* **Tool calls are hidden by default.** The chat shows the live line and then the answer, with no tool steps and no reasoning. What needs you or tells you something still shows: approval cards, questions, charts and views, errors, and any action that changes something of yours and did not go through. An order the broker rejected reads, for example, "Place order did not go through." with the broker's words. The same goes for a save, a routine change, a connector's action, or a change to the bot's memory, skills or profile. An approval you declined, or one that expired, shows only on its card: that was your choice, not a failure. To see every step and the reasoning, for looking into what a bot did, turn on **Show tool calls** in Agent settings, **Behaviour and limits** (see [Agent Configuration](configuration.md#behaviour-and-limits)).
+* **What the bot says around a step stands apart.** The sentence a bot wrote before a step and its reply after it read as two messages, while it answers and after a reload.
+* **Times in the chat.** A line such as "Today 3:19 PM" shows above the first message of a chat, at the first message of each new day and after 15 quiet minutes, in IST. Hover over any message, or press and hold it on a phone, for its exact time to the second.
+* **Your messages in the bot's colour.** Your own messages wear a shade of the colour of the bot you are talking to, with the text dark or white so it stays easy to read. Turn **Your messages in the bot's colour** off in **Behaviour and limits** for the theme's colour.
 
 ## What It Is Not
 

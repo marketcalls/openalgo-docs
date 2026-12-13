@@ -1,6 +1,6 @@
 # Voice Agent
 
-Vega is the agent with a microphone. You press the mic in the composer on `/agent`, speak, and the answer comes back out loud while it also lands on screen as an ordinary message, with its tool timeline and any chart it drew.
+Vega is the agent with a microphone. You press the mic in the composer on `/agent`, speak, and the answer comes back out loud while it also lands on screen as an ordinary message, with any chart it drew.
 
 It is not a second agent. It is the same one, on a third surface, answering through the same tools, the same limits and the same audit trail as a typed question.
 

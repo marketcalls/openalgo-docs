@@ -40,7 +40,7 @@ The page is titled **Agent settings**. Its sections are listed on the left (a ro
 | --- | --- | --- |
 | **Models** | `models` | **Your models** (the registry), **Plans** with the **ChatGPT plan** row, and **Add a model**, the provider catalogue. See [ChatGPT Subscription](chatgpt-subscription.md) for the plan. |
 | **Engines** | `engines` | Claude Code, Codex, re-testing them after an update, and a backup model. See [Engines and Their Safety Test](#engines-and-their-safety-test). |
-| **Behaviour and limits** | `behaviour` | Quick model, noticing facts, token usage, what Enter does while a bot works, and the monthly spend limit (below). |
+| **Behaviour and limits** | `behaviour` | Quick model, noticing facts, token usage, tool calls, your messages' colour, what Enter does while a bot works, and the monthly spend limit (below). |
 | **Trading** | `trading` | The order switch. |
 | **Chat apps** | `chat-apps` | Telegram and WhatsApp. See [Chat Apps](chat-apps.md). |
 | **Connectors** | `connectors` | Tools from MCP servers. See [Connectors](connectors.md). |
@@ -204,11 +204,13 @@ In the registry table, the Capabilities column shows that Reasoning control for 
 
 ## Behaviour and Limits
 
-Five rows. All but **Sending while a bot works** are off or empty by default:
+Seven rows. **Your messages in the bot's colour** starts on and **Sending while a bot works** starts on Steer; the rest are off or empty by default:
 
 * **Quick model for simple questions.** "A short question with nothing to act on goes to a smaller, faster model from the same provider, such as Haiku or a mini model, when you have one. Anything that could place an order stays on the model you chose." An answer the quick model gave is offered no order tools.
 * **Notice lasting facts in chats.** After every six messages you send in a chat, a model reads them and keeps lasting facts you stated about yourself, such as how you trade, in that bot's memory, marked noticed. Each read is a model call billed like an answer, on the quick model when you have one.
 * **Show token usage in chats.** Shows each answer's input and output tokens, and its cost where the model has a published price, under the answer, with the conversation's total in the chat header. Nothing is sent or charged differently either way.
+* **Show tool calls.** "Shows each step a bot takes, the tool it called and what came back, and its reasoning, above its answer. Off, a chat shows what the bot is doing in plain words while it works, then the answer. Approvals, questions for you, charts, errors and refused orders show either way." Off by default. See [What the Bot Is Doing, and When](README.md#what-the-bot-is-doing-and-when).
+* **Your messages in the bot's colour.** "Shows your messages in a shade of the colour of the bot you are talking to, with text dark or white so it stays easy to read. Off, they use the theme's colour." On by default.
 * **Sending while a bot works.** What Enter does with a message you send while a bot is answering: **Steer into the running turn** (the default) or **Queue for after it**. Its status reads "Enter: Steer now" or "Enter: Queue". "Steer adds it to the answer being written, which changes what the bot does next; Queue sends it as its own turn once the answer ends." Ctrl+Enter (Cmd+Enter on a Mac) does the other, the menu beside Send also offers Stop and send, and a message never answers an approval or a question the bot is waiting on. See [Sending While the Bot Works](README.md#sending-while-the-bot-works).
 * **Monthly spend limit**, in US dollars. "API models billed per token stop taking new messages once this month's spend reaches the limit; an answer already running finishes. ChatGPT plan models and engines are not counted and keep answering." Months follow India time. Routine runs, watches and check-backs count like any other answer, and an answer on a model with no published price is not counted.
 
