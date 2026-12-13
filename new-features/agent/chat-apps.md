@@ -8,15 +8,25 @@ Both apps are set up in **Agent settings**, section **Chat apps** (`/agent/confi
 
 Anything you would type on `/agent`: a quote, your positions, an option chain, a question about the market, a request to watch a price or to set a routine. The bot uses the same tools, the same limits and the same approval for orders as it does on the page.
 
-What comes back is text. Charts, live quote cards and tables the bot draws stay in OpenAlgo: open the chat on `/agent` to see them. An image or a video a [connector](connectors.md#images-and-videos-from-a-connector) made is sent after the answer, up to 4 per answer, each with a short caption. Telegram gets a photo (or a file above 10 MB), an animation, a video or an audio message. WhatsApp gets an image, and a video as a file, because WhatsApp's link cannot send a playable video. When the bot asks you a question with suggested answers, the options arrive numbered, and you answer in your own words.
+What comes back is text. Charts, cards and live quote cards the bot draws stay in OpenAlgo, and the reply says so in one line: "This answer also has a chart or view, which shows in OpenAlgo's chat." Open the chat on `/agent` to see them. An image or a video a [connector](connectors.md#images-and-videos-from-a-connector) made is sent after the answer, up to 4 per answer, each with a short caption. Telegram gets a photo (or a file above 10 MB), an animation, a video or an audio message. WhatsApp gets an image, and a video as a file, because WhatsApp's link cannot send a playable video. When the bot asks you a question with suggested answers, the options arrive numbered, and you answer in your own words.
 
 While a bot is still answering, a second message gets "Your bot is still answering. Wait for its answer, or send /stop to stop it." instead of starting another answer.
+
+When you ask for something one of your switches keeps off, such as an order while trading from the app is off, the reply names the switch and where it is in one line with the page's link, for example `Placing orders from this chat app is off. Turn on "Trade from Telegram, or Trade from WhatsApp" in Agent settings, Chat apps:` followed by the address. The bot never turns a switch on itself.
+
+## Results, Questions and Alerts on Your Phone
+
+* **A routine's results** reach Telegram or WhatsApp when the routine has them ticked under **Also send to** (see [Where Results Go](routines.md#where-results-go)).
+* **A watch** sends its answer to the chat apps you talk to its bot from, and a check-back or watch you set from Telegram or WhatsApp answers there too (see [Watches and Check-backs](watches.md#also-send-to)).
+* **A routine report that asks you something** ends: "Your next message here in the next 30 minutes answers it, in the chat in OpenAlgo this report is in." Your next message there, in a chat with that routine's bot, is the answer, and the bot carries on in the report's chat in OpenAlgo.
+* **What waits on you**, such as a routine's order to approve, can ping the app when you tick **Needs you** for it on the Alerts page (see [Needs You on Telegram, WhatsApp, Slack and Discord](routines.md#needs-you-on-telegram-whatsapp-slack-and-discord)).
+* **An answer from the app clears the Inbox.** Approving, denying or answering here leaves the matching item in the Inbox settled.
 
 ## Which Model Answers
 
 * A bot that has its own model answers on it.
 * Otherwise the message is answered on the default model you set in Agent settings.
-* When there is no default model (your only models are Claude Code or Codex, and an engine is never the default), the message is answered on the model you last picked in the Agent chat.
+* When no model is the default, the message is answered on the model you last picked in the Agent chat.
 
 A chat keeps the model it first answered on, so picking another model later moves only new chats.
 
@@ -64,7 +74,7 @@ Approve it?
 ```
 
 * **Approve** answers "Approved. Your bot goes on." and the bot continues. **Deny** answers "Denied. Your bot is told."
-* You can answer on the chat page in OpenAlgo instead. Whichever answer comes first counts, and the other is refused.
+* You can answer on the chat page or in the [Inbox](routines.md#the-inbox) in OpenAlgo instead. Whichever answer comes first counts, and the other is refused.
 * A call that lacks an argument it needs offers **Deny** only, and so does one too long to show in full in Telegram. Approve those in OpenAlgo, where you can read every argument.
 * A button is good for one press. The waiting call is held in memory for up to a day, so after OpenAlgo restarts, answer it in the chat in OpenAlgo.
 
@@ -128,6 +138,6 @@ Even then, every order still waits for your Approve, in the chat app or on the p
 
 * [Agent](README.md) for the overview and the order safety rules.
 * [Bots](bots.md) for what a bot is and how to pick one.
-* [Routines](routines.md) for tasks a bot does on its own, and bot reports sent to Telegram, WhatsApp, Slack and Discord.
+* [Routines](routines.md) for tasks a bot does on its own, their results sent to Telegram, WhatsApp, Slack and Discord, and the Needs you alerts.
 * [Agent Configuration](configuration.md) for the rest of Agent settings.
 * [Telegram](../../trading-platform/telegram.md) and [WhatsApp](../../trading-platform/whatsapp.md) for setting up OpenAlgo's own bots.

@@ -28,7 +28,7 @@ Open `/agent` on a fresh install and you get a setup screen rather than a compos
 
 The chart agent on `/trading` shows the same gate in a narrower form. Both read one status query, so they always agree.
 
-The gate is not decoration on top of a working chat. "Configured" has an exact meaning: one model that is **enabled**, holds the **default**, and whose **last credential test passed**. The chat page also opens for an engine (Claude Code or Codex, in **Engines**) that is set up and has passed its Test; the chart panel does not, because engines answer only in the Agent chat. Until that is true every chat route on the server answers `409` rather than opening a stream, so the setup screen is describing a refusal that is really there. A status call that cannot be answered at all is read as unconfigured, never as an error.
+The gate is not decoration on top of a working chat. "Configured" has an exact meaning: one model that is **enabled**, holds the **default**, and whose **last credential test passed**. The chat page and the chart panel also open for an engine (Claude Code or Codex, in **Engines**) that is set up and has passed its Test. Until that is true every chat route on the server answers `409` rather than opening a stream, so the setup screen is describing a refusal that is really there. A status call that cannot be answered at all is read as unconfigured, never as an error.
 
 Two further conditions are checked on the server rather than on this page, and each has its own refusal so you are not left guessing which one bit. The `agno` package has to be installed, which a standard `uv sync` handles. And **your OpenAlgo API key has to exist**: generate one at `/apikey`. That is the platform's own key, nothing to do with a model provider, and it is what the agent's tools resolve your user, broker and auth token through. Without it a chat request comes back with "This deployment has no OpenAlgo API key. Generate one at /apikey so the agent's tools can reach the platform." A model can be registered, tested and default and the agent still answer nothing until that key is there.
 
@@ -105,9 +105,9 @@ Exactly one model carries the default, and the server enforces it in a single tr
 * "Enable this model before making it the default"
 * "Test this model before making it the default"
 
-The note under the table says what the default governs: "The default model answers wherever no model is picked. It has to be enabled and to have passed a test, which for an engine is its safety test on the program installed now. An engine as the default answers new chats, chat apps and routines; the chart assistant and voice still need an API model. With no default, new chats, chat apps and routines run on the model last picked in the Agent chat."
+The note under the table says what the default governs: it answers wherever no model is picked; it has to be enabled and to have passed a test, which for an engine is its safety test on the program installed now; and with no default, new chats, chat apps and routines run on the model last picked in the Agent chat.
 
-So the default is what a new chat starts on, what a bot with no model of its own runs on, and, when it is an API model, what the chart panel uses until you pick another model in its own picker. With no model as the default, a new chat starts on the model you last picked in the Agent chat, and so do chat-app messages and routine runs. Either way, a chat keeps the model it first answered on.
+So the default is what a new chat starts on, what a bot with no model of its own runs on, and what the agent panel on `/trading` runs on, engines included: the panel picks its model exactly as a chat on `/agent` does. With no model as the default, a new chat starts on the model you last picked in the Agent chat, and so do chat-app messages and routine runs. Either way, a chat keeps the model it first answered on.
 
 Removing a model warns you when it is the only one, in which case `/agent` goes back to the setup screen, and when it is the default, in which case the server hands the default to another enabled API model that has passed a test, never to an engine. Removing a model takes its per-model key override with it; a key shared with the rest of the provider stays, because other models still answer to it.
 
@@ -115,11 +115,11 @@ Removing a model warns you when it is the only one, in which case `/agent` goes 
 
 Claude Code or Codex can hold the default too. An engine row's **Default** radio works once the row is enabled and its Test has passed for the program installed now. Choosing it runs the engine's check again before anything is saved: if the program updated itself since its safety test, is switched off for chats or is signed out, the server refuses with the reason, such as "Claude Code changed since its safety test. Run Test again in Agent settings.", and the default stays where it was.
 
-With an engine as the default, everything that names no model of its own runs on it, exactly as a chat you start on that engine does, with its safety rules and approvals: a new Agent chat, a Telegram or WhatsApp message, a routine run, a check-back and a watch. A chat that names an API model still answers on that model.
+With an engine as the default, everything that names no model of its own runs on it, exactly as a chat you start on that engine does, with its safety rules and approvals: a new Agent chat, a new chat in the agent panel on `/trading`, a Telegram or WhatsApp message, a routine run, a check-back and a watch. A chat that names an API model still answers on that model.
 
 **A later failed check keeps it the default.** If the engine updates itself, signs out or is switched off after you chose it, it stays the default, and each message on it is refused with the reason (run Test again, sign in, turn it on) until the check passes. Then it answers again with no other click. Your chats, chat apps and routines are never moved to another model without you, and OpenAlgo never makes an engine the default by itself: only choosing Default does.
 
-**The chart assistant and voice still need an API model.** With an engine as the default and no API model picked, the chart panel on `/trading` says so instead of offering a box to ask in, and a voice turn on the engine default is refused.
+**Voice still needs an API model.** A voice turn on the engine default is refused. The agent panel on `/trading` answers on an engine like any chat.
 
 ## Engines and Their Safety Test
 
@@ -131,14 +131,14 @@ An engine (Claude Code or Codex, under **Engines**) is a program installed on th
 
 You no longer have to press Test after every update. OpenAlgo notices an update within about 15 seconds (or at once, when a chat on that engine is refused for it) and runs the same safety test in the background, with the same tools and limits as the Test button.
 
-It runs only for an engine that is on for chats, passed its test before and is signed in. It never tests a signed-out engine. It tests one engine at a time, never while a chat on that engine is answering, and at most once for each new version.
+It runs only for an engine that is on for chats, passed its test before and is signed in. It never tests a signed-out engine. It tests one engine at a time, never while a chat on that engine is answering, and at most once for each new version. It takes its turn with routines and the other runs OpenAlgo starts on its own (see [Background Runs Take Turns](routines.md#background-runs-take-turns)), never takes one of your engine slots, and keeps its place in line however long it waits.
 
 How it ends:
 
 * **Pass.** The engine answers chats again, and nothing interrupts you. Its card shows one quiet line, such as "Claude Code 2.1.341 passed the safety test OpenAlgo ran by itself after the update. (5m ago)". The line stays while that version is installed, and goes once you run Test yourself.
-* **Fail.** The engine is switched off for chats, exactly as a failed Test switches it off, and one Inbox line says so, with **Open the engine settings**.
-* **Could not decide, or ran out of time** (the test stops after 3 minutes). Chats on the engine stay refused, and one Inbox line, naming the version tested, asks you to press **Test** in Agent settings, Engines. The same version is not tested again by itself.
-* **Cut short by OpenAlgo restarting.** Nothing is saved and no Inbox line is left. The test runs again after the restart.
+* **Fail.** The engine is switched off for chats, exactly as a failed Test switches it off, and one Inbox item, **Engine off**, says so, with **Open the engine settings**.
+* **Could not decide, or ran out of time** (the test stops after 3 minutes). Chats on the engine stay refused, and one Inbox item, naming the version tested, asks you to press **Test** in Agent settings, Engines. The same version is not tested again by itself.
+* **Cut short by OpenAlgo restarting.** Nothing is saved and no Inbox item is left. The test runs again after the restart.
 
 While it runs:
 
@@ -146,15 +146,30 @@ While it runs:
 * A chat on that engine says "Claude Code was updated and is being safety-tested again. Try again in a minute."
 * If every engine is busy and the test cannot start yet, a chat says "Claude Code was updated and waits for its safety test, which OpenAlgo starts as soon as an engine is free. Try again in a few minutes."
 
-The Inbox line is not from a bot: it reads as from "Engine safety test", and on Telegram, WhatsApp, Slack or Discord (with **Bot reports** ticked on the Alerts page) it arrives titled **Engine Safety Test**.
+The Inbox item is not from a bot: it reads as from "Engine safety test", and on Telegram, WhatsApp, Slack or Discord (with **Needs you** ticked on the Alerts page) it arrives titled **Engine Safety Test**.
 
 **The setting.** "Re-test engines automatically after they update" sits under **Engines**, between the engine cards and the backup model, and is on by default. Turn it off and an updated engine waits for you, as before: its card and its chats say "Claude Code changed since its safety test. Run Test again in Agent settings."
 
 **Usage.** Every safety test, the one you start with Test and the automatic one, is now counted in the month's usage as an engine safety test. It belongs to no bot or chat, so no bot's Journal lists it. Safety tests count in usage but not toward the monthly spend limit: they run on the engine's own sign-in, so OpenAlgo books them at no cost.
 
+### Options Questions and a Tool's First Call
+
+Claude Code is sent most OpenAlgo tools by name only, and looks up a tool's details when it needs them. The tools an options question calls first are sent whole instead, so the question answers at once:
+
+* **In the Agent chat**, Claude Code is sent the option chain, the Greeks, the payoff and straddle (combined premium) charts, the price and open interest charts, and the two skill tools whole. The rest, such as expiry dates, option symbols, depth and live quotes, stay behind its tool lookup.
+* **In the agent panel on `/trading`**, it is sent the tools that read and mark the chart whole instead, and reaches the options and skill tools by name: an options question there takes one lookup step first.
+
+**A tool's first call is not a failure.** When a model calls a tool before it has read the tool's details (with argument names the tool does not take, or without ones it needs), nothing runs. The chat shows a grey step, "Loaded the tool's details", which opens on "Nothing ran", and the model calls the tool again straight away. A call that is still wrong after that shows red, as before. This applies to Claude Code, to Codex, and to an API model calling a tool it opens on demand rather than one it was shown in full.
+
+**A bare call never guesses.** A call with no arguments at all to a tool that would then change something or mean nothing, such as a price watch with no symbol or a payoff with no legs, never runs, on any model. To chart the payoff of your open positions, ask for it by name.
+
+**A short tool name does not switch Claude Code off.** When the model calls an OpenAlgo tool by its short name, such as `read_ui_guide` instead of the full name in its tool list, Claude Code answers that it has no such tool and nothing runs. The chat shows that call as a grey step, "Looked up the tool's name", which opens on "Nothing ran", and carries on; before 2.0.4.2 it switched Claude Code off for chats until a passing Test. OpenAlgo also names its tools to Claude Code by their full names, so the slip is rare. A call to one of Claude Code's own tools, such as Bash or Read, still switches it off, and so does anything that shows such a call ran.
+
 ## Trading
 
 The **Trading** section is one switch, labelled "Let the agent place orders". **It is off by default.** Its status reads "On · Live: approved orders reach your broker" or "On · Analyzer mode: orders stay in the sandbox", and the line under it says "Every order the agent proposes stops for your approval, and the risk limits still apply after it." Until it is on, the order tools are never built into the run's schema at all, so the agent declines to trade rather than asking you to approve anything. Placing, modifying and cancelling are opt-in.
+
+With the switch off, asking the agent for an order gets a card instead of a dead end: "Placing orders is off. Turn on **Let the agent place orders** in Agent settings, Trading.", with an **Open Agent settings, Trading** button that opens this section. The agent places nothing, never turns the switch on itself, and offers the closest thing it can do. The other switches are named the same way: a bot's **May place orders** and its Tools (the button opens that bot's settings over the chat), a chat app's **Trade from Telegram** or **Trade from WhatsApp**, and **Let the agent use connectors**. The card shows in the chat and in the agent panel on `/trading`; Telegram and WhatsApp get the same as one line with the page's link, and a voice answer says it aloud.
 
 What the switch does *not* do is place anything. Every order tool pauses the run and shows you its exact arguments, and a risk guard runs after you approve. [What the Agent Can Do](capabilities.md) covers that path in full, including the shipped limits.
 

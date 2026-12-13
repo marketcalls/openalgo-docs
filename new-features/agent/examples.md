@@ -2,7 +2,7 @@
 
 This page is a set of prompts that work, and what each one gives back. Every example here was typed into a running OpenAlgo instance and the description is of what actually came out. Start at the top: the first two sections cover what most people try first.
 
-Type into the box at the bottom of `/agent`, which prompts you to "Ask about your positions, a symbol, a strategy or a workflow". Enter sends and Shift with Enter starts a new line, except while an input method editor is mid-composition, where Enter commits the composition instead. The same box, narrower, sits on the right of `/trading` under the heading "Assistant".
+Type into the box at the bottom of `/agent`, which prompts you to "Ask about your positions, a symbol, a strategy or a workflow". Enter sends and Shift with Enter starts a new line, except while an input method editor is mid-composition, where Enter commits the composition instead. The same box, narrower, sits in the agent panel on the right of `/trading`, under the built-in bot's name.
 
 ## Quotes and Instruments
 
@@ -88,13 +88,13 @@ A turn is more than the paragraph at the end of it, and three parts of what you 
 
 **Thinking, then tokens.** While nothing has arrived yet the turn shows a "Thinking" indicator. On a model that emits its reasoning, a collapsed **Reasoning** block appears above the answer; open it to read what the model worked through, or leave it shut, which is the default.
 
-**The tool calls.** Every turn that touched a tool shows its calls as steps. Calls that succeeded in a row fold into one pill saying how many steps there were and what they were; a call that failed or is still running stands on its own, so it is never hidden behind a summary. Each step opens to its status and the time it took, then the **Tool** it ran, its **Input** and its **Result**. A result shaped like rows is shown as a table of up to 25 rows. Nothing in there is treated as markup: every value is rendered as text, so a tool result carrying HTML or somebody else's instructions is displayed rather than acted on. This is where you check that a number in the answer came from a tool and not from the model.
+**The tool calls.** Every turn that touched a tool shows its calls as steps. Calls that succeeded in a row fold into one pill saying how many steps there were and what they were; a call that failed or is still running stands on its own, so it is never hidden behind a summary. Each step opens to its status and the time it took, then the **Tool** it ran, its **Input** and its **Result**. A result shaped like rows is shown as a table of up to 25 rows. Nothing in there is treated as markup: every value is rendered as text, so a tool result carrying HTML or somebody else's instructions is displayed rather than acted on. This is where you check that a number in the answer came from a tool and not from the model. A grey step, "Loaded the tool's details", is not a failure: the model called a tool before reading its details, nothing ran ("Nothing ran"), and the next step is the real call.
 
 **Stop.** While a turn runs the send button becomes a stop button. Stop ends the turn on the server, not just on your screen, which matters: a run you merely stopped watching would still be running and still be billed. You can keep typing while it runs: in an existing chat on `/agent` the line under the composer reads "Running. Enter keeps your message for when it ends." (on an engine, "Running. Enter sends your message into this answer."), and **Send after this answer** sits beside Stop.
 
 ## The Chart Agent on /trading
 
-Open it from the right rail of the charting terminal: the last button, labelled **Assistant**, below Watchlist, Option chain, Objects, Alerts, Data window, Scripts, Backtest and Strategies. Press it again or press Escape to close it, drag its inner edge to change the width, and both the width and the fact it was open are remembered next time.
+Open it from the right rail of the charting terminal: the last button, labelled **Agent**, below Watchlist, Option chain, Objects, Alerts, Data window, Scripts, Backtest and Strategies. Press it again or press Escape to close it, drag its inner edge to change the width, and both the width and the fact it was open are remembered next time.
 
 The panel reads the chart you are looking at: its symbol, its interval, its bars and your own drawings. It reads them at the moment you press send, so change the symbol first and then ask. In a multi-chart layout it reads the focused pane, so click the pane you mean before asking about it.
 
@@ -106,11 +106,13 @@ Draw the demand and supply zones on this chart.
 
 Two boxes appear on the real chart, labelled demand and supply, and the answer names the price band of each and the swing it came from with its IST timestamp: "Demand: 429.65 to 431.40, from the 13:05 IST swing low." The prices come from the candles, not from the model. They are ordinary drawings once placed, and `clear the zones you just drew` takes them off again.
 
-The panel has its own model picker beside its composer. It offers API models only (engines answer only in the Agent chat) and remembers your pick in this browser. Its empty state reads "Ask about this chart", then either "Orders you ask for wait for your approval here before they are placed." when the agent's trading switch is on, or "Trading is off in the agent settings, so it places no orders." Its thread is not the same thing as a conversation on `/agent`: it starts fresh when you reload the page and does not appear in the `/agent` conversation list.
+The panel is the built-in bot, on its default model, Claude Code and Codex included. Its model picker beside the composer is the Agent page's. Its empty state reads "Ask OpenAlgo about this chart" (with your bot's name if you renamed it), then either "Orders you ask for wait for your approval here before they are placed." when the agent's trading switch is on, or "Trading is off in the agent settings, so it places no orders."
+
+A chat in the panel is a conversation like any other: it is kept, the panel comes back to it when you open the panel again, and `/agent` lists it under the built-in bot with a small **Trading** tag, where you can continue it without the chart. The **Recent chats** button in the panel's header reopens your "Chats opened beside the chart", and **New conversation** (the pen) starts a new one.
 
 ## Placing an Order
 
-Order tools are offered only while trading is on in Agent settings. They work the same way on `/agent`, on the chart panel and in [chat apps](chat-apps.md).
+Order tools are offered only while trading is on in Agent settings. They work the same way on `/agent`, on the chart panel and in [chat apps](chat-apps.md). With trading off, the same request gets a card instead: "Placing orders is off. Turn on **Let the agent place orders** in Agent settings, Trading.", with a button that opens that page. Nothing is placed, and the switch stays off until you turn it on.
 
 ```
 buy 1 share of RELIANCE on NSE at market, MIS

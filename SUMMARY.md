@@ -482,6 +482,7 @@
 ## Change Log
 
 * [release](change-log/release/README.md)
+  * [Version 2.0.4.2 Released](change-log/release/version-2.0.4.2-released.md)
   * [Version 2.0.4.1 Released](change-log/release/version-2.0.4.1-released.md)
   * [Version 2.0.4.0 Released](change-log/release/version-2.0.4.0-released.md)
   * [Version 2.0.3.9 Released](change-log/release/version-2.0.3.9-released.md)

@@ -8,11 +8,11 @@ A bot can come back to a chat on its own, as a new turn, without you asking agai
 | "when my limit buy fills, place the stop" | an **order watch** | when the order completes, is rejected or is cancelled |
 | "check NIFTY at 2:30", "see if my order filled in 20 minutes" | a **check-back** | at that time |
 
-When it comes back, the chat shows a quiet line saying why, and the bot looks and answers as it would to a question. An open chat follows the answer live. If you were away, the answer waits in the chat and a line lands in your [Inbox](routines.md#the-inbox), and it can reach your phone as a [bot report](routines.md#bot-reports-on-telegram-whatsapp-slack-and-discord).
+When it comes back, the chat shows a quiet line saying why, and the bot looks and answers as it would to a question. An open chat follows the answer live. If you were away, the answer waits in the chat. It can also go to your phone (see [Also Send To](#also-send-to)). It leaves nothing in your [Inbox](routines.md#the-inbox) unless it needs you, such as an order to approve.
 
-**None of them trades on its own.** An order the bot suggests when it comes back waits for your approval like any other.
+**None of them trades on its own.** An order the bot suggests when it comes back waits for your approval like any other, in the chat and in your Inbox.
 
-These work in chats on `/agent` and in chats from [Telegram or WhatsApp](chat-apps.md). The chart panel on `/trading` and the voice agent do not set them, and a [routine's](routines.md) run does not either: the routine runs again on its schedule.
+These work in chats on `/agent`, in the agent panel on `/trading`, and in chats from [Telegram or WhatsApp](chat-apps.md). The voice agent does not set them, and a [routine's](routines.md) run does not either: the routine runs again on its schedule.
 
 ## Price Watches
 
@@ -60,6 +60,18 @@ Each waiting check-back sits above the box you type in, with when and what for (
 
 **It runs while you are away**, as long as OpenAlgo is running. If the chat is still answering at that moment, it tries again 15 seconds later. If the turn is refused for another reason, such as a missing API key or the monthly spend limit, it tries again every minute for an hour, showing why, and then gives up with the reason. A check-back the app missed by more than 12 hours is not run late: the strip says "Did not come back at" that time, with a **Dismiss**.
 
+A check-back, and a watch that fired, take turns with routines and other runs OpenAlgo starts on its own (see [Background Runs Take Turns](routines.md#background-runs-take-turns)). One that waits 10 minutes for a free slot ends with "Not started: it waited too long behind other runs."
+
+## Also Send To
+
+Besides the chat, a watch's or a check-back's answer can go to Telegram, WhatsApp, Slack or Discord, among the channels you have set up on the Alerts page.
+
+* **A watch** sends its answer to the chat apps you talk to its bot from, unless you change it.
+* **A check-back** sends nowhere else unless you choose.
+* **Set from Telegram or WhatsApp**, either one answers back there too.
+
+To change where one goes, press **Also send to** (the paper plane) on its line above the box you type in and tick the channels under "Also send the answer to", or ask the bot. With no channel set up, the menu says "No alert channel is set up. Set one up on the Alerts page." Keys and tokens are masked before anything leaves OpenAlgo.
+
 ## What a Return Turn May Do
 
 A watch or a check-back keeps the switches of the turn that set it: whether web search and orders were allowed in that chat at the time. Its web searches are built from the last message you typed in the chat, never from the bot's own words. Orders still need trading switched on (in Agent settings, and for the bot), and every order waits for your approval.
@@ -86,7 +98,7 @@ A watch or a check-back keeps the switches of the turn that set it: whether web 
 
 ## See Also
 
-* [Routines and Automations](routines.md) for tasks on a schedule, from a webhook or on an event, the Automations page, the Inbox and bot reports.
+* [Routines and Automations](routines.md) for tasks on a schedule, from a webhook or on an event, the Automations page, where results go, and the Inbox.
 * [Bots](bots.md) for the bot that owns each chat.
 * [Chat Apps](chat-apps.md) for setting a watch from Telegram or WhatsApp.
 * [Agent](README.md) for the order safety rules.

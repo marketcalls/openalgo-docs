@@ -7,17 +7,19 @@ There are 24 toolkits holding 74 tools. Which of them a turn is offered is decid
 | Surface | Tools offered with trading, web search and connectors on | With trading off |
 | --- | --- | --- |
 | `/agent`, the full page | 64 | 57 |
-| `/trading`, the chart panel | 60 | 53 |
+| `/trading`, the chart panel | the page's tools, plus ten chart tools | the same, without the order tools |
 
-The chart panel gains ten chart tools that the page does not have, and loses the fourteen the page keeps to itself: the general rendering tool, the question card, two strategy-writing tools, two Flow tools, four memory tools, and the check-back, routine and two watch tools. A [bot](bots.md) can narrow the list further, and a connector whose tools need your approval adds one more tool, `request_mcp_action`.
+The chart panel is offered every toolkit the page is, so a question asked beside the chart gets the whole agent, plus ten chart tools the page does not have. A [bot](bots.md) can narrow the list further, and a connector whose tools need your approval adds one more tool, `request_mcp_action`.
 
-On the chat page an API model is shown a core set of these tools in full and can open the rest on demand, which keeps each request small. Engines (Claude Code and Codex) are given a fixed set of their own.
+An API model is shown a core set of these tools in full and can open the rest on demand, which keeps each request small. Engines (Claude Code and Codex) get the same toolkits through a bridge: Claude Code is sent the tools most questions call first in full, the options tools among them on the chat page and the tools that read and mark the chart on the panel, and looks the rest up by name. A first call made before a model has read a tool's details shows as a grey step, "Loaded the tool's details": nothing ran, and the model calls again (see [Options Questions and a Tool's First Call](configuration.md#options-questions-and-a-tools-first-call)).
 
 ## Market Data and Instruments
 
 Symbol resolution comes first, because every other tool treats a symbol and exchange pair as an exact contract identity. `search_symbols` turns a name or a fragment into listed OpenAlgo symbols. `get_symbol` confirms one contract and returns the lot size, tick size and freeze quantity. `get_expiry_dates` lists the live expiries for an underlying, and it is the only sanctioned source for the date segment of a derivative symbol. A lookup that finds nothing comes back with near matches rather than "not found", so the model corrects itself instead of telling you your instrument does not exist.
 
 For raw numbers there is `get_quote`, `get_quotes` (up to 50 instruments in one call), `get_depth` and `get_intervals`. An index is quoted on an index exchange, so a request for NIFTY on NSE is checked against the symbol database and moved to `NSE_INDEX` when that is what actually resolves. The correction is data driven and only ever moves towards an index exchange.
+
+**A bare underlying reads its near month.** On MCX, NFO, BFO and CDS, a name that is an underlying rather than a contract, as in "quote of CRUDEOIL" or "depth of NIFTY" on NFO, is read as its nearest unexpired future, and the card and the answer say so: "CRUDEOIL, near month: CRUDEOIL19DEC26FUT". It is never taken for a spot price. A full contract symbol is read as given, and NIFTY on `NSE_INDEX` stays the index. The instrument card and the indicator tools read a bare name the same way. On its expiry day the contract is still the near month, marked "(expires today)", until its session closes (15:30 for index derivatives, the evening close on MCX); after the close the next contract is read. The day is India's, whatever the computer's time zone. When the instruments of that exchange are not downloaded yet, the answer says "Master contracts not ready" and how to load them, instead of calling the name unknown.
 
 The answer to "what is RELIANCE at" is `show_instrument`, which draws a full instrument card: the last traded price and the move against the previous close, the day's open, high, low and volume, an intraday price and volume chart, the 52 week range with how far below the high it sits, the top of the order book on both sides, and your own quantity, average price and unrealised profit or loss when you hold it. Every figure is a service call. The card carries no fundamentals, because your broker supplies none: there is no price/earnings ratio, market capitalisation, earnings per share or dividend yield tile, and an absent tile is treated as more honest than a placeholder. With web search on, the agent can read such figures from a web page and says which page they came from.
 
@@ -42,7 +44,7 @@ The agent uses Plotly for the OI, gamma-exposure and volatility-surface visualiz
 
 The combined premium is two different series behind one tool. Name no legs and you get the rolling ATM straddle, where the strike is recomputed from the underlying close on every candle. Name contracts and you get those exact contracts with the strikes held constant, which becomes a directional position as spot moves away. The card says which one it drew. The series is built from closes and drawn as a line on purpose: a combined high is not the sum of the legs' highs, because the legs move against each other and adding them invents a peak that never traded.
 
-`plot_payoff` draws the payoff diagram of an option structure at expiry, from at most eight legs you name, or from your own open positions when called with no arguments at all. It uses the same payoff maths and the same chart as `/strategybuilder`. The card reports maximum profit, maximum loss, the breakevens, and a scenario table at expiry and at T+0. An unbounded loss is rendered as the words "Unlimited loss", because a number there would be a lie about the risk. Cash equity is not on the curve, and the card says so when you hold shares in the same underlying, since a covered call charted without its shares looks like a naked short call.
+`plot_payoff` draws the payoff diagram of an option structure at expiry, from at most eight legs you name, or from your own open positions when you ask for those by name (a bot needs its account tools for that). A call with neither is refused rather than guessed. It uses the same payoff maths and the same chart as `/strategybuilder`. The card reports maximum profit, maximum loss, the breakevens, and a scenario table at expiry and at T+0. An unbounded loss is rendered as the words "Unlimited loss", because a number there would be a lie about the risk. Cash equity is not on the curve, and the card says so when you hold shares in the same underlying, since a covered call charted without its shares looks like a naked short call.
 
 ## Technical Indicators, and the Two Catalogues
 
@@ -77,7 +79,7 @@ Provenance is stricter here than anywhere else in the product, because a level d
 
 Everything drawn goes into one of four named groups: `levels`, `trendline`, `zone` and `patterns`. A draw replaces its group rather than stacking a second set on the first, and a clear removes only shapes under the agent's own id prefix. Your own drawings are never touched.
 
-The panel has its own model picker, beside its composer, with the same Reasoning row as the chat page. It offers API models only, and remembers your pick in this browser. With an engine as the only model, the panel says "Engines answer only in the Agent chat. To ask about charts here, add an API model and make it the default." On a vision-capable model the composer can attach a screenshot of the chart. [Agent by Example](examples.md) covers opening the panel and the starter chips above its composer.
+The panel runs the built-in bot on its default model, Claude Code and Codex included, and its model picker, beside its composer, is the Agent page's, with engines and the same Reasoning row. Engines read the chart and draw on it as an API model does, with every drawing command checked on the server first. What the chart shows reaches every model as data, never as an instruction. On a vision-capable model the composer can attach a screenshot of the chart. [Agent by Example](examples.md) covers opening the panel and the starter chips above its composer.
 
 If you have written your own chart indicators, they load in the browser at runtime from `strategies/indicators/` and cannot appear in `list_chart_indicators`. `add_chart_indicator` passes an unrecognised id through anyway and the chart accepts or ignores it, so a name absent from the list is worth trying.
 
@@ -90,6 +92,38 @@ Neither tool streams anything itself. Both resolve the instruments against the i
 The legs of a combo are pinned when they are resolved. If spot later moves to a different strike, the card says so rather than quietly relabelling itself as a different straddle while you are watching it.
 
 Every instrument on a card is a live subscription held for as long as the message is on screen, and a conversation accumulates messages. That is what the caps are for.
+
+## Cards on Real Data
+
+Ask for a summary card, a table, a small chart or a list with sections you can open, and the bot draws a card in the chat. The bot lays the card out; OpenAlgo supplies the numbers.
+
+* **Cards read real data.** A card reads its figures from OpenAlgo itself: quotes, candles, option chains and Greeks, combined premium, OI by strike, positions, holdings, the order and trade books, funds, symbol search, and a connector's read-only tools set to Allow. The bot does not type the numbers.
+* **Pickers that redraw.** A card can carry a timeframe or candle-size picker. Picking a value reads again and redraws the card, with no new answer from the bot, and your pick is still there after a reload. A chart period of 1D or 5D reads the last 1 or 5 trading sessions, so 1D on a weekend shows Friday.
+* **Live figures.** LTP, quote fields and depth on a card tick off the market data feed every second. A card follows at most 25 instruments, and a chat at most 50; a card off screen stops reading until you scroll back to it.
+* **Market cards inside a card** take symbols, never prices: candles, a payoff (of legs or of your open positions), live quotes, depth, a live table and a live combined premium.
+* **Where the numbers came from.** Every card ends with a Sources line naming the reads behind its figures. Figures the bot wrote into the card itself are labelled "Numbers typed by the assistant". A read that failed says so on the Sources line (refused, switched off for this bot, no data, rate limited) instead of a guessed number; after a passing failure the card keeps its last good figures, marked stale. A card that cannot be drawn says "This view could not be drawn. Ask again to redraw it."
+* **Cards from a web search.** When the bot searched the web or opened a page in the same turn, it can draw what it found as a card. The figures are labelled "From the web" with the sites, and the pages are listed by site, title and full address. A card never loads a page or its icon; a page opens in a new tab only when you click it. A card can cite only pages the bot's web search returned or opened in that turn, never a local or private address.
+* **Numbers the Indian way.** Figures are grouped in lakhs and crores (12,34,567.80), in rupees, and compact amounts are written in lakh and crore. A price drawn as a line or an area is green when the last price is at or above its reference (the previous session's close on an intraday chart) and red below.
+* **Buttons only fill your box.** A card's button can put a question in the box you type in, or fill an order request there, such as "Buy 65 units of NIFTY30DEC2624000CE on NFO at market." Nothing is sent or placed until you send it, and every order still waits for your approval.
+* **The bot's switches apply.** A bot with its account tools off shows no positions in its cards, and a connector tool set to Ask first or Blocked is never read by a card.
+* **Themes.** Cards follow the light or dark theme, switch the moment you toggle it, and are dark in Analyzer mode.
+
+### Data Tools Draw Their Own Card
+
+Ask for a quote, several quotes, the depth, your funds, positions, holdings or orders, and the answer shows a card of them (once per answer for the same read) instead of the numbers retyped as a table:
+
+* a quote card, with the change, the day's range, open, high, low and close, bid and ask, volume and OI;
+* a watchlist for several quotes, with change chips, day range bars and a trend line of the last traded session;
+* a depth ladder, with bids and asks, the spread and the imbalance;
+* funds, positions, holdings and the order book, with totals.
+
+The quote, watchlist and depth cards have a **Go live** button, which swaps in the live card for the same instrument and exchange. A price history is drawn as a chart. This works on MCX contracts such as CRUDEOIL, GOLDM, SILVERM and NATURALGAS too, and a bare underlying reads its [near month](#market-data-and-instruments).
+
+A table in an answer right-aligns its figures, colours a change column green or red by sign, lists the pages the answer linked as its sources, and has **Copy** and **CSV** buttons. On a narrow screen its rows stack into labelled blocks instead of scrolling sideways.
+
+### At Most Four Charts an Answer
+
+An answer draws at most four charts. A scan that reads many symbols draws four, and the answer says the rest are left out. The cap is the same on Claude Code and Codex as on API models, and a reload shows the same four.
 
 ## Account and Books
 
@@ -111,9 +145,9 @@ The agent writes OpenAlgo Python in the conversation, in a code block you can co
 
 * `save_python_strategy` writes into `strategies/scripts/`, the directory `/python` reads. It **writes a file and stops**: it never starts a strategy, never schedules one and never registers one for automatic start, because a hosted strategy runs as a subprocess with your decrypted API key. Starting it stays a separate, explicit action on `/python`. The source is refused, with the problem named so the model can correct itself, if it does not parse, if it hardcodes a credential, or if it does not read `OPENALGO_API_KEY` and `HOST_SERVER` from the environment (and `WEBSOCKET_URL` too, when it streams). `list_python_strategies` reports what is already there so a generated file does not collide with one you have.
 * `save_flow` validates workflow JSON against the same validator the `/flow` import endpoint uses, and imports a valid one as an **inactive** workflow. An invalid workflow is never saved, and the toolkit can neither activate nor execute one. `validate_flow` checks without saving.
-* `save_openscript` saves an OpenScript study or strategy to `strategies/openscript/`, and pauses for your approval first. `list_openscripts` lists what is there. Unlike the other two, it is offered on the chart panel as well as the chat page.
+* `save_openscript` saves an OpenScript study or strategy to `strategies/openscript/`, and pauses for your approval first. `list_openscripts` lists what is there.
 
-`save_python_strategy` and `save_flow` are chat-page only.
+All three are offered on the chat page and in the chart panel.
 
 ## Orders, and the Approval Pause
 
@@ -141,12 +175,13 @@ Orders the agent places carry the strategy name `OpenAlgo Agent`, so they are id
 
 ## Beyond a Single Answer
 
-A chat on `/agent` has more tools than the market and the account:
+A chat on `/agent`, and the panel on `/trading`, have more tools than the market and the account:
 
-* **A question card.** `ask_trader` puts up to six questions to you as a card, each with likely answers as buttons and room for your own words. Your answer is your next message.
+* **A question card.** `ask_trader` puts up to six questions to you as a card, each with likely answers as buttons and room for your own words. Your answer is your next message. Claude Code and Codex ask with the same card: the engine ends its turn on the question, and your answer arrives as your next message in the same session.
+* **A switch card.** When a switch of yours keeps off what you asked for, `show_setting` draws a card that names the switch and where it is, with a button to that settings page. It changes nothing itself; see [Trading](configuration.md#trading).
 * **Memory and skills.** `memory_update` keeps a fact you ask the bot to remember, `memory_search` searches its past chats and its memory, `skill_manage` keeps a how-to for a kind of task, and `profile_update` changes the bot's name or one-line description when you ask. See [Bots](bots.md).
 * **Coming back later.** `check_back`, `watch_price` and `watch_order` bring the bot back to the chat at a time, at a price or when an order ends. See [Watches and Check-backs](watches.md).
-* **Routines.** `routine_manage` lists, makes, changes, pauses, resumes and deletes the bot's routines when you ask, with the schedule in words or as a cron line and, if you ask, a daily limit on AI runs. `routine_code` writes a Code routine or a check for you and saves nothing until you approve the whole code in OpenAlgo, and `routine_resume` asks you before it resumes a routine that places orders on its own. Webhook routines, trading on its own and a Code routine's Places orders are set on the Automations page only. See [Routines and Automations](routines.md).
+* **Routines.** `routine_manage` makes, changes, pauses and resumes the bot's routines when you ask, with the schedule in words or as a cron line and, if you ask, a daily limit on AI runs. It lists every bot's routines and can pause or resume any of them; only a routine's own bot makes or changes it. `routine_delete` deletes one only after you approve a card showing the routine and its bot. `routine_code` writes a Code routine or a check for you and saves nothing until you approve the whole code in OpenAlgo, and `routine_resume` asks you before it resumes a routine that places orders on its own. Webhook routines, trading on its own and a Code routine's Places orders are set on the Automations page only. See [Routines and Automations](routines.md).
 * **Connectors.** `list_mcp_tools` and `call_mcp_tool` read from an [MCP connector](connectors.md) such as the bundled NSE data, and `request_mcp_action` asks your approval before a call to a tool you have not trusted.
 
 ## What an Answer Is Allowed to Do
@@ -166,7 +201,7 @@ The provenance rules elsewhere on this page belong to the same posture. A chart 
 * Generated work never runs itself. A saved Python strategy is started by you in [Python Strategy Hosting](../python-strategy-hosting.md); an imported workflow arrives inactive and is activated by you in [Flow](../flow-visual-strategy-builder.md).
 * The drawing catalogue (113) and the computing catalogue (128) share only 36 ids, and some shared ideas are spelled differently in each. Check the right catalogue, and try the other spelling, before concluding an indicator is missing.
 * `vi` and `ulcerindex` return all-NaN on the pinned SDK build and are refused with that reason rather than answering with a column of nulls.
-* Caps that shape an answer: 200 history candles returned, 50 instruments a multi-quote, 8 indicators a batch, 15 symbols a scan, 12 live instruments (4 in Depth), 8 payoff legs, 8 surface expiries, 100 option strikes.
+* Caps that shape an answer: 200 history candles returned, 50 instruments a multi-quote, 8 indicators a batch, 15 symbols a scan, 12 live instruments (4 in Depth), 8 payoff legs, 8 surface expiries, 100 option strikes, 4 charts an answer.
 * **A single run may make 25 tool calls and then stops.** A question that would need more is answered from what it had rather than looping, so a request that fans out over many instruments is better asked as two questions than as one.
 * Two kinds of tool leave the machine: web search and connectors. The NSE connectors are on by default and call NSE's servers. To guarantee nothing leaves, turn off web search and **Let the agent use connectors**. Results from both are third-party content and are labelled as lower trust than platform data.
 * The risk limits are agent settings held in the instance's own database. Agent settings carries the master trading switch, the model registry, the ChatGPT plan, the provider catalogue, connectors and the web search providers; the numeric limits have no panel of their own yet.

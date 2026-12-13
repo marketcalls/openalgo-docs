@@ -1,6 +1,6 @@
 # Routines and Automations
 
-A routine is a task a bot does without you asking each time: "every weekday at 9:20, check my positions", "every 15 minutes in market hours, look at NIFTY and tell me of a breakout", "when my TradingView alert fires, look at the chart and tell me what you see", "whenever an order of mine is rejected, tell me why". Each run opens a new chat of the bot's, starting with the task (or, for code, with what the code printed), so you read the results when you like. What a run found also lands in your [Inbox](#the-inbox), and can be sent to Telegram, WhatsApp, Slack or Discord as a [bot report](#bot-reports-on-telegram-whatsapp-slack-and-discord).
+A routine is a task a bot does without you asking each time: "every weekday at 9:20, check my positions", "every 15 minutes in market hours, look at NIFTY and tell me of a breakout", "when my TradingView alert fires, look at the chart and tell me what you see", "whenever an order of mine is rejected, tell me why". Each run works in a chat of its own, and what it found is [reported once into the bot's chat](#where-results-go), so you read your bot's work where you talk to it. Each routine can also send its results to Telegram, WhatsApp, Slack or Discord. Only what waits on you, such as an order to approve or a routine that could not run, goes to your [Inbox](#the-inbox).
 
 You see and steer every routine of a bot on its **Automations** page. The page calls each one an automation; it is the same thing as a routine.
 
@@ -28,16 +28,18 @@ For a bot that comes back once to a single chat ("check NIFTY at 2:30") or waits
 
 Two ways open it:
 
-* **Automations** in the chat sidebar on `/agent`, just under the Inbox row. It opens the page for the bot whose chat you are in.
-* The **Automations** row in a bot's panel. Open the panel (the bot's name in the chat header), and on the **Details** tab, under **What it keeps**, the row reads "Tasks it does on a schedule or when called" with how many are on, such as "2 on", or "None". The panel no longer holds a list of its own: the row opens this page.
+* **Automations** in the chat sidebar on `/agent`, just under the Inbox row. It opens **All bots**: every bot's automations, each bot's under its name and mascot.
+* The **Automations** row in a bot's panel. Open the panel (the bot's name in the chat header), and on the **Details** tab, under **What it keeps**, the row reads "Tasks it does on a schedule or when called" with how many are on, such as "2 on", or "None". The panel no longer holds a list of its own: the row opens this page for that bot.
 
-The page shows one bot at a time. The picker at the top left switches to another bot (the built-in bot comes first; an archived bot is not offered). Beside it, **List** and **Calendar** switch the view, and **New automation** opens the editor. **Back to chat** returns to `/agent`.
+The picker at the top left shows **All bots** or one bot (the built-in bot comes first; an archived bot is not offered). Pick a bot to see only its own automations. A bot with none says which other bots have some, such as "mossbot has 1 automation", and each of those opens that bot's list. Beside the picker, **List** and **Calendar** switch the view, and **New automation** opens the editor; in All bots it first asks "For which bot?". **Back to chat** returns to `/agent`.
 
 <figure><img src="../../.gitbook/assets/openalgo-ui-agent-automations.png" alt="Automations page: a limit warning above the list of automations, and the card of one that reached its daily limit of AI runs"><figcaption></figcaption></figure>
 
 ### The List
 
-Each row shows the automation's name, its rule in words ("Weekdays at 09:20 IST, on trading days"), a short status line with its next run, and a switch. A Code or Check then AI automation names its kind first ("Code, weekdays at 09:20 IST, on trading days. Places orders"); an AI one shows the rule alone. Under the list, a line reminds you that you can also ask the bot in a chat.
+Each row shows the automation's name, its rule in words ("Weekdays at 09:20 IST, on trading days"), a short status line with its next run, and a switch. A Code or Check then AI automation names its kind first ("Code, weekdays at 09:20 IST, on trading days. Places orders"); an AI one shows the rule alone. While its run waits behind other background runs, the row also reads "Waiting for a free slot (N ahead)" (see [Background Runs Take Turns](#background-runs-take-turns)). Under the list, a line reminds you that you can also ask the bot in a chat.
+
+Each row has a menu (the three dots) with **Run now** (**Test run** for a webhook or event automation), **Pause** or **Resume**, **Edit**, and **Delete**, which asks first.
 
 Every automation is in one of five states:
 
@@ -67,18 +69,20 @@ Each warning has **Edit**, which opens the editor so you can choose fewer runs o
 Click a row to open its card. On a wide screen it sits beside the list; on a phone it opens as a full-height sheet. The card shows:
 
 * **The state** (On, Paused, Waiting to start, Needs you or Done), with the reason when it needs you.
+* **Its place in line**, while a run waits: "Waiting for a free slot (N ahead)", or "Waiting for your approval in the Inbox" while its run waits on you (see [Background Runs Take Turns](#background-runs-take-turns)).
+* **A send that failed**: "A result could not be sent on (...)", with the reason. The run still counts as done; fix the channel in the alert settings, or choose another in Edit.
 * **Next runs**: the next three runs as the clock will start them. Runs past today's AI-run limit are left out, and a repeat never shows more runs than it has left. A paused automation shows **Next runs if turned on**. A webhook or event automation says what starts it instead, such as "It runs each time an order of yours fills."
 * **AI runs** (not shown for Code, which uses none): today's use against the limit, such as "1 of 24 AI runs today", and "Run now is not counted." Once it reaches the limit, a red line says "It reached its limit today, so its other runs today are skipped. It runs again tomorrow."
-* **Settings**: for AI and Check then AI, "Searches the web" or "No web search", "May offer orders" or "Offers no orders", and "Trades on its own" when that is on. For Code, "Places orders" or "Places no orders" and its time limit, such as "Stops after 60 s".
+* **Settings**: for AI and Check then AI, "Searches the web" or "No web search", "May offer orders" or "Offers no orders", and "Trades on its own" when that is on. For Code, "Places orders" or "Places no orders" and its time limit, such as "Stops after 60 s". Then where its results go: "Reports to the bot's chat", "Reports to its results chat" or "Reports to the chat" and its title, and "Also sends to" with its channels, or "Sends nowhere else".
 * **Its address**, for a webhook automation (see [From a Webhook](#from-a-webhook)).
 * **Its code**, in full, for a Code automation, and **Its check** for a Check then AI one: "Watches" and the page, or "Its code checks first" with the code.
 * **Each run is asked**: the instructions. For a check it reads "When the check wakes it, the bot is asked".
 * **Last output**, for Code and Check then AI: what the last run printed, when, how long it took, and each order call it made with what became of it ("It printed nothing." when it was quiet).
-* **Recent runs**: the last ten, each with how it went and when, such as "Ran, Thu 10 Dec 2026, 09:20", "Skipped 12 times in a row", "Could not start" with the reason, or "Missed", and **Open chat** for a run that opened one. A run you started reads ", by hand"; one a call or an event started reads ", by its webhook" or ", by an event".
+* **Recent runs**: the last ten, each with how it went and when, such as "Ran, Thu 10 Dec 2026, 09:20", "Skipped 12 times in a row", "Could not start" with the reason, or "Missed", and **See run** for a run that had a chat of its own. A run you started reads ", by hand"; one a call or an event started reads ", by its webhook" or ", by an event". Under each run, how it reported: "Checked, nothing new", "Reported in the chat", "Reported in the chat, with a question for you" or "Report waits for its chat to be free", and for each channel it went to, "Sent to Telegram" or "Not sent to Slack:" with the reason.
 
 Its buttons:
 
-* **Run now** runs a scheduled automation at once, outside its schedule. It is not counted against the daily limit and is never held back by it. It is refused while the previous run is still answering: "The run before is still answering: wait for it to finish, then run it again."
+* **Run now** runs a scheduled automation at once, outside its schedule. It is not counted against the daily limit and is never held back by it. It is refused while the previous run is still answering: "The run before is still answering: wait for it to finish, then run it again." It starts ahead of any run waiting for a slot, and when every slot is taken it says so, such as "2 background runs are already answering. Run it again when one finishes."
 * **Test run**, on a webhook or event automation, runs it with nothing having come. The bot is told it is a test and not to place, change or cancel any order, and to say what it would look at and do when it comes for real.
 * **Pause** or **Resume**. A paused webhook automation answers its caller "This routine is paused."
 * **Edit** opens the editor.
@@ -136,7 +140,9 @@ on the last day of every month at 16:00, review my holdings and list what to reb
 whenever an order of mine is rejected, tell me why
 ```
 
-The bot makes the routine and tells you its number, its rule in words and its next three times. When the schedule comes due more often in a day than its daily limit on AI runs, the reply says so and that the rest of each day's runs are skipped. Ask for another limit in the same message ("allow 30 AI runs a day") if you need one. The bot can also list, change, pause, resume and delete its routines when you ask.
+The bot makes the routine and tells you its number, its rule in words and its next three times. When the schedule comes due more often in a day than its daily limit on AI runs, the reply says so and that the rest of each day's runs are skipped. Ask for another limit in the same message ("allow 30 AI runs a day") if you need one. The bot can also list, change, pause and resume its routines when you ask.
+
+Any bot can tidy your routines. Asked to list them, it shows every bot's, saying whose each is, and it can pause or resume any of them. Only a routine's own bot makes or changes it, and a routine that trades on its own is resumed only on the Automations page or in a chat with its own bot. A delete, from any bot, waits for you to approve a card showing the routine and its bot, because it cannot be undone.
 
 A routine made this way may search the web if the chat could, and never offers orders: switch that on in the editor on the Automations page if you want it.
 
@@ -162,6 +168,7 @@ Press **New automation**. The editor asks first what runs, then the rest. Times 
 * **May offer orders** (AI and Check then AI): off by default. "Every order still waits for you to approve it."
 * **May trade on its own** (a scheduled AI automation that may offer orders): off by default. See [Trading on Its Own](#trading-on-its-own).
 * **Places orders** (a scheduled Code automation): off by default. See [Placing Orders from Code](#placing-orders-from-code).
+* **Where results go**: for a scheduled automation, **Report to** offers **The bot's chat** (the default), **Its own results chat**, and **The chat it was made in** for one you asked for in a chat. A webhook or event automation always reports to its own results chat. Below it, **Also send to Telegram**, **Also send to WhatsApp**, **Also send to Slack** and **Also send to Discord**, one switch for each channel set up in the alert settings. See [Where Results Go](#where-results-go).
 
 <figure><img src="../../.gitbook/assets/openalgo-ui-agent-automations-editor.png" alt="New automation editor: a monthly schedule on the last day, with the preview showing the rule and the next three runs"><figcaption></figcaption></figure>
 
@@ -186,8 +193,8 @@ An **AI** routine is what the rest of this page describes: each run is a turn of
 A Code routine runs your Python on its schedule, its webhook or its event, with no AI at all. Write it in the editor's code box, the same Python editor the strategy pages use.
 
 * **It talks to OpenAlgo through the OpenAlgo Python SDK.** `openalgo_routine.client()` gives you the SDK's client, already connected, so `client.positionbook()`, `client.quotes(...)`, `client.funds()` and the rest work as in any OpenAlgo script.
-* **What it prints is sent to you**, the way an AI routine's answer is: in a new chat of the bot's, shown under "What its code printed" (never as the bot's own words), as a line in your [Inbox](#the-inbox), and as a [bot report](#bot-reports-on-telegram-whatsapp-slack-and-discord) on the channels you ticked. The first 4,000 characters are kept.
-* **Printing nothing sends nothing.** Quiet runs share one line in the run history.
+* **What it prints is reported to you**, the way an AI routine's answer is: once into the bot's chat and to the channels under **Also send to** (see [Where Results Go](#where-results-go)). In the run's own chat, which **See run** opens, it shows under "What its code printed", never as the bot's own words. The first 4,000 characters are kept.
+* **Printing nothing sends nothing.** Quiet runs share one line in the run history. A last printed line of `NOTHING NEW` is quiet too.
 * **A webhook's or an event's details** reach the code as `openalgo_routine.call`.
 * **It never counts toward the daily limit on AI runs.**
 
@@ -248,10 +255,10 @@ Code and checks that run code share these limits:
 * **Time:** 60 seconds unless you set another, from 5 to 900, in **Time limit, in seconds**.
 * **Memory:** the memory limit set for Python strategies, 1,024 MB unless you changed it.
 * **Output:** a run that prints more than 1 MB is stopped as soon as it passes.
-* **At most 4 code runs at the same time.** A time that comes while the routine's previous run is still going is skipped.
+* **At most 2 routines run their code at the same time**, across all your bots; the rest wait their turn (see [Background Runs Take Turns](#background-runs-take-turns)). A time that comes while the routine's previous run is still going is skipped.
 * **Code length:** at most 20,000 characters.
 * **However a run ends**, by itself or stopped at a limit, everything it started is stopped with it.
-* **Failures:** a failed run says why in one sentence (the time limit, the output cap, the memory cap, the last line of its error). After three failed runs in a row you get one Inbox line with the last reason.
+* **Failures:** a failed run says why in one sentence (the time limit, the output cap, the memory cap, the last line of its error). After three failed runs in a row you get one Inbox item with the last reason.
 
 ### Placing Orders from Code
 
@@ -382,7 +389,7 @@ Each run asks the bot's model, and costs what a chat answer costs. So that a sch
 * **What counts:** its scheduled runs, its webhook calls and its events. **Run now** and **Test run** are never counted and never held back. A **Code** routine never counts, and a **Check then AI** routine counts only the runs where its check wakes the bot.
 * **The day** runs from midnight to midnight IST. A webhook call taken in just before midnight that starts just after counts once, on the new day.
 * **Past the limit,** the day's remaining runs are skipped with the reason "Skipped: it reached its limit of 24 AI runs for today." A webhook past the limit answers `429`.
-* **You are told once a day.** The first skipped run of the day leaves one line in your [Inbox](#the-inbox), sent to your alert channels as a [bot report](#bot-reports-on-telegram-whatsapp-slack-and-discord): "It reached its limit of 24 AI runs for today, so its other runs today are skipped and it runs again tomorrow. Raise the limit on its Automations page if it needs more."
+* **You are told once a day.** The first skipped run of the day opens one item in your [Inbox](#the-inbox), which also reaches the channels you ticked for [Needs you](#needs-you-on-telegram-whatsapp-slack-and-discord): "It reached its limit of 24 AI runs for today, so its other runs today are skipped and it runs again tomorrow. Raise the limit on its Automations page if it needs more."
 * **When the day's runs cannot be counted,** nothing starts on that tick, and a webhook call or event is skipped ("Skipped: its runs today could not be counted against its daily limit.").
 
 The limit skips the **last** runs of the day, not the first. Count before you save: every 15 minutes from 09:15 to 15:30 comes due 26 times, so with the default limit the 15:15 and 15:30 runs are skipped. Either raise the limit to 26, or choose `every 15m from 9:30 to 15:15`, which comes due exactly 24 times. The preview and the limit warnings show the count for you.
@@ -399,7 +406,7 @@ The monthly spend limit in Agent settings, **Behaviour and limits**, still appli
 * **Turning a routine on or moving it never runs a time already passed.** Resume, the switch, Edit, Undo, a change made in a chat and restoring an archived bot all count from the moment you make them. Resuming at 13:00 a routine paused before its 09:20 runs next tomorrow at 09:20, not at once. Editing a 15:00 routine at 11:00 to run at 10:00 also waits for tomorrow's 10:00. This matters most for one that trades on its own. A time missed while OpenAlgo was stopped still runs once, late, as above.
 * **The previous run is still answering.** A time that comes while the previous run is still starting, answering or (for code) running is skipped, so two runs of a routine never overlap. Skips for the same reason one after another share one line in Recent runs ("Skipped 12 times in a row"), so a routine every minute does not flood its history.
 * **Past the daily limit.** Skipped, as above.
-* **Every answer slot is busy.** The run waits and is tried again on the next tick. A one-time routine shows **Waiting to start** meanwhile and keeps trying until 12 hours after its time. A webhook or event run that could not start within 10 minutes fails and says so.
+* **Other background runs hold every slot.** The run waits its turn, and its card says "Waiting for a free slot (N ahead)". A run that waits 10 minutes, or until its routine's next time comes, is skipped with "Skipped: it waited too long behind other runs." rather than run late on old prices. This holds for webhook and event runs too. See [Background Runs Take Turns](#background-runs-take-turns).
 * **It cannot start.** If a routine's runs fail to start three times in a row, the next try waits an hour, and after that four hours. The routine reads **Needs you**: "It could not start 3 times in a row, so it now waits longer between tries. Run it now to try again."
 * **Its bot is archived.** The routine waits. Restoring the bot runs none of the times that passed meanwhile.
 
@@ -444,14 +451,14 @@ The caller gets its answer at once and never waits for the bot:
 
 | Answer | Meaning |
 | --- | --- |
-| `202` | Accepted. The run starts as soon as an answer slot is free. |
+| `202` | Accepted. The run starts as soon as a background slot is free. |
 | `200` | The same call already arrived; it runs once. |
 | `409` | Skipped (the previous run is still answering), or the routine is paused. |
 | `429` | Skipped: more than 30 calls and events in the last hour, past the routine's daily limit on AI runs, or too many calls a minute. |
 | `404` | Unknown or replaced address. |
 | `413` or `400` | The body is too large, or is not UTF-8 text. |
 
-A run that could not start within 10 minutes, because every answer slot stayed busy, fails and says so.
+A run that waits 10 minutes for a free slot, because other background runs held them all, is skipped with "Skipped: it waited too long behind other runs."
 
 ### Keeping the Address Out of Logs
 
@@ -481,11 +488,12 @@ Event routines share the webhook limits: the same order event runs once, an even
 
 This is how an AI run, and a run a check wakes, behaves. A Code run is described under [Code](#code).
 
-* A run opens a new chat under the bot, titled with the routine's name and time, and starts with your task. A scheduled run's first line reads `[Routine] <name>, the run for <time IST>`, with how many minutes late it started when it is late; a webhook or event run says what started it.
+* A run works in a chat of its own, titled with the routine's name and time, which starts with your task. These run chats stay out of the sidebar: **See run**, under the run's report and on the routine's card, opens one. A scheduled run's first line reads `[Routine] <name>, the run for <time IST>`, with how many minutes late it started when it is late; a webhook or event run says what started it.
+* When the run ends, its answer is [reported once](#where-results-go) into the bot's chat and to the channels the routine chose.
 * The run uses the routine's own switches: **May search the web** and **May offer orders**. Its web searches are built from words you typed (the instructions on the Automations page, or your messages in the chat where you asked for the routine), never from what a webhook or an event sent.
-* A run cannot set watches or check-backs, or change routines: the routine runs again on its own schedule or trigger.
-* An order a run suggests stops for your approval in the run's chat, exactly as in a chat you started, and the inbox marks the run "Waits on you", unless the routine [trades on its own](#trading-on-its-own).
-* Runs answer on the bot's own model, or on the default model when the bot has none. When no model is the default (your only models are Claude Code or Codex), they answer on the model you last picked in the Agent chat.
+* A run cannot set watches or check-backs, write skills, or make or change routines: the routine runs again on its own schedule or trigger. This holds on API models as on Claude Code and Codex.
+* An order a run suggests waits for your approval, exactly as in a chat you started, unless the routine [trades on its own](#trading-on-its-own). It waits in your [Inbox](#the-inbox), where you can approve or reject it, or in the run's chat. The run reports once, after your answer.
+* Runs answer on the bot's own model, or on the default model when the bot has none. When no model is the default, they answer on the model you last picked in the Agent chat.
 
 ## Trading on Its Own
 
@@ -505,28 +513,101 @@ What it changes, and what it does not:
 * **Changing the routine from a chat turns it off.** If a chat changes the routine's task or schedule, it stops trading on its own until you turn it back on from the Automations page. No chat and no tool can turn it on.
 * It works the same whether the bot runs on an API model, Claude Code or Codex. With Claude Code or Codex, the run's chat says each order was approved by its routine.
 
+## Where Results Go
+
+A run's answer is reported once, as an ordinary message from the bot, with a caption naming the routine and the time in IST, and **See run**, which opens the run's own chat.
+
+| Routine | Reports into |
+| --- | --- |
+| On a schedule, every 15 minutes or less often | The bot's chat, a chat named after the bot, unless you chose another under **Report to** |
+| On a schedule, more often than every 15 minutes | Its own results chat, named "<routine> · Results" |
+| From a webhook or on an event | Its own results chat |
+
+A results chat keeps machine traffic out of the chats you work in.
+
+* **A report never interrupts an answer.** While the bot is answering in that chat, the report waits (its run reads "Report waits for its chat to be free") and is written right after. A waiting report survives a restart.
+* **Quiet runs stay quiet.** A run whose last line is `NOTHING NEW` posts nothing, sends nothing and notifies nobody, and its run reads "Checked, nothing new". Every run is told this rule, so a bot that finds nothing worth your attention ends that way.
+* **A run can ask you.** A run whose last line is `NEEDS INPUT:` followed by a question posts its report with the question, and the question also waits in your [Inbox](#the-inbox). Answer in either place; the bot reads your answer with the report in hand.
+* **A run that waits on you reports after your answer.** A run that stops for an approval, or asks you a question with answer buttons, reports once, after you answer.
+* **A report is the run's, not the bot's.** When you reply in that chat, the bot reads the newest reports as information from the run, never as words it said itself.
+* **Never into the panel on `/trading`.** Choosing a chat opened beside the chart under **Report to** is refused, and a report meant for one goes to the bot's chat instead.
+* **Deleted chats.** A waiting report whose chat was deleted goes to the bot's chat.
+
+### Also Send To
+
+Each routine can also send its results to **Telegram**, **WhatsApp**, **Slack** or **Discord**, any of the channels you have set up on the Alerts page (`/alerts`). Turn each on in the editor under **Where results go**. A routine set to send nowhere else keeps its results in its chat.
+
+* **Telegram** sends to the Telegram account linked to your OpenAlgo user on the Telegram page; **WhatsApp** to the paired WhatsApp device, when you are the user who linked it; **Slack** and **Discord** to the channel whose webhook you saved.
+* **Keys and tokens are masked** before anything leaves OpenAlgo.
+* **A failed send is not a failed run.** Its reason shows under the run, such as "Not sent to Slack:" and why, and on the routine's card; it never counts toward the failures that make a routine read **Needs you**.
+* **A stopped Telegram or WhatsApp bot sends nothing**, and the run says so: "Telegram bot is stopped, so nothing was sent. Start it on its page in OpenAlgo." One slow channel never delays another.
+* **A report that asks you can be answered from your phone.** On Telegram and WhatsApp it ends: "Your next message here in the next 30 minutes answers it, in the chat in OpenAlgo this report is in." That message must reach the routine's own bot. A channel the report did not reach gets a [Needs you](#needs-you-on-telegram-whatsapp-slack-and-discord) ping instead.
+* **After the upgrade to 2.0.4.2**, each routine starts with the channels the old **Bot reports** alert group reached.
+
+## Background Runs Take Turns
+
+The runs OpenAlgo starts on its own take turns in one queue: routines (AI, Code and Check then AI), check-backs, fired watches, webhook and event runs, **Run now**, and an engine's safety test after an update. At most these run at once:
+
+| Kind | At once |
+| --- | --- |
+| AI runs, on API models and engines together | 2 |
+| AI runs on one engine (Claude Code, Codex) | 1 |
+| Routines running their code (Code, and the check of Check then AI) | 2 |
+
+* **Earliest first, a few seconds apart.** Twenty routines due at 09:20 start a few seconds apart as runs finish, earliest due first, instead of all at once.
+* **Your own chats never wait.** Chats you start, on an API model or an engine, keep their own slots and never wait behind routines. The engine safety test never takes one of your engine slots either.
+* **You can see the wait.** A routine waiting for a slot shows "Waiting for a free slot (N ahead)" on its card and its row, All bots included, and the count goes down as runs ahead of it start.
+* **A run never starts late on old prices.** A run that waits 10 minutes, or until its routine's next time, is skipped with "Skipped: it waited too long behind other runs." A check-back that waits that long ends with "Not started: it waited too long behind other runs." An engine's safety test keeps its place however long it waits.
+* **A check runs once.** A Check then AI routine whose check found something while every AI slot was busy keeps what it found and wakes the bot with it when a slot frees, instead of running its check again.
+* **A run waiting on your approval keeps its slot.** A Claude Code or Codex run that asks you to approve an order holds its slot until you answer or the request expires after 5 minutes. Its card says "Waiting for your approval in the Inbox", and other routines on that engine wait behind it.
+* **Run now** starts at once when a slot is free, ahead of what waits, and says so when none is.
+* **Nothing is lost on a restart.** Waiting runs stay due and each runs once after OpenAlgo starts again. The 10 minutes count again from the restart.
+
+The limits are not a setting: they keep the server from starting an unbounded number of runs at once. The admin system report (`/admin/api/system`) counts the background runs running and waiting.
+
 ## The Inbox
 
-An **Inbox** row sits at the top of the chat sidebar on `/agent`, with a count of what you have not read. It collects what your bots did with nobody watching: each routine run, fired watch and check-back, with what the bot found.
+An **Inbox** row sits at the top of the chat sidebar on `/agent`, with a count. The Inbox holds only what waits on you, so the count means "something needs you now". What a routine, a watch or a check-back found is not there: it goes to the bot's chat (see [Where Results Go](#where-results-go)).
 
-* Each line names the bot, what it was asked and its answer (up to 600 characters), and when. For a Code routine, the line carries what its code printed; a run that printed nothing leaves none.
-* **Waits on you** marks a run that stopped on an order or another call waiting for your approval.
-* **Could not start** marks one that never ran, with the reason. The day's notice that a routine reached its daily limit on AI runs is one of these, and so is the notice after a Code routine's third failed run in a row.
-* A line opens its chat, and opening a chat marks its lines read. **Mark all read** clears the count, and each line has its own **Clear**.
+| Label | What waits on you |
+| --- | --- |
+| **Approve or reject** | An order or another call to approve, a save or a routine's code to confirm, a routine to resume or delete, or a connector action. |
+| **Question** | A question a bot asked you, including a routine run that ended with `NEEDS INPUT`. |
+| **Sign in** | A sign-in or connection a run waits on. |
+| **Could not run** | A routine that could not start or kept failing, once per streak, saying what to fix, and the day's notice that a routine reached its daily limit on AI runs. |
+| **Engine off** | An engine its safety test switched off after an update (see [Engines and Their Safety Test](configuration.md#engines-and-their-safety-test)). |
 
-A question you asked yourself never leaves a line. An engine that OpenAlgo safety-tested by itself after an update and that did not pass also leaves a line here, from "Engine safety test" (see [Engines and Their Safety Test](configuration.md#engines-and-their-safety-test)). The inbox keeps your newest 200 lines.
+Each item names its bot (or "Engine safety test"), what it is about and when. Answer it right there:
 
-## Bot Reports on Telegram, WhatsApp, Slack and Discord
+* **An approval** shows the call exactly as the chat shows it, a box for "A note for the bot (optional)", and **Approve** and **Reject**. One with an expiry says "It expires at" the time "if nobody answers."
+* **A question** shows its answers as buttons, with room for your own words.
+* **A failure or an engine notice** has **Dismiss**, for once you have fixed it, and a link such as **Open the automation**, **Open the engine settings** or **Open the connector's page**.
+* **Open the chat** opens the chat the item came from. An item from the panel on `/trading` offers **Open on the Trading page** instead, which opens that chat in the panel.
 
-The same news can reach your phone. On the **Alerts** page (`/alerts`, in the profile menu), **Bot reports** is a group of its own: "What a bot found on a routine, a watch or a check-back, a run that waits on your approval, and one that could not start." Tick it for each channel that should hear it.
+After each answer the next item opens, or the list when nothing is left: "Nothing waits on you." **All items** goes back to the list.
 
-A report carries a title (**Bot Report**, **Bot Waits On You** or **Bot Could Not Start**), the bot's name, whether it came from a routine, a watch or a check-back, what it was asked, and its answer or the reason it could not start. A routine that reached its daily limit on AI runs sends one **Bot Could Not Start** report that day. A report has no live or analyzer mode banner, because it is not an order. An engine's safety-test line arrives as **Engine Safety Test**, from the engine safety test rather than a bot.
+* **The same checks as the chat.** The Inbox refuses exactly what the chat would refuse.
+* **Answered anywhere, gone everywhere.** An item answered in the chat, in the panel on `/trading`, on Telegram or WhatsApp, or settled by a routine leaves the Inbox by itself.
+* **Hard to misclick.** An item takes no answer for half a second after it opens, so the click that opened it never approves it, and an answer on its way turns its buttons off.
+* **After a restart**, an approval that was waiting when OpenAlgo stopped is closed with "It expired when OpenAlgo restarted, so nothing was done. Ask the bot again." Nothing is done. Questions and failures stay.
+* **Browser notifications**, if you allowed them, fire only for Inbox items, while the tab is hidden, and never for an item from a chat you are in.
+* **On `/trading`**, the agent panel's Inbox button shows the count and opens the Inbox.
 
-* **Telegram** sends it to the Telegram account linked to your OpenAlgo user on the Telegram page.
-* **WhatsApp** sends it to the paired WhatsApp device, when you are the user who linked it.
-* **Slack** and **Discord** send it to the channel whose webhook you saved.
+## Needs You on Telegram, WhatsApp, Slack and Discord
 
-A channel whose groups you saved before Bot reports existed keeps them: tick Bot reports on the Alerts page to add it. A report is a message, not a button: to approve a run that waits on you, open its chat in OpenAlgo.
+An item that waits on you can also reach your phone. On the **Alerts** page (`/alerts`, in the profile menu), **Needs you** is a group of its own: "A bot's order or change waiting on your approval, a question it asked, a routine that could not run, and an engine switched off." Tick it for each channel that should hear it. Before 2.0.4.2 this group was **Bot reports**, and it also carried every result; a channel that had it ticked has **Needs you** ticked now. Results go to the channels each routine chooses under [Also Send To](#also-send-to).
+
+A ping is sent for an item a run nobody was watching opened: a routine, a watch, a check-back or the engine safety test. An item from a chat you are in, on the page or in a chat app, is not sent: you are there.
+
+| Title | Sent for |
+| --- | --- |
+| **Bot Waits On Your Approval** | an order or a change to approve or confirm |
+| **Bot Asks You** | a question |
+| **Bot Needs A Sign-In** | a sign-in a run waits on |
+| **Routine Could Not Run** | a routine that could not run, or reached its daily limit on AI runs |
+| **Engine Safety Test** | an engine its safety test switched off |
+
+A ping names the bot, whether it came from a routine, a watch or a check-back, what it is about and the details, and ends "Open the Inbox in OpenAlgo." It has no live or analyzer mode banner, because it is not an order. It is a message, not a button: to approve, open the Inbox.
 
 ## Operational Boundaries
 
@@ -535,7 +616,8 @@ A channel whose groups you saved before Bot reports existed keeps them: tick Bot
 * A name is up to 80 characters, the instructions up to 2,000, and a schedule in words up to 200.
 * A repeating schedule runs every 1 to 720 minutes, and can stop after up to 1,000 runs.
 * Each routine starts at most its daily limit of AI runs: 24 unless you set another, from 1 to 1,440. An AI run costs what a chat answer costs, and the monthly spend limit in Agent settings applies to routine runs as it does to any other answer. Code costs no AI run, and a check only when it wakes the bot.
-* Code runs for at most its time limit (60 seconds unless set, 5 to 900), within the Python strategies' memory limit, and stops once it prints 1 MB. At most 4 code runs at the same time, and code is at most 20,000 characters.
+* Code runs for at most its time limit (60 seconds unless set, 5 to 900), within the Python strategies' memory limit, and stops once it prints 1 MB. Code is at most 20,000 characters.
+* Background runs take turns: at most 2 AI runs at once, 1 on each engine, and 2 routines running their code. A run that waits 10 minutes for a slot is skipped. Your own chats never wait behind them.
 * Code places orders only from an on-time scheduled run, after you read and confirmed that exact code, through the agent's order checks, at most 10 order calls a run. Code runs on this computer with OpenAlgo's access: approve only code you have read.
 * Scheduled times are IST. "Only on trading days" reads NSE's market calendar; when the calendar cannot be read, the day counts as open.
 * A time more than 12 hours late is recorded as missed, not run.
@@ -547,6 +629,6 @@ A channel whose groups you saved before Bot reports existed keeps them: tick Bot
 
 * [Watches and Check-backs](watches.md) for a bot that comes back to one chat at a time, or when a price or an order gets there.
 * [Bots](bots.md) for the panel, the built-in bot and what a bot may do.
-* [Chat Apps](chat-apps.md) for asking for a routine from Telegram or WhatsApp.
+* [Chat Apps](chat-apps.md) for asking for a routine from Telegram or WhatsApp, and answering a report's question there.
 * [Agent](README.md) for the order safety rules every run follows.
 * [Chartink Integration](../chartink-integration.md) and [TradingView](../../trading-platform/tradingview.md) for the alert senders.

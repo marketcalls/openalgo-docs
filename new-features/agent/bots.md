@@ -2,7 +2,7 @@
 
 Every chat on `/agent` belongs to a bot. A bot is a name, a job, standing instructions of its own, a model and the tools it may use. Make one bot that watches the market, another for options, another that only reads your positions, and each keeps its own chats, memory, journal and [routines](routines.md).
 
-OpenAlgo starts with one, the **built-in bot**, named OpenAlgo until you rename it. It runs on your default model with every tool, and it trades only when the agent's trading switch is on. The chart panel on `/trading` always answers as the built-in bot.
+OpenAlgo starts with one, the **built-in bot**, named OpenAlgo until you rename it. It runs on your default model with every tool, and it trades only when the agent's trading switch is on. The agent panel on `/trading` is the built-in bot, with the same skills, memory, connectors and settings: a chat started there is one of its chats, listed under it on `/agent` with a small **Trading** tag.
 
 ## What a Bot Changes
 
@@ -10,7 +10,7 @@ OpenAlgo starts with one, the **built-in bot**, named OpenAlgo until you rename 
 
 * **Tools.** A bot can be limited to some toolkits, such as market data and options only. A bot without web search runs with web search off, and one without connectors runs with connectors off.
 * **Connectors.** A bot can be limited to some [connectors](connectors.md).
-* **Orders.** A bot you make **may not trade until you switch on May place orders** in its panel, and even then only while the agent's own trading switch is on. Every order still asks you first.
+* **Orders.** A bot you make **may not trade until you switch on May place orders** in its panel, and even then only while the agent's own trading switch is on. Every order still asks you first. Ask such a bot for an order while the switch is off and it says so, with a card whose **Open this bot's settings** button opens its panel at the switch; it never turns the switch on itself. A bot without its account or connector tools names those the same way.
 * **Sandbox.** **Trade on paper** sends the bot's orders, and its funds, positions and books, to the sandbox with virtual funds, whatever the platform's own mode. The built-in bot follows the platform.
 * **Model and reasoning.** A bot can have a model of its own and its own reasoning setting. With none, it uses the default model.
 * **Instructions** are added to the agent's own rules, never in place of them, so the safety rules hold in every bot.
@@ -113,10 +113,10 @@ In the **New bot** dialog, **Import a file** reads a bot file and shows what it 
 ## Operational Boundaries
 
 * Up to 50 bots. A bot can hold up to 20 routines.
-* Bots belong to the chat page and to [chat apps](chat-apps.md). The chart panel and the voice agent answer as the built-in bot unless the voice question is asked in a bot's chat.
+* Bots belong to the chat page and to [chat apps](chat-apps.md). The agent panel on `/trading` is always the built-in bot, and the voice agent answers as the built-in bot unless the voice question is asked in a bot's chat.
 * A bot can never give itself tools, a model, trading or a sandbox setting. Only you can, in its panel.
 * Instructions are capped at 6,000 characters.
-* Deleting a bot keeps its chats, under the built-in bot, and its recorded orders and spend move with them. Its memory, skills, routines, watches, check-backs and inbox lines are deleted. Archive it instead to keep everything.
+* Deleting a bot keeps its chats, under the built-in bot, and its recorded orders and spend move with them. Its memory, skills, routines, watches, check-backs and Inbox items are deleted. Archive it instead to keep everything.
 
 ## See Also
 

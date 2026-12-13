@@ -6,19 +6,29 @@ It runs on your server. The models it talks to are the ones you register, the ke
 
 ## Three Surfaces
 
-`/agent` is the full page. The sidebar on the left lists your [bots](bots.md), each with its chats under it, and an **Inbox** at the top for what they did while you were away. The thread sits in the middle. The model picker, with its Reasoning row, is in the chat header (in the composer on a phone), and the composer at the bottom carries attachments and the web search switch. Conversations persist, so a thread can be closed and reopened later.
+`/agent` is the full page. The sidebar on the left lists your [bots](bots.md), each with its chats under it, and an **Inbox** at the top for what waits on you: an order to approve, a question, a sign-in, a routine that could not run. The thread sits in the middle. The model picker, with its Reasoning row, is in the chat header (in the composer on a phone), and the composer at the bottom carries attachments and the web search switch. Conversations persist, so a thread can be closed and reopened later.
 
-`/trading` carries the same agent as a docked panel headed **Assistant**. Open it from the right rail of the charting terminal, where it is the last button, labelled **Assistant**. The same button closes it again, and so does Escape, as long as the cursor is not in a text box and nothing else is open for Escape to dismiss first. The panel is dragged wider or narrower from its inner edge, and both that width and which panel was last open are remembered for your next visit.
+`/trading` carries the default agent as a docked panel beside the chart. Open it from the right rail of the charting terminal, where it is the last button, labelled **Agent**. The same button closes it again, and so does Escape, as long as the cursor is not in a text box and nothing else is open for Escape to dismiss first. The panel is dragged wider or narrower from its inner edge, and both that width and which panel was last open are remembered for your next visit.
+
+The panel is the built-in bot: its header shows the bot's face and name (OpenAlgo until you rename it), and it answers on the bot's default model, Claude Code and Codex included. It has the same skills, memory, connectors, settings and safety as that bot's chats on `/agent`, and every feature of the chat works in it: cards on real data, live quotes, payoff and straddle charts, web search, questions with answer buttons, saves, routines, watches and check-backs. Its model picker is the Agent page's, engines included. See [The Agent Beside the Chart](#the-agent-beside-the-chart).
 
 The panel reads the symbol, interval and bars of the focused pane at the moment you press send, so a question about "this chart" is a question about what is on screen rather than about whatever was loaded when the panel opened. In a multi-chart layout it follows the focused pane. It can draw levels, trendlines and zones back onto that chart, and it can be handed a screenshot of the chart itself. Four starter chips fill the composer rather than sending: Analyse this chart, Draw demand and supply, Candlestick patterns, and Read my drawings.
 
-The panel has its own model picker, offering API models only, and always answers as the built-in bot. With trading on, an order you ask for there stops on the same approval card as on the chat page; with trading off, its empty state says "Trading is off in the agent settings, so it places no orders."
+With trading on, an order you ask for there stops on the same approval card as on the chat page; with trading off, its empty state says "Trading is off in the agent settings, so it places no orders."
 
 `/agent` also listens. The microphone in the composer opens a spoken session with **Vega**, which hears the question and reads the answer out while the answer itself still arrives on screen as an ordinary message, with its tool timeline and any chart it drew. It is the same agent on the same tools; only the way you reach it changes. Voice ships off and needs an OpenAI key of its own. See [Voice Agent](voice.md).
 
 `/agent/config` is the configuration screen, titled **Agent settings**. It is reachable from the Admin page as **Agent Config**, and from the settings gear in the chat header.
 
-The agent also reaches beyond these three. Your bots can answer you in [Telegram and WhatsApp](chat-apps.md), run [routines](routines.md) on a schedule, from a webhook or on an order event, and [come back](watches.md) to a chat at a time, at a price or when an order ends. Every order any of them proposes still waits for your approval, unless you let a scheduled routine trade on its own or let a scheduled Code routine place orders.
+The agent also reaches beyond these three. Your bots can answer you in [Telegram and WhatsApp](chat-apps.md), run [routines](routines.md) on a schedule, from a webhook or on an order event, and [come back](watches.md) to a chat at a time, at a price or when an order ends. What a routine finds is reported into the bot's chat, and to the chat apps you choose. Every order any of them proposes still waits for your approval, unless you let a scheduled routine trade on its own or let a scheduled Code routine place orders.
+
+### The Agent Beside the Chart
+
+* **One agent, one history.** A chat you start in the panel is one of the built-in bot's chats. `/agent` lists it under the bot with a small **Trading** tag and continues it there, without the chart. The panel's **Recent chats** button lists the "Chats opened beside the chart", reopens one, and offers **Open this chat in the Agent page**. A chat started on `/agent` stays there: the panel does not open it.
+* **The same safety.** Orders from any model, engines included, wait for your approval in the panel, with the same card and checks as on `/agent`, and only while trading is on. What you see on the chart reaches every model as data, never as an instruction, and every drawing command is checked on the server before it reaches the chart.
+* **The Inbox knows the panel.** An approval or a question from a panel chat waits in your [Inbox](routines.md#the-inbox) too. Its **Open on the Trading page** link opens that chat in the panel, and an answer in either place clears it in the other. The panel's Inbox button shows how many items wait on you.
+* **Engines read and mark the chart.** Claude Code and Codex read the chart and draw levels, trend lines, zones and patterns on it, as an API model does. Beside the chart, Claude Code is sent the tools that read and mark the chart whole, and reaches the rest, the options tools among them, by name, so an options question there takes one lookup step first (see [Engines and Their Safety Test](configuration.md#engines-and-their-safety-test)).
+* **No routine reports here.** A routine's results never go into a panel chat: they go to the bot's chat on `/agent` (see [Where Results Go](routines.md#where-results-go)).
 
 ## First Run
 
@@ -33,7 +43,7 @@ A fresh install answers nothing until four things are true, and the chat page an
 
 "Configured" has exactly that meaning on the server too: one model that is enabled, holds the default, and last tested successfully. Until then every chat route answers `409` rather than opening a stream, so the setup screen is describing a real refusal. [Agent Configuration](configuration.md) walks through each step.
 
-An engine (Claude Code or Codex, under **Engines** in Agent settings) that is set up and has passed its Test also opens the chat page, with no API model at all. An engine is never the default, so while no API model is the default or picked in the panel, the chart panel keeps its setup screen and says "Engines answer only in the Agent chat. To ask about charts here, add an API model and make it the default."
+An engine (Claude Code or Codex, under **Engines** in Agent settings) that is set up and has passed its Test also opens the chat page and the chart panel, with no API model at all. When the default cannot answer, for example an engine that is signed out, the panel shows the same setup sentence as the chat page, with its link.
 
 ## Order Safety
 
@@ -49,7 +59,7 @@ An existing install that never touched the setting also picks the new value up o
 
 **Where an approved order lands is decided by your settings, not by the agent.** In live mode it goes to your broker with real money, and the Trading section states that in a red warning. Switch the platform to [Analyzer mode](../api-analyzer.md) if you want approved orders routed to the sandbox instead. A bot with **Trade on paper** on always trades in the sandbox.
 
-**Every surface asks the same way.** The chat page, the chart panel, chat apps and runs nobody is watching all stop on the same approval. A watch never places an order on its own, and neither does a routine unless you turn on **May trade on its own** for a scheduled AI routine, or **Places orders** for a scheduled Code routine after reading its code: otherwise its run waits for you, and your Inbox marks it "Waits on you".
+**Every surface asks the same way.** The chat page, the chart panel, chat apps and runs nobody is watching all stop on the same approval. A watch never places an order on its own, and neither does a routine unless you turn on **May trade on its own** for a scheduled AI routine, or **Places orders** for a scheduled Code routine after reading its code: otherwise its order waits for you in your [Inbox](routines.md#the-inbox).
 
 Every mutating call writes an audit row before it runs and another when it finishes, so a call that hung or a worker that died mid-order is visible as an attempt with no result.
 
@@ -67,7 +77,7 @@ The agent is entirely tool-driven. Tools are grouped into toolkits, and which to
 * indicators computed by the Rust-backed `openalgo.ta` library, several in one call, or a list of instruments screened for one condition;
 * reading the open chart on `/trading`, analysing trend, structure, momentum and patterns, and drawing levels, trendlines and zones onto it, plus adding and removing chart indicators;
 * live streaming quote cards the browser subscribes to, and derived values such as an ATM straddle recomputed on every tick;
-* general data cards: bar, line, area and pie charts, tables and metric callouts;
+* cards the bot lays out that read their figures from OpenAlgo itself, redraw from their own timeframe pickers and tick live, each ending with a Sources line;
 * web search for links, and cited web research;
 * generated Python written into `strategies/scripts/` for the [Python Strategy Host](../python-strategy-hosting.md), never started automatically;
 * validated [Flow](../flow-visual-strategy-builder.md) workflow JSON, imported as an inactive workflow;
@@ -115,7 +125,8 @@ API keys, connector headers and the ChatGPT sign-in are sealed with AES-256-GCM 
 * A question can be edited in place. The edit replaces the answer below it and everything after.
 * An answer can be copied, a failed turn can be retried, and a running turn can be stopped.
 * Files can be attached by clicking, dragging or pasting: images on vision-capable models, and PDF, Word, Excel, zip and text files. On the chart panel the same menu also offers Attach chart screenshot.
-* The tool calls a turn made are shown as steps you can open to read the input and the result of each one.
+* The tool calls a turn made are shown as steps you can open to read the input and the result of each one. A grey step, "Loaded the tool's details", is a model reading a tool's details before its first real call: nothing ran, and the call after it is the real one. A grey "Looked up the tool's name" step is Claude Code calling a tool by a short name it does not have: nothing ran there either.
+* Asking for something a switch of yours keeps off, such as an order with trading off, gets a card that names the switch and where it is, with a button to that settings page. The agent never turns a switch on itself.
 * With **Show token usage in chats** on (off by default), each turn reports its token usage and its cost. A model with no published price renders a dash rather than `$0.00`, because unknown is not zero. A turn that ran on a ChatGPT plan reports tokens and reads "included in your ChatGPT plan", because plan quota was consumed rather than nothing being spent.
 * A new chat starts on the model you last picked when no API model is the default, and a chat keeps the model it first answered on.
 
@@ -129,7 +140,7 @@ API keys, connector headers and the ChatGPT sign-in are sealed with AES-256-GCM 
 
 ## Operational Boundaries
 
-* Until a model is registered, enabled and has passed a credential test (or, for the chat page only, an engine has passed its Test), the chat page and the chart panel render a setup screen instead of a composer. A status call that cannot be answered is read as not configured.
+* Until a model is registered, enabled and has passed a credential test (or an engine has passed its Test), the chat page and the chart panel render a setup screen instead of a composer. A status call that cannot be answered is read as not configured.
 * The `agno` and `litellm` packages are required. They are pinned dependencies, so a standard `uv sync` install has them.
 * Model and provider availability, context windows, pricing and vision or reasoning support are whatever the installed LiteLLM build reports. The catalogue is advisory: a model missing from it can still be added by hand, and the model test on the configuration page is what answers for a particular account.
 * The agent sees the same market data your broker gives the rest of the platform. Historical range, live fields and depth levels depend on the active broker and account entitlement.
@@ -145,7 +156,7 @@ API keys, connector headers and the ChatGPT sign-in are sealed with AES-256-GCM 
 * [Agent Configuration](configuration.md) covers Agent settings: registering a model, storing a key, the trading switch, reasoning effort and web search.
 * [Bots](bots.md) covers making a bot, the panel, a new bot setting itself up, archive, export and import, and the Journal tab.
 * [Chat Apps](chat-apps.md) covers talking to your bots from Telegram and WhatsApp.
-* [Routines and Automations](routines.md) covers tasks on a schedule, from a webhook or on an order event, run as AI, as your own Python code, or as a free check that wakes the AI, the Automations page where you manage them, the daily limit on AI runs, the Inbox, and bot reports on Telegram, WhatsApp, Slack and Discord.
+* [Routines and Automations](routines.md) covers tasks on a schedule, from a webhook or on an order event, run as AI, as your own Python code, or as a free check that wakes the AI, the Automations page where you manage them, the daily limit on AI runs, where results go and how background runs take turns, and the Inbox of what needs you, with its alerts on Telegram, WhatsApp, Slack and Discord.
 * [Watches and Check-backs](watches.md) covers a bot coming back at a time, at a price or when an order ends.
 * [Connectors](connectors.md) covers the bundled NSE data and adding an MCP server of your own.
 * [Voice Agent](voice.md) covers Vega: the microphone on `/agent`, what speaks and what thinks, spoken orders and what an open session costs.

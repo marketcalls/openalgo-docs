@@ -10,7 +10,7 @@ The terminal fills the viewport without the application navbar. Its toolbar keep
 
 One toolbar serves the grid. Click a chart or choose **Layout > Selected chart**; its border marks the chart receiving symbol, interval, study, comparison and drawing changes.
 
-The right rail opens Watchlist, Option chain, Objects, Alerts, Data window, Scripts, Backtest, Strategies and Assistant. The strip above the order dock offers preset ranges, **Go to**, market/session status, clock/timezone and scale controls. Data window reads the bar and study values under the crosshair.
+The right rail opens Watchlist, Option chain, Objects, Alerts, Data window, Scripts, Backtest, Strategies and Agent. Agent is the [agent panel](agent/README.md#the-agent-beside-the-chart): the built-in bot on its default model, reading and marking up this chart. The strip above the order dock offers preset ranges, **Go to**, market/session status, clock/timezone and scale controls. Data window reads the bar and study values under the crosshair.
 
 ## Layouts and State
 
