@@ -47,6 +47,10 @@ Order alerts are sent by OpenAlgo itself, not through this API. An order alert r
 
 A failed or rejected order never raises an alert. The Flow Telegram node also checks that the bot is running.
 
+## OpenAlgo Update Alerts
+
+When a newer OpenAlgo release is out, the **OpenAlgo updates** group on `/alerts` sends one Telegram message about it: the new version and the one you run, the first points of the release notes, the steps to update your kind of install, and links to the release notes and the upgrade guide. It goes to the Telegram account linked to the admin user, while the bot is running, once per release; a restart does not send it again. Untick the group on `/alerts` to stop these messages, or turn the check off with `OPENALGO_UPDATE_CHECK = 'False'` in `.env`. See [Upgrade](../../../getting-started/upgrade.md).
+
 ## Bot-Running Gate On Notify
 
 `/telegram/notify` is refused with HTTP 409 and `Telegram bot is stopped. Start the bot to send notifications.` while the bot is stopped, so stopping the bot stops strategy messages as well as order alerts. The `/alerts` switch and event groups do not apply to `notify`; they govern order alerts only. The test-message and broadcast buttons on the `/telegram` page stay available while the bot is stopped.

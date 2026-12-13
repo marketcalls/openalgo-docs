@@ -12,6 +12,18 @@ Follow the steps for **your installation method**. The procedure differs dependi
 
 ***
 
+### Knowing when an update is out
+
+OpenAlgo looks for a newer release on GitHub when it starts and every 12 hours after. When one is out:
+
+* The dashboard header shows a badge such as **v2.0.4.3 available** (**Update** on phones, an arrow icon on mid-size screens). It opens a panel with the release name and date, the first points of the release notes, the steps to update your kind of install (Docker, Podman or Kubernetes, Termux, an Ubuntu server, a git checkout or a downloaded copy), and links to the release notes and this page. **Not now** hides it until the next release.
+* Telegram and WhatsApp send one message about it, through the **OpenAlgo updates** group on the **Alerts** page (`/alerts`). It is sent once per release, also across restarts, to the admin user: Telegram to its linked account while the bot runs, WhatsApp to the paired device when the admin is its owner. Slack and Discord get it too when the group is ticked there.
+* The log names the new release once each time OpenAlgo starts.
+
+The check sends nothing about your install, and OpenAlgo never downloads or installs anything itself: you update with the steps below. To turn it off, set `OPENALGO_UPDATE_CHECK = 'False'` in `.env` and restart; no request is made then. A `.env` without the line keeps the check on, and the update scripts list it as a new variable you may copy across. OpenAlgo Desktop has updates of its own and does not run this check.
+
+***
+
 ### Option 1: Ubuntu Server (installed via install.sh)
 
 Your installation lives at `/var/python/openalgo` and runs as the systemd service `openalgo`. Use the bundled update script, it performs the entire upgrade safely in one command:
@@ -411,6 +423,8 @@ uv run migrate_all.py
 The Strategy RMS migration is required on releases that include it. It creates the `sm_` strategy tables on an older installation and adds compatible nullable columns/indexes to an earlier Strategy RMS schema. Existing rows are retained; unknown historical values are not invented. If this required migration fails, the runner exits non-zero: do not start the updated application until the failure is resolved.
 
 **Upgrading to 2.0.3.7 or later** adds two migrations. Device sign-in (`migrate_device_auth.py`) is required: it creates the device sign-in tables, among them the one that keeps the **Admin**, **Device sign-in** settings. Chart sync (`migrate_chart_sync.py`) is optional, because OpenAlgo creates its tables at startup; a failure there never stops the upgrade. OpenAlgo also creates the device sign-in tables when it starts. Nothing is added to `.env`: device sign-in is **off** after the upgrade until you turn it on in **Admin**, **Device sign-in**. See [Turn On Device Sign-in](../new-features/device-sign-in/turn-on-device-sign-in.md).
+
+**Upgrading to 2.0.4.3 or later** adds `migrate_alert_openalgo_updates.py`, which is optional. It ticks the new **OpenAlgo updates** alert group once on every alert channel that is switched on and whose groups were saved on the **Alerts** page before the group existed, so an existing install hears about releases too. A channel that is off is left alone, a channel saved since keeps your choice, and a group you untick afterwards stays unticked: each channel offered the group is recorded in a new `alert_channel_offers` table, which OpenAlgo also creates at startup. A new install has nothing to change. To see what it would change first, run `uv run upgrade/migrate_alert_openalgo_updates.py --status`.
 
 #### 5. Start OpenAlgo
 

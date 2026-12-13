@@ -155,6 +155,16 @@ BROKER_KEEPALIVE_INTERVAL = '20'          # seconds, keep below 30
 BROKER_KEEPALIVE_WINDOW = '09:00-23:30'   # IST window
 ```
 
+### Update Check
+
+```bash
+# Look for a newer OpenAlgo release on GitHub at start and every 12 hours
+# 'False' turns it off and no request is made; a missing value means 'True'
+OPENALGO_UPDATE_CHECK = 'True'
+```
+
+When a newer release is out, the dashboard header shows it with the update steps for the install, the log names it once after each start, and the alert channels send one message per release in the **OpenAlgo updates** group. The request sends nothing about the install, and nothing is downloaded or installed. See [Upgrade](../../getting-started/upgrade.md).
+
 ### Ngrok Configuration
 
 ```bash

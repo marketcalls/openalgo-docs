@@ -10,6 +10,11 @@ orders). Which of those reach Discord is chosen on the **Alerts** page
 (`/alerts`), next to Telegram, WhatsApp and Slack. An order that fails on its
 own is never sent as an alert.
 
+When a newer OpenAlgo release is out, the **OpenAlgo updates** group on the
+same page sends one message about it, once per release, with the steps to
+update your kind of install and links to the release notes and the
+[upgrade guide](../../../getting-started/upgrade.md).
+
 ## Set up Discord
 
 1. Open the settings of the channel the alerts should go to (**Edit Channel**).

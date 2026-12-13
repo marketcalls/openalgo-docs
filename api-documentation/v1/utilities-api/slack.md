@@ -10,6 +10,11 @@ orders). Which of those reach Slack is chosen on the **Alerts** page
 (`/alerts`), next to Telegram, WhatsApp and Discord. An order that fails on its
 own is never sent as an alert.
 
+When a newer OpenAlgo release is out, the **OpenAlgo updates** group on the
+same page sends one message about it, once per release, with the steps to
+update your kind of install and links to the release notes and the
+[upgrade guide](../../../getting-started/upgrade.md).
+
 ## Set up Slack
 
 1. Open api.slack.com/apps and create an app for your workspace ("From scratch").

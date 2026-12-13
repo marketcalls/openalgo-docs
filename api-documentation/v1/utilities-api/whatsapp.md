@@ -158,6 +158,12 @@ parameter.
   queued for later.
 - The WhatsApp switch and event groups on the **Alerts** page (`/alerts`)
   govern automatic order alerts only. They do not apply to this endpoint.
+- When a newer OpenAlgo release is out, the **OpenAlgo updates** group on
+  `/alerts` sends one WhatsApp message about it, with the steps to update
+  your kind of install, to the paired device when the admin user is its
+  owner. It is sent once per release; a restart does not send it again.
+  Untick the group to stop it, or turn the check off with
+  `OPENALGO_UPDATE_CHECK = 'False'` in `.env`. See [Upgrade](../../../getting-started/upgrade.md).
 - Image / document paths are read from the OpenAlgo server's filesystem,
   not uploaded by the API call. Place files in a server-readable location
   first.
