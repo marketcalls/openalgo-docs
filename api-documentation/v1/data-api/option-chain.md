@@ -53,6 +53,7 @@ curl -X POST http://127.0.0.1:5000/api/v1/optionchain \
   "quotes_included": true,
   "greeks_included": false,
   "forward_price": null,
+  "forward_source": null,
   "chain": [
     {
       "strike": 26100.0,
@@ -191,7 +192,8 @@ Broker adapters may use an optimized option-chain call; otherwise the service re
 | atm_strike | number | At-the-money strike price |
 | quotes_included | boolean | Whether live quotes were attached to the legs |
 | greeks_included | boolean | Whether Greeks were attached, that is `with_greeks` was true and quotes were available |
-| forward_price | number | Forward price used for the Greeks, or `null` when Greeks were not computed |
+| forward_price | number \| null | Forward price used for the Greeks, or `null` when Greeks were not computed |
+| forward_source | string \| null | Where `forward_price` came from: `atm_pair` (the ATM call and put, which agree with the underlying or with most of the strikes around them), `atm_pair_unconfirmed` (the ATM call and put, away from the underlying with too few priced strikes around them to confirm or outvote them), `strikes_around_atm` (most of the strikes around the ATM pair agree with one another and not with it, or it has no price, and their median is used) or `underlying` (the ATM call or put has no price and the strikes around them give no forward the underlying LTP supports, so the underlying LTP is used). `null` when Greeks were not requested |
 | chain | array | Array of strike data |
 
 ### Chain Array Fields
@@ -221,13 +223,27 @@ Broker adapters may use an optimized option-chain call; otherwise the service re
 | oi | number | Open interest |
 | lotsize | number | Lot size |
 | tick_size | number | Tick size |
-| implied_volatility | number | Only when `with_greeks` is true |
+| implied_volatility | number \| null | Only when `with_greeks` is true; null on a leg whose IV is not reported (see `greeks_note`) |
 | delta | number | Only when `with_greeks` is true |
 | gamma | number | Only when `with_greeks` is true |
 | theta | number | Only when `with_greeks` is true |
 | vega | number | Only when `with_greeks` is true |
+| greeks_note | string | On a leg whose IV is not reported: its price needs more than 500 percent volatility with under a day to expiry (a last trade from earlier), or no volatility gives it. `implied_volatility` is then null and the Greeks are those of a leg worth its intrinsic value: delta 1 or -1 in the money, 0 out of it, gamma, theta and vega 0 |
 
 There is no `rho` on chain legs. Use [Option Greeks](./optiongreeks.md) for a single contract when you need it.
+
+## Greeks
+
+Greeks are priced with the Black-76 model, which is the correct model for options on futures and forwards and therefore for Indian F&O. They are computed from the quotes the request has already fetched, so `with_greeks` adds **no extra broker calls**: the whole ladder is solved in a single vectorized pass.
+
+- **Priced off the forward, not spot.** The forward comes from the ATM call and put via put-call parity (`forward = strike + call - put`). When the ATM legs are unpriced, two or more of the pairs around the ATM strike that agree with one another within 2%, and are most of those priced, give their median instead, provided it sits no more than 2% below the underlying LTP or 2% plus carry above it: an untraded ATM leg marks a thin chain, where the strikes around it may all hold an old price. Failing that the underlying LTP is used. Indian index futures trade at a premium to spot, so pricing against spot would bias every delta.
+- **The ATM pair is checked before it is used, and replaced only on evidence that it is wrong.** A forward no more than 2% below the underlying LTP, or 2% plus 10% a year of carry for the time left to expiry above it, is used as it is. Interest only lifts a forward, so no carry is allowed below the underlying. One further away is a far expiry's carry, an MCX month quoted beside another month's future, or a stale or wrong price in the pair, so the priced pairs of the two strikes either side are asked. When most of the priced pairs in that window, the ATM pair counted, agree with one another within 2% and not with the ATM pair, their median is the forward. Anything short of that, a lone ATM pair or a tie included, leaves the ATM pair as the forward: too little to judge it by is never a reason to replace it. `forward_source` says which of these happened.
+- **What the check does not catch.** A wrong ATM price that moves the forward by less than the allowance (2% below the underlying, 2% plus carry above it) is used as before. Two days from expiry 2% of the underlying is more than twice an index's ATM straddle, so a stale ATM leg inside it still moves every Greek. An ATM pair with too few priced strikes around it is used unconfirmed, and the check reads last traded prices, so strikes that all last traded before a large move can outvote a fresh ATM pair the underlying does not vouch for.
+- **Units match `/api/v1/optiongreeks`.** Vega is per 1% change in volatility and theta is per calendar day, so no conversion is needed.
+- **Time to expiry** is the real time left to the exchange cut-off: 15:30 IST for NFO and BFO, 12:30 for CDS, the close of that day's session in the market calendar for MCX and NCO, 17:30 for CRYPTO (21:30 for XAUT). `expiry_ts` exposes that instant so a client can compute its own time to expiry without re-deriving the policy. For NFO and BFO the cut-off is when the settlement price of an expiring contract is fixed, for index and stock options alike; a stock option trades on to 15:45 on its expiry day with no time value left.
+- **From the cut-off to the close of that day's session** the legs carry no `implied_volatility`, zero `gamma`, `theta` and `vega`, and a `delta` of 1 (call) or -1 (put) for an in-the-money leg that is settled by delivery (a stock option) and 0 for every other leg. In or out of the money is judged against `forward_price`, because the exchange's settlement price is not available to the server. After the session has closed the chain has expired and its legs carry no Greeks. See [OptionGreeks](optiongreeks.md).
+- **Legs with no time value**, priced at or below intrinsic, return `implied_volatility: 0` with a delta of `1` or `-1` and the remaining Greeks `0`, rather than an error. An out-of-the-money leg whose volatility will not converge returns a delta of `0`.
+- **`interest_rate` defaults to 0.** Set it explicitly if you want discounting applied.
 
 ## Notes
 
