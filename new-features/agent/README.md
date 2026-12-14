@@ -129,6 +129,7 @@ API keys, connector headers and the ChatGPT sign-in are sealed with AES-256-GCM 
 * Asking for something a switch of yours keeps off, such as an order with trading off, gets a card that names the switch and where it is, with a button to that settings page. The agent never turns a switch on itself.
 * With **Show token usage in chats** on (off by default), each turn reports its token usage and its cost. A model with no published price renders a dash rather than `$0.00`, because unknown is not zero. A turn that ran on a ChatGPT plan reports tokens and reads "included in your ChatGPT plan", because plan quota was consumed rather than nothing being spent.
 * A new chat starts on the model you last picked when no API model is the default, and a chat keeps the model it first answered on.
+* The ring beside Send shows how full the model's context is, and holds Compact context and Start fresh; the microphone beside it takes dictation (see [Context, Compact and Start Fresh](#context-compact-and-start-fresh)).
 
 [Agent by Example](examples.md) covers all of this with what each control actually does.
 
@@ -188,6 +189,46 @@ A chat shows what the bot is doing while it works, then its answer, in the Agent
 * **What the bot says around a step stands apart.** The sentence a bot wrote before a step and its reply after it read as two messages, while it answers and after a reload.
 * **Times in the chat.** A line such as "Today 3:19 PM" shows above the first message of a chat, at the first message of each new day and after 15 quiet minutes, in IST. Hover over any message, or press and hold it on a phone, for its exact time to the second.
 * **Your messages in the bot's colour.** Your own messages wear a shade of the colour of the bot you are talking to, with the text dark or white so it stays easy to read. Turn **Your messages in the bot's colour** off in **Behaviour and limits** for the theme's colour.
+
+## Context, Compact and Start Fresh
+
+Beside Send in the message box, in the Agent chat and in the agent panel on `/trading`, a small ring shows how full the model's context is: how much of what the model can read at once this chat now takes. It works the same on API models, Claude Code and Codex.
+
+* **The ring** fills as the chat grows, changes colour from 50% as a warning and again from 80%. Click it for its popover: "Context: 42% used", with the tokens used out of the model's real window, such as "52.1K of 128K tokens". When a model's window is not known, it shows the tokens and says "This model's context window is not known, so there is no share." Claude Code and Codex report their window once they have answered in the chat. After you pick another model, the ring reads the same tokens against that model's window. Right after a summary or a fresh start the ring is empty until the next answer measures again.
+* **`/context`**, typed alone in the box, opens the popover. It is not sent to the bot.
+* When Compact context or Start fresh cannot be done, the popover opens and says why.
+
+### Compact Context
+
+**Compact context** in the popover, or `/compact` typed alone, "Summarizes older messages into a short note. The whole conversation stays here." The chat shows an "Earlier context summarized" line, and the bot goes on from the summary and the latest messages. On Claude Code and Codex the engine condenses its own session, and the line reads "Chat condensed into a summary". A long chat on an API model is also condensed on its own, after the answer that takes the ring to 80%. Only the bare word is a command: `/compact keep the order ids` is sent to the bot as you typed it.
+
+It is refused, with the reason, in a chat that is still short ("There is nothing to summarize yet: this chat is still short."), while an order waits for your approval ("Answer the order waiting for your approval first, then summarize."), on Claude Code or Codex before they have answered in the chat, and while a summary is already being written ("A summary of this chat is already being written. Try again in a moment.").
+
+### Start Fresh
+
+**Start fresh** in the popover, or **Ctrl+Shift+K** in the message box (Cmd+Shift+K on a Mac), keeps the chat but gives the bot a clean slate. A "Fresh start" line appears, "Messages above this line aren't sent to the bot", and from then on:
+
+* **The bot no longer reads anything above the line**: not the messages, not an earlier summary, and not the routine reports written above it. This holds even when the next answer is stopped or fails, and for a backup model too.
+* **Nothing is deleted.** You can still scroll up and read everything, and the bot's memory and learned skills stay.
+* **Every model kind starts a new session**: API models, Claude Code and Codex alike.
+
+The shortcut belongs to the message box: elsewhere on the page Ctrl+Shift+K stays the browser's.
+
+Start fresh waits, and the popover says why, when:
+
+* **An answer is running or about to start**, a message on its way from another tab, Telegram, WhatsApp or a check-back included: "Stop the answer first, then start fresh."
+* **An answer you just stopped is still being saved.** Start fresh waits up to 10 seconds for it, then says "The answer you stopped is still being saved. Start fresh in a moment."
+* **An order of this chat waits for your approval**, on its card or in the Inbox, whatever was answered since: "Answer the order waiting for your approval first, then start fresh." An approval answered later never brings back what was above the line.
+* **A summary is being written**, by the model or by Claude Code or Codex: "A summary of this chat is being written. Start fresh once it is done."
+* **There is nothing to start fresh from**: "There is nothing to start fresh from: this chat is still empty.", or "This chat already starts fresh here." when the newest thing in the chat is already a fresh start.
+
+**Undo** on the "Fresh start" line puts the chat back as it was, with everything above the line read again. It is there while the line is the newest thing in the chat. Once you send a message after it, or after OpenAlgo restarts, it can no longer be undone ("This fresh start can no longer be undone: a message came after it."). Like Start fresh, it waits while an answer runs or a message is on its way ("Stop the answer first, then undo the fresh start.") and while a summary is being written ("A summary of this chat is being written. Undo once it is done.").
+
+### Dictation
+
+The microphone in the message box, "Dictate into the message", writes what you say into the box, after what is already there. It never sends: read it, then press Enter. It works while the bot answers, so a dictated message steers or queues like a typed one. Pressing a key in the box (Shift, Ctrl, Alt or Cmd on their own aside) or sending stops it at once, and nothing heard after that is written; while it listens, the button reads "Stop dictating".
+
+Dictation uses the browser's own speech recognition. Chrome, Edge and Safari have it; in other browsers the microphone is off and says "This browser cannot take dictation. Chrome, Edge and Safari can." If the browser was not allowed to use the microphone, allow it in the site settings, then try again.
 
 ## What It Is Not
 
