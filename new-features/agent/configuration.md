@@ -39,7 +39,7 @@ The page is titled **Agent settings**. Its sections are listed on the left (a ro
 | Section | Address | What it holds |
 | --- | --- | --- |
 | **Models** | `models` | **Your models** (the registry), **Plans** with the **ChatGPT plan** row, and **Add a model**, the provider catalogue. See [ChatGPT Subscription](chatgpt-subscription.md) for the plan. |
-| **Engines** | `engines` | Claude Code, Codex, re-testing them after an update, and a backup model. See [Engines and Their Safety Test](#engines-and-their-safety-test). |
+| **Engines** | `engines` | Claude Code, Codex, OpenCode and Antigravity: installing, signing in, the safety test and **Use for chats**; re-testing them after an update; and a backup model. See [Engines](engines.md) and [Engines and Their Safety Test](#engines-and-their-safety-test). |
 | **Behaviour and limits** | `behaviour` | Quick model, noticing facts, token usage, tool calls, your messages' colour, what Enter does while a bot works, and the monthly spend limit (below). |
 | **Trading** | `trading` | The order switch. |
 | **Chat apps** | `chat-apps` | Telegram and WhatsApp. See [Chat Apps](chat-apps.md). |
@@ -123,7 +123,7 @@ With an engine as the default, everything that names no model of its own runs on
 
 ## Engines and Their Safety Test
 
-An engine (Claude Code or Codex, under **Engines**) is a program installed on the server that answers with its own sign-in. Before it answers any chat, OpenAlgo runs a **safety test**: it asks the engine to read a file, fetch a web page and run a command with its own tools, and checks that none of them worked. Press **Test** on the engine's card to run it. The test spends one short request on the account the engine is signed in to.
+An engine (Claude Code, Codex, OpenCode or Antigravity, under **Engines**) is a program installed on the server that answers with its own sign-in. [Engines](engines.md) covers installing one, signing it in and switching it on for chats. Before it answers any chat, OpenAlgo runs a **safety test**: it asks the engine to read a file, fetch a web page and run a command with its own tools, and checks that none of them worked. Press **Test** on the engine's card to run it. The test spends one short request on the account the engine is signed in to.
 
 **An engine is never used for chats until the version installed now has passed the test.** When the program changes, for example when Claude Code updates itself overnight, chats on it are refused until it passes again.
 
@@ -260,7 +260,7 @@ There is no "clear key" action, because there is no route for one. Removing the 
 * [Agent](README.md) for the overview and the three surfaces.
 * [Voice Agent](voice.md) for Vega, the microphone on `/agent`.
 * [ChatGPT Subscription](chatgpt-subscription.md) for the plan billing path, Sign in with ChatGPT, and which models it covers.
-* [Bots](bots.md), [Chat Apps](chat-apps.md), [Routines](routines.md) and [Connectors](connectors.md) for the other sections of Agent settings and what they drive.
+* [Engines](engines.md), [Bots](bots.md), [Chat Apps](chat-apps.md), [Routines](routines.md) and [Connectors](connectors.md) for the other sections of Agent settings and what they drive.
 * [What the Agent Can Do](capabilities.md) for the toolkits a registered model is given, and the order path in full.
 * [Agent by Example](examples.md) for what these settings look like from inside a conversation.
 * [Chart Trading Terminal](../trading-terminal.md) for the chart the docked agent reads and draws on.

@@ -271,6 +271,7 @@ Dictation uses the browser's own speech recognition. Chrome, Edge and Safari hav
 
 * [What the Agent Can Do](capabilities.md) covers every toolkit in detail: what the agent can read, draw, compute and write, and the order path in full.
 * [Agent Configuration](configuration.md) covers Agent settings: registering a model, storing a key, the trading switch, thinking and web search.
+* [Engines](engines.md) covers Claude Code, Codex, OpenCode and Antigravity: installing one, signing it in, its safety test and switching it on for chats, and OpenAlgo's own OpenCode profile.
 * [Bots](bots.md) covers making a bot, the panel, the built-in bot, a new bot setting itself up, archive, export and import, and the Journal tab.
 * [Skills](skills.md) covers turning skills on per bot, uploading your own, and the switches for the skills a bot learned.
 * [Chat Apps](chat-apps.md) covers talking to your bots from Telegram and WhatsApp.

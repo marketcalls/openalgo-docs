@@ -11,6 +11,7 @@
   * [Agent](new-features/agent/README.md)
     * [What the Agent Can Do](new-features/agent/capabilities.md)
     * [Agent Configuration](new-features/agent/configuration.md)
+    * [Engines](new-features/agent/engines.md)
     * [Bots](new-features/agent/bots.md)
     * [Skills](new-features/agent/skills.md)
     * [Chat Apps: Telegram and WhatsApp](new-features/agent/chat-apps.md)
