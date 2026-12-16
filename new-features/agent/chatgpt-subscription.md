@@ -69,7 +69,9 @@ Below them are **Disconnect** and a **Manage usage** link to your ChatGPT settin
 
 ## Adding a Plan Model
 
-Connecting the plan does not register a model. Do that from the same page:
+Connecting the plan adds no model by itself. Once you are signed in, the **ChatGPT plan** is an AI in the chat's [model menu](README.md#the-model-menu), under **Cloud**: choose **AI**, then **ChatGPT plan**, then one of its models. A model you have not used yet is added when you pick it, so the quickest path never leaves the chat.
+
+You can also add one from Agent settings, Models:
 
 1. Scroll to **Add a model**, under **Plans**. The ChatGPT provider is not one of the pinned cards, so use the provider search box or **Show more providers** to find the card named **ChatGPT**. It carries a `runs on your plan` badge instead of the key badges the other providers show.
 2. Open it. A notice at the top reads "These bill to your plan, not to API credits", and repeats that most of these models also exist under OpenAI with the same name and a per-token price.
@@ -83,14 +85,14 @@ Once a plan model is registered, the billing path is labelled everywhere the mod
 
 * In the models table, a `ChatGPT plan` badge sits next to the model id, and the Key column reads the plan fingerprint with "your ChatGPT plan sign-in" under it. Before a plan is connected it reads "No plan connected yet" instead.
 * In the model button (in the chat header, or in the composer on a phone), the word `on plan` appears next to the model name.
-* In the model menu, plan models sit under their own provider, **ChatGPT plan**, with the note "On your ChatGPT plan, not API credits."
+* In the model menu, plan models sit under their own AI, **ChatGPT plan**, in the **Cloud** group, apart from OpenAI's API models under **API keys**.
 * When **Show token usage in chats** is on (Agent settings, **Behaviour and limits**; it is off by default), the usage line under an answer reports tokens as usual and then, in place of a price, the words `included in your ChatGPT plan`. Not `$0.00`, which would claim the turn was free, and not the dash used for a model whose price is unknown. A conversation held entirely on the plan says so instead of showing a running total.
 
 A plan model can also answer in the chart panel on [`/trading`](../trading-terminal.md): pick it in the panel's own model menu, or make it the default.
 
 ## Which Models the Plan Serves
 
-Once you are signed in, the ChatGPT provider card lists the models OpenAI offers your account, read from OpenAI and refreshed every five minutes, so a new model appears without an OpenAlgo update. With no sign-in, or when OpenAI's list cannot be read, the card shows OpenAlgo's own list instead and says so.
+Once you are signed in, the ChatGPT provider card lists the models OpenAI offers your account, read from OpenAI and refreshed every five minutes, so a new model appears without an OpenAlgo update. The model menu's **ChatGPT plan** lists the same models, those that can call tools. With no sign-in, or when OpenAI's list cannot be read, the card shows OpenAlgo's own list instead and says so.
 
 Treat the list as advisory. Which models a particular plan may use is between you and OpenAI, and a Plus plan need not match a Pro one. The **Test** button on the model row is what answers for your account.
 

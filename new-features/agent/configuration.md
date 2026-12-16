@@ -1,6 +1,6 @@
 # Agent Configuration
 
-The agent ships with nothing configured. Before it can answer a question you have to register at least one model, give it a credential, and test that credential. All of that happens on one page, **Agent settings** at `/agent/config`, and every value it holds lives in your own OpenAlgo database.
+The agent ships with nothing configured. Before it can answer a question you have to register at least one model, give it a credential, and test that credential, or turn on an engine that has passed its safety test. All of that happens on one page, **Agent settings** at `/agent/config`, and every value it holds lives in your own OpenAlgo database. Once one model works, the rest of each connected AI's models are a pick away in the chat's [model menu](README.md#the-model-menu).
 
 ## Nothing Belongs in .env
 
@@ -28,7 +28,7 @@ Open `/agent` on a fresh install and you get a setup screen rather than a compos
 
 The chart agent on `/trading` shows the same gate in a narrower form. Both read one status query, so they always agree.
 
-The gate is not decoration on top of a working chat. "Configured" has an exact meaning: one model that is **enabled**, holds the **default**, and whose **last credential test passed**. The chat page and the chart panel also open for an engine (Claude Code or Codex, in **Engines**) that is set up and has passed its Test. Until that is true every chat route on the server answers `409` rather than opening a stream, so the setup screen is describing a refusal that is really there. A status call that cannot be answered at all is read as unconfigured, never as an error.
+The gate is not decoration on top of a working chat. "Configured" has an exact meaning: one model that is **enabled**, holds the **default**, and whose **last credential test passed**. The chat page and the chart panel also open for an engine (Claude Code, Codex, OpenCode or Antigravity, in **Engines**) that has passed its safety test and is switched on for chats: switching it on adds its default model when it has none, and that model holds the default. Until that is true every chat route on the server answers `409` rather than opening a stream, so the setup screen is describing a refusal that is really there. A status call that cannot be answered at all is read as unconfigured, never as an error.
 
 Two further conditions are checked on the server rather than on this page, and each has its own refusal so you are not left guessing which one bit. The `agno` package has to be installed, which a standard `uv sync` handles. And **your OpenAlgo API key has to exist**: generate one at `/apikey`. That is the platform's own key, nothing to do with a model provider, and it is what the agent's tools resolve your user, broker and auth token through. Without it a chat request comes back with "This deployment has no OpenAlgo API key. Generate one at /apikey so the agent's tools can reach the platform." A model can be registered, tested and default and the agent still answer nothing until that key is there.
 
@@ -76,7 +76,7 @@ The Add a model dialog asks for at most six things.
 
 * **Provider kind.** A closed list of five: OpenAI, Anthropic, "Ollama, on your own machine", "OpenAI-compatible endpoint", and "Any other provider, through LiteLLM". The catalogue prefills this.
 * **Model name.** Exactly as the provider publishes it. For the LiteLLM kind, include the provider prefix, for example `groq/llama-3.3-70b-versatile`; for the others the bare name is right.
-* **Display name.** What the chat picker shows. Suggested from the model name, editable, and optional: left blank, the model name is used.
+* **Display name.** What the model menu shows. Suggested from the model name, editable, and optional: left blank, the model name is used.
 * **Base URL.** Shown only for Ollama and OpenAI-compatible. It must start with `http://` or `https://`, must not carry a username or password, and cannot be a cloud metadata address.
 * **API key.** Shown only for the kinds that authenticate with one. Pasted once, stored encrypted, never shown again.
 * **Key applies to.** Either **Every model of this provider** or **This model only**. Provider scope is the default and is what lets one pasted OpenAI key serve every GPT model you register: add a second model of the same provider and the key field can be left blank, and the dialog says so. Model scope is the override for a second account with the same provider, and it wins over the shared key.
@@ -98,7 +98,7 @@ Anything that only checks configuration, such as an OpenAI-compatible model regi
 
 The registry table gives every model an **Enabled** switch and a **Default** radio.
 
-Enabled decides whether a model is offered anywhere. The model picker lists every enabled row; a disabled one appears in neither the picker nor the default column.
+Enabled decides whether a model is offered anywhere. The chat's model menu lists every enabled row under its AI, beside the AI's other models; a disabled one appears in neither the menu nor the default column. If the only model is switched off, the chat says to switch it back on in Agent settings, Models.
 
 Exactly one model carries the default, and the server enforces it in a single transaction so there is never a moment with two. The default is what a request that names no model resolves to. A row that cannot hold it has its radio disabled with the reason in the tooltip, and the server refuses the promotion as well, so the two agree:
 
@@ -113,7 +113,7 @@ Removing a model warns you when it is the only one, in which case `/agent` goes 
 
 ### An Engine as the Default
 
-Claude Code or Codex can hold the default too. An engine row's **Default** radio works once the row is enabled and its Test has passed for the program installed now. Choosing it runs the engine's check again before anything is saved: if the program updated itself since its safety test, is switched off for chats or is signed out, the server refuses with the reason, such as "Claude Code changed since its safety test. Run Test again in Agent settings.", and the default stays where it was.
+An engine can hold the default too. An engine row's **Default** radio works once the row is enabled and its Test has passed for the program installed now. Choosing it runs the engine's check again before anything is saved: if the program updated itself since its safety test, is switched off for chats or is signed out, the server refuses with the reason, such as "Claude Code changed since its safety test. Run Test again in Agent settings.", and the default stays where it was.
 
 With an engine as the default, everything that names no model of its own runs on it, exactly as a chat you start on that engine does, with its safety rules and approvals: a new Agent chat, a new chat in the agent panel on `/trading`, a Telegram or WhatsApp message, a routine run, a check-back and a watch. A chat that names an API model still answers on that model.
 
@@ -183,11 +183,11 @@ This switch is the master. Below it, each [bot](bots.md) has its own **May place
 
 The risk limits themselves are settings in the same database, and this page has no panel for them yet.
 
-## Reasoning Effort
+## Thinking
 
-Reasoning effort is chosen per chat, in the **Reasoning** row of the model picker (in the chat header, or in the composer on a phone). Four options:
+How hard a model thinks is chosen per chat, in the **Thinking** row of the [model menu](README.md#the-model-menu) (in the chat header, or in the composer on a phone). Four options:
 
-| Option | What the picker says |
+| Option | What the menu says |
 | --- | --- |
 | Auto | The model's own setting |
 | Low | Fastest answers |
@@ -196,9 +196,9 @@ Reasoning effort is chosen per chat, in the **Reasoning** row of the model picke
 
 **Auto** sends no override at all and leaves the model row's own configured effort in place. That row's effort is set in the registry table: each model that reasons has a Reasoning control in its Capabilities cell, "How hard this model thinks in a chat whose reasoning is left on Auto". A [bot](bots.md) can carry its own reasoning setting too.
 
-GPT-4 and GPT-4o take no reasoning effort, and the server refuses to send one for them whatever is asked. Pick such a model and the Reasoning row says "Not offered by" the model rather than offering a control that would silently do nothing.
+GPT-4 and GPT-4o take no reasoning effort, and the server refuses to send one for them whatever is asked. Pick such a model and the Thinking row says "Not offered by" the model rather than offering a control that would silently do nothing.
 
-Whether a model reasons is resolved against LiteLLM's own capability table, not against a checkbox. The **Supports reasoning** toggle in the edit dialog only fills in for a model LiteLLM has never heard of, such as one served by a local endpoint. That is why the picker and the run never disagree.
+Whether a model reasons is resolved against LiteLLM's own capability table, not against a checkbox. The **Supports reasoning** toggle in the edit dialog only fills in for a model LiteLLM has never heard of, such as one served by a local endpoint. That is why the menu and the run never disagree.
 
 In the registry table, the Capabilities column shows that Reasoning control for a model that reasons, plus **Vision** and **Tools unreliable** where they apply, and reads **Text and tools** for a model that has none of them.
 

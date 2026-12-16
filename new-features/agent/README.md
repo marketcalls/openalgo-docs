@@ -10,7 +10,7 @@ It runs on your server. The models it talks to are the ones you register, the ke
 
 `/trading` carries the default agent as a docked panel beside the chart. Open it from the right rail of the charting terminal, where it is the last button, labelled **Agent**. The same button closes it again, and so does Escape, as long as the cursor is not in a text box and nothing else is open for Escape to dismiss first. The panel is dragged wider or narrower from its inner edge, and both that width and which panel was last open are remembered for your next visit.
 
-The panel is the built-in bot: its header shows the bot's look and name (a green hexagon named OpenAlgo until you change them) and opens the bot's panel over the column, and it answers on the bot's own model, or on the default model while it has none, Claude Code and Codex included. It has the same skills, memory, connectors, settings and safety as that bot's chats on `/agent`, and every feature of the chat works in it: cards on real data, live quotes, payoff and straddle charts, web search, questions with answer buttons, saves, routines, watches and check-backs. Its model picker is the Agent page's, engines included. See [The Agent Beside the Chart](#the-agent-beside-the-chart).
+The panel is the built-in bot: its header shows the bot's look and name (a green hexagon named OpenAlgo until you change them) and opens the bot's panel over the column, and it answers on the bot's own model, or on the default model while it has none, engines included. It has the same skills, memory, connectors, settings and safety as that bot's chats on `/agent`, and every feature of the chat works in it: cards on real data, live quotes, payoff and straddle charts, web search, questions with answer buttons, saves, routines, watches and check-backs. Its model menu is the Agent page's, engines included. See [The Agent Beside the Chart](#the-agent-beside-the-chart).
 
 The panel reads the symbol, interval and bars of the focused pane at the moment you press send, so a question about "this chart" is a question about what is on screen rather than about whatever was loaded when the panel opened. In a multi-chart layout it follows the focused pane. It can draw levels, trendlines and zones back onto that chart, and it can be handed a screenshot of the chart itself. Four starter chips fill the composer rather than sending: Analyse this chart, Draw demand and supply, Candlestick patterns, and Read my drawings.
 
@@ -43,7 +43,7 @@ A fresh install answers nothing until four things are true, and the chat page an
 
 "Configured" has exactly that meaning on the server too: one model that is enabled, holds the default, and last tested successfully. Until then every chat route answers `409` rather than opening a stream, so the setup screen is describing a real refusal. [Agent Configuration](configuration.md) walks through each step.
 
-An engine (Claude Code or Codex, under **Engines** in Agent settings) that is set up and has passed its Test also opens the chat page and the chart panel, with no API model at all. When the default cannot answer, for example an engine that is signed out, the panel shows the same setup sentence as the chat page, with its link.
+An engine (Claude Code, Codex, OpenCode or Antigravity, under **Engines** in Agent settings) also opens the chat page and the chart panel, with no API model at all: once it has passed its safety test and you switch on **Use for chats**, OpenAlgo adds its default model and the chat opens on it. When the default cannot answer, for example an engine that is signed out, the panel shows the same setup sentence as the chat page, with its link.
 
 ## Order Safety
 
@@ -101,11 +101,30 @@ Local providers are first-class. Ollama and a generic OpenAI-compatible endpoint
 
 A **ChatGPT Plus or Pro plan is a second billing path, not a second key**. `openai/gpt-5.4` authenticates with a key you paste and spends OpenAI API credits; `chatgpt/gpt-5.4` authenticates with an OAuth sign-in and spends your plan. The same bare model name reaches two different bills, which is why the UI badges the billing path everywhere a model is named. See [ChatGPT Subscription](chatgpt-subscription.md).
 
+## The Model Menu
+
+The model button in the chat header (in the composer on a phone) names the model in use, with **on plan** after a ChatGPT plan model, and opens one menu. It asks three things in turn: the **AI**, the **Model** and **Thinking**.
+
+* **AI** lists every AI you have connected, in three groups:
+  * **Cloud**: each engine that is on for chats and passed its safety test, and the **ChatGPT plan** once you have signed in.
+  * **API keys**: OpenAI and Anthropic once a key is stored, and the provider a LiteLLM key serves.
+  * **Local**: your local servers, such as Ollama.
+
+  The AI in use is ticked. One that cannot answer just now, such as an engine that is signed out, reads **Not ready**.
+* **Model** lists that AI's models: **Your models** first, the ones already saved in Agent settings, then **More from** the AI with the rest. An engine offers **Its default model** first, then the models its last check found. Four are suggested and **Show all N models** shows the others (**Show suggested only** folds them again); past eight models there is a **Search models** box. API models are listed newest first, and only models that can call tools are offered.
+* **Thinking** offers **Auto** (the model's own setting), **Low** (fastest answers), **Medium** (thinks a little first) and **High** (thinks longest, for hard questions). It shows once a model is chosen, and a model that takes no thinking level reads "Not offered by" the model. Auto sends no override.
+
+**A model you have not used yet is added when you pick it**, so you never leave the chat to add one in Agent settings first. Browsing an AI changes nothing: only picking a model does, and the change applies from the next message. Escape goes back a page, and closes the menu from the first one. **Manage models** at the foot opens Agent settings.
+
+A chat runs on one engine, or on API models, for its whole life, so the menu keeps the others listed but greyed out, with the reason as a tooltip. A model you switched off in Agent settings stays out of the menu.
+
+The same menu sets a bot's model in its panel and picks the model in the agent panel on `/trading`.
+
 ## Composing a Question
 
 Two controls belong to the question being asked rather than to a settings page.
 
-**Reasoning** offers Auto, Low, Medium and High, described in the UI as the model's own setting, fastest answers, thinks a little first, and thinks longest. It is a row in the model picker menu, and a model that takes no reasoning effort says so there.
+**Thinking** is the last row of [the model menu](#the-model-menu): Auto, Low, Medium or High, and a model that takes no thinking level says so there.
 
 **Web search** is on by default and switched off per conversation from the composer's plus menu. Off does not mean "prefer not to search": the search tools are not put in the request at all.
 
@@ -128,7 +147,7 @@ API keys, connector headers and the ChatGPT sign-in are sealed with AES-256-GCM 
 * While a turn runs, a line under it says what the bot is doing, and the chat then shows the answer (see [What the Bot Is Doing, and When](#what-the-bot-is-doing-and-when)). With **Show tool calls** on, the tool calls a turn made are shown as steps you can open to read the input and the result of each one. A grey step, "Loaded the tool's details", is a model reading a tool's details before its first real call: nothing ran, and the call after it is the real one. A grey "Looked up the tool's name" step is Claude Code calling a tool by a short name it does not have: nothing ran there either.
 * Asking for something a switch of yours keeps off, such as an order with trading off, gets a card that names the switch and where it is, with a button to that settings page. The agent never turns a switch on itself.
 * With **Show token usage in chats** on (off by default), each turn reports its token usage and its cost. A model with no published price renders a dash rather than `$0.00`, because unknown is not zero. A turn that ran on a ChatGPT plan reports tokens and reads "included in your ChatGPT plan", because plan quota was consumed rather than nothing being spent.
-* A new chat starts on the model you last picked when no API model is the default, and a chat keeps the model it first answered on.
+* A new chat starts on the default model, or on the model you last picked when there is no default, and a chat keeps the model it first answered on.
 * The ring beside Send shows how full the model's context is, and holds Compact context and Start fresh; the microphone beside it takes dictation (see [Context, Compact and Start Fresh](#context-compact-and-start-fresh)).
 
 [Agent by Example](examples.md) covers all of this with what each control actually does.
@@ -251,7 +270,7 @@ Dictation uses the browser's own speech recognition. Chrome, Edge and Safari hav
 ## In This Section
 
 * [What the Agent Can Do](capabilities.md) covers every toolkit in detail: what the agent can read, draw, compute and write, and the order path in full.
-* [Agent Configuration](configuration.md) covers Agent settings: registering a model, storing a key, the trading switch, reasoning effort and web search.
+* [Agent Configuration](configuration.md) covers Agent settings: registering a model, storing a key, the trading switch, thinking and web search.
 * [Bots](bots.md) covers making a bot, the panel, the built-in bot, a new bot setting itself up, archive, export and import, and the Journal tab.
 * [Skills](skills.md) covers turning skills on per bot, uploading your own, and the switches for the skills a bot learned.
 * [Chat Apps](chat-apps.md) covers talking to your bots from Telegram and WhatsApp.

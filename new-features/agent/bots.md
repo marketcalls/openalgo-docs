@@ -61,7 +61,7 @@ The bot's name in the chat header opens its panel beside the chat, and so does *
 
 **Details** holds:
 
-* its **Model** and **Reasoning**. While the bot has no model of its own, the Model row names the default model set in Agent settings with "(default)" after it. Pick a model to give the bot its own; **Use the default model** in the same menu goes back;
+* its **Model** and **Reasoning**. While the bot has no model of its own, the Model row names the default model set in Agent settings with "(default)" after it. Pick a model to give the bot its own, in the same AI and Model menu as the chat (see [The Model Menu](README.md#the-model-menu)); **Use the default model** in that menu goes back;
 * **What it keeps**: **Memory** ("Notes and skills every chat with it reads"), **Instructions**, **Automations** ("Tasks it does on a schedule or when called", with how many are on), which opens the bot's [Automations page](routines.md#the-automations-page), and **Skills** ("Guides it reads for a kind of task", with how many are on), which opens its [Skills](skills.md) page;
 * **What it may do**: **Tools**, **Connectors**, **May place orders** ("Every order still asks you first") and **Trade on paper** ("Orders and account reads use the sandbox");
 * its latest **Conversations**, and **New chat**.
@@ -105,7 +105,7 @@ The agent panel on `/trading` is the built-in bot, so what you set in its panel 
 
 * **Its header** shows the bot's look and name. Press it ("About" the bot) to open the bot's panel over the column, and change it without leaving the chart.
 * **Its tools, connectors, skills and switches** limit what a turn in the panel may do, and its job and instructions are given to it there as in a chat on `/agent`.
-* **Its model.** The panel answers on the built-in bot's own model, an engine included, unless you pick another for that chat. With no model of its own, it answers as a new chat on `/agent` does: on the default model, or, with no model as the default, on the model you last picked. The panel's model picker offers **Use OpenAlgo's model** (with the bot's name) to go back to it.
+* **Its model.** The panel answers on the built-in bot's own model, an engine included, unless you pick another for that chat. With no model of its own, it answers as a new chat on `/agent` does: on the default model, or, with no model as the default, on the model you last picked. The panel's model menu offers **Use OpenAlgo's model** (with the bot's name) to go back to it.
 
 ## Renaming a Bot by Asking
 

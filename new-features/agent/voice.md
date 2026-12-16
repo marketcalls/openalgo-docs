@@ -14,7 +14,7 @@ Two different models, and the split is the point.
 
 **Your own model does the thinking.** A spoken question is sent like a typed one: it answers on the model picked for that chat, or on the default model when none is picked, through LiteLLM, using the same toolkits a typed question uses. In a bot's chat it runs as that bot, within that bot's limits. Run your agent on Claude, on Gemini, on a local Ollama model, and it stays that way when you turn the microphone on.
 
-Engines (Claude Code and Codex) do not answer spoken questions. In a chat running on an engine, a spoken question is refused with "Engines answer in the Agent chat, for now." Pick an API model for that chat to use voice.
+Engines (Claude Code, Codex, OpenCode and Antigravity) do not answer spoken questions. In a chat running on an engine, a spoken question is refused with "Engines answer in the Agent chat and the trading panel, for now." Pick an API model for that chat to use voice.
 
 So the voice is one vendor and the intelligence is yours. That is why voice needs its own OpenAI key even on an instance whose agent runs on something else entirely.
 
