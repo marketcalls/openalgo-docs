@@ -17,6 +17,7 @@
     * [Routines and Automations](new-features/agent/routines.md)
     * [Watches and Check-backs](new-features/agent/watches.md)
     * [Connectors](new-features/agent/connectors.md)
+      * [Connector Views (MCP Apps)](new-features/agent/connector-views.md)
       * [Connector Guide for MCP Vendors](new-features/agent/connector-guide-for-vendors.md)
     * [Voice Agent](new-features/agent/voice.md)
     * [ChatGPT Subscription](new-features/agent/chatgpt-subscription.md)

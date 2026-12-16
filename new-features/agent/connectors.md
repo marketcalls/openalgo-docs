@@ -119,6 +119,10 @@ On Telegram the files arrive as a photo, an animation, a video or an audio messa
 
 A service's file address usually works for a short time only. OpenAlgo fetches the file once, as soon as the answer arrives, so ask again if a preview says it could not be loaded. OpenAlgo has to be opened at the address it serves from: media does not load from a frontend served from another address.
 
+## Views From a Connector
+
+Some connectors ship their own view with a tool, such as Excalidraw's diagram canvas. OpenAlgo shows that view in the chat in place of the tool's step, in a locked frame that can reach only its own connector's tools, under the permissions above. Each such connector has a **Show its views in chat** switch on its **Configuration** tab. See [Connector Views (MCP Apps)](connector-views.md).
+
 ## Limits
 
 * Only MCP servers that speak the streamable HTTP transport. Servers started as a local program (stdio) and the older HTTP with SSE transport are not supported.
@@ -141,5 +145,6 @@ A service's file address usually works for a short time only. OpenAlgo fetches t
 * [Agent Configuration](configuration.md) for the rest of Agent settings.
 * [What the Agent Can Do](capabilities.md) for the agent's own tools.
 * [Bots](bots.md) for limiting a bot to some connectors.
+* [Connector Views (MCP Apps)](connector-views.md) for a connector's own view in the chat.
 * [Connector Guide for MCP Vendors](connector-guide-for-vendors.md) for providers who want their MCP server listed in OpenAlgo.
 * [MCP](../../mcp/README.md) for the opposite direction: OpenAlgo as an MCP server that an outside AI app calls.
