@@ -10,7 +10,7 @@ one trader on one computer.
 
 * Download: [GitHub Releases](https://github.com/marketcalls/openalgo-desktop/releases/latest) or the [OpenAlgo download page](https://www.openalgo.in/download)
 * Source code: [github.com/marketcalls/openalgo-desktop](https://github.com/marketcalls/openalgo-desktop)
-* Runs on Windows 10 and 11, macOS (Apple Silicon and Intel) and Linux (x64 and ARM64)
+* Runs on Windows 10 and 11 (x64, and Windows 11 on ARM from 1.0.12), macOS (Apple Silicon and Intel) and Linux (x64 and ARM64)
 
 {% embed url="https://www.youtube.com/watch?v=omI1fUCH2Ng" %}
 
