@@ -1,17 +1,25 @@
 # Install on Windows
 
-For Windows 10 and Windows 11 (64-bit), and Windows Server 2022 or 2025 with
-Desktop Experience.
+For Windows 10 and Windows 11 (64-bit), Windows 11 on ARM, and Windows Server
+2022 or 2025 with Desktop Experience.
 
 ## 1. Download
 
 From the [Releases page](https://github.com/marketcalls/openalgo-desktop/releases/latest),
 download the file ending in **`_x64-setup.exe`**, for example
-`OpenAlgo.Desktop_1.0.3_x64-setup.exe`.
+`OpenAlgo.Desktop_1.0.13_x64-setup.exe`.
+
+**On a Windows 11 on ARM PC** (such as a Snapdragon laptop), download the file
+ending in **`_arm64-setup.exe`** instead, from version 1.0.12. It runs
+natively; the x64 setup also works there, under Windows' x64 emulation, but
+is slower. To check which PC you have, open **Settings**, **System**,
+**About** and read **System type**: "ARM-based processor" or "x64-based
+processor". The ARM64 app does not run on an x64 PC: if Windows says "This
+app can't run on your PC", run the `_x64-setup.exe`.
 
 ## 2. Run the setup
 
-1. Double-click the downloaded `_x64-setup.exe`.
+1. Double-click the downloaded setup file.
 2. Windows may show a blue **"Windows protected your PC"** screen (SmartScreen). Choose **More info**, then **Run anyway**. See [why this warning appears](#why-windows-shows-a-warning) below.
 3. Follow the setup. It installs for your Windows user only and **does not need administrator rights**.
 4. If WebView2 is missing (some Windows 10 PCs), the setup downloads and installs it. This needs an internet connection.
@@ -36,7 +44,7 @@ file is the one that was published, compare its checksum with
 `SHA256SUMS.txt` on the release page:
 
 ```powershell
-Get-FileHash .\OpenAlgo.Desktop_1.0.3_x64-setup.exe -Algorithm SHA256
+Get-FileHash .\OpenAlgo.Desktop_1.0.13_x64-setup.exe -Algorithm SHA256
 ```
 
 You only see the warning when you run a newly downloaded setup.

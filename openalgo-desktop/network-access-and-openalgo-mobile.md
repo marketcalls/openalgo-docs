@@ -13,6 +13,7 @@ market data feed.
 | The dashboard in a browser (phone, tablet, laptop) | Yes, at `http://<this computer's IP address>:5000`, with live prices |
 | The REST API (`/api/v1`): Python SDK, Amibroker, Excel, your own code | Yes, with your API key |
 | The market data WebSocket | Yes, at `ws://<this computer's IP address>:8765`, with your API key |
+| AI clients through MCP (`/mcp`) | Yes, with an MCP token and **Admin**, **Remote MCP** turned on. From 1.0.13 they can read quotes, holdings, positions and funds, but place, change or cancel orders only once you turn on **Allow order placement through Remote MCP** there (an install that had Remote MCP on with order placement allowed before 1.0.13 keeps it on). AI clients on this computer follow **Allow order placement**, as before |
 | Broker login | Do it on the computer. A broker that sends you back after its login page returns you to `127.0.0.1`, and on another device that is the device itself |
 | Creating the OpenAlgo account | Only on the computer where OpenAlgo Desktop is installed |
 | **Start fresh**, a forgotten password, resetting the account, restarting into an update | Only in the OpenAlgo Desktop window on the computer |

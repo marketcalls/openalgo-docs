@@ -21,7 +21,7 @@ market hours, or when no live strategy is running.
 
 | Installed from | How it updates |
 | --- | --- |
-| Windows setup `.exe` | In the app: runs the new installer for your user, with a progress window |
+| Windows setup `.exe` (x64 or ARM64) | In the app: runs the new installer for your user, with a progress window. The app updates to the build for the processor it was built for, so an x64 copy on a Windows 11 on ARM PC stays x64 until you install the `_arm64-setup.exe` once by hand; your account and data are kept |
 | macOS `.dmg` | In the app: replaces OpenAlgo Desktop in Applications |
 | Linux AppImage (x64 or ARM64) | In the app: replaces the `.AppImage` file |
 | Linux `.deb` (x64 or ARM64) | The app tells you and links to the release page; download the new `.deb` and run `sudo apt install ./<new file>.deb` |

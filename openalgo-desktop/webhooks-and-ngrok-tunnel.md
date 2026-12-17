@@ -107,7 +107,7 @@ Only what an internet service needs to reach:
 | --- | --- |
 | The REST API (`/api/v1`) | Your API key |
 | Strategy webhooks and Chartink webhooks | The secret in the webhook address |
-| MCP for AI clients | An MCP token, and only with **Admin**, **Remote MCP** turned on |
+| MCP for AI clients | An MCP token, and only with **Admin**, **Remote MCP** turned on. From 1.0.13 such a client can read but not place, change or cancel orders until you also turn on **Allow order placement through Remote MCP** there |
 
 The OpenAlgo pages and the sign-in page stay on your computer: opening the
 tunnel's address in a browser shows a short notice instead of the app.
