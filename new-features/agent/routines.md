@@ -278,7 +278,7 @@ Pair it with a schedule such as `every 15m from 9:15 to 15:30 on trading days` a
 Code and checks that run code share these limits:
 
 * **Time:** 60 seconds unless you set another, from 5 to 900, in **Time limit, in seconds**.
-* **Memory:** the memory limit set for Python strategies, 1,024 MB unless you changed it.
+* **Memory:** the memory limit set for Python strategies, 1,024 MB unless you changed it. **On macOS there is no hard memory cap**: macOS does not hold the limit OpenAlgo asks for. OpenAlgo still checks the run's memory every half second and stops it once it is past the limit, but memory the code takes between two checks is not held back, so a run can briefly use more.
 * **Output:** a run that prints more than 1 MB is stopped as soon as it passes.
 * **At most 2 routines run their code at the same time**, across all your bots; the rest wait their turn (see [Background Runs Take Turns](#background-runs-take-turns)). A time that comes while the routine's previous run is still going is skipped.
 * **Code length:** at most 20,000 characters.

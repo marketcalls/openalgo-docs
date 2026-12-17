@@ -143,6 +143,7 @@ API keys, connector headers and the ChatGPT sign-in are sealed with AES-256-GCM 
 * Conversations persist and can be reopened from the list. Starting a new chat creates nothing until the first message is sent, so an abandoned thread leaves no empty row behind.
 * A question can be edited in place. The edit replaces the answer below it and everything after.
 * An answer can be copied, a failed turn can be retried, and a running turn can be stopped. A message you send while it runs goes into that answer or waits for its turn (see [Sending While the Bot Works](#sending-while-the-bot-works)).
+* A chat can be deleted while its answer is still coming in, on every model, in the Agent chat and in the agent panel on `/trading`. The answer stops and is kept nowhere: nothing from it appears in the next chat you open, and a new chat on Claude Code, Codex or another engine answers its first question as usual. A deleted chat's number is never given to another chat. A message sent to a chat just as it is deleted is refused with "This chat was deleted".
 * Files can be attached by clicking, dragging or pasting: images on vision-capable models, and PDF, Word, Excel, zip and text files. On the chart panel the same menu also offers Attach chart screenshot.
 * While a turn runs, a line under it says what the bot is doing, and the chat then shows the answer (see [What the Bot Is Doing, and When](#what-the-bot-is-doing-and-when)). With **Show tool calls** on, the tool calls a turn made are shown as steps you can open to read the input and the result of each one. A grey step, "Loaded the tool's details", is a model reading a tool's details before its first real call: nothing ran, and the call after it is the real one. A grey "Looked up the tool's name" step is Claude Code calling a tool by a short name it does not have: nothing ran there either.
 * Asking for something a switch of yours keeps off, such as an order with trading off, gets a card that names the switch and where it is, with a button to that settings page. The agent never turns a switch on itself.
@@ -271,7 +272,7 @@ Dictation uses the browser's own speech recognition. Chrome, Edge and Safari hav
 
 * [What the Agent Can Do](capabilities.md) covers every toolkit in detail: what the agent can read, draw, compute and write, and the order path in full.
 * [Agent Configuration](configuration.md) covers Agent settings: registering a model, storing a key, the trading switch, thinking and web search.
-* [Engines](engines.md) covers Claude Code, Codex, OpenCode and Antigravity: installing one, signing it in, its safety test and switching it on for chats, and OpenAlgo's own OpenCode profile.
+* [Engines](engines.md) covers Claude Code, Codex, OpenCode and Antigravity: installing one, signing it in, its safety test and switching it on for chats, OpenCode on your own sign-ins with any plan, Antigravity, and Codex's command sandbox.
 * [Bots](bots.md) covers making a bot, the panel, the built-in bot, a new bot setting itself up, archive, export and import, and the Journal tab.
 * [Skills](skills.md) covers turning skills on per bot, uploading your own, and the switches for the skills a bot learned.
 * [Chat Apps](chat-apps.md) covers talking to your bots from Telegram and WhatsApp.

@@ -80,6 +80,7 @@ After a trade is triggered by your Python strategy, you can verify it in two pla
 * Use the **Python Strategy Guide** link within the app for updated code snippets and recommended patterns.
 * Ensure your OpenAlgo instance has a stable internet connection if running on a local machine to prevent WebSocket disconnections.
 * Run only code you trust. Hosted scripts execute as the OpenAlgo operating-system user and inherit the application environment.
+* **Memory limits depend on the system.** Each strategy gets a memory limit (`STRATEGY_MEMORY_LIMIT_MB` in `.env`, 1,024 MB by default). Linux holds it. **On macOS there is no memory cap**: OpenAlgo sets the limit, but macOS does not hold it, so treat a strategy's memory as uncapped there. Windows applies no memory limit to a strategy either. On macOS and Windows, watch a strategy's memory yourself (Activity Monitor or Task Manager).
 * Keep one Gunicorn web worker. Strategy ownership, schedules, and live process state are process-local.
 * On a gthread installation, each open Python Strategies page keeps one live status connection, which holds one of the instance's 64 request threads. At most eight windows get live status at once; the next still works, without live updates.
 * The host restores schedules and reconciles saved running strategies after restart. This is process recovery, not proof that your script safely reconstructs positions; reconcile broker orders and positions before new entries. After an abnormal stop, verify actual process and account state.
