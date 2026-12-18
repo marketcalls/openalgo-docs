@@ -1,9 +1,5 @@
 # Charts and Data Cards
 
-{% hint style="warning" %}
-**Not merged yet.** Most of this page describes the chart fixes planned for 2.0.4.3, which are still being tested: the OpenUI dashboard library's card, colours and table, lakh and crore on chart axes, rupees and IST on every card, small multiples and the dashed period in progress. Today a tool's figures are drawn as the chart their shape calls for, with a Table side, as [Cards on Real Data](capabilities.md#cards-on-real-data) describes. This note goes when the fixes merge.
-{% endhint %}
-
 Ask "which of my positions made the most today", "who holds RELIANCE" or "compare the market cap of TCS, Infosys and Wipro", and the answer carries a chart or a card. This page explains what you see, which form a set of figures takes, and how the numbers are written.
 
 There are two kinds of drawing, and both look the same:
