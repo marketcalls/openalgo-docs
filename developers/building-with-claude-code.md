@@ -20,7 +20,7 @@ test and a CI check cannot. So every rule that matters is made into one of:
 | Something Claude cannot undo (lost work, a leaked key, a push to main) | A deny rule in `.claude/settings.json` |
 | The change works before Claude stops | `scripts/check.sh`, run by the Stop hook |
 | The change works for a trader | The `verify` skill: run the app and use the change |
-| The code is right | Tests first, then a fresh reviewer that reads `REVIEW.md` |
+| The code is right | Tests first, then the review bots and an independent review, guided by `REVIEW.md` |
 | Nothing regresses | CI on every pull request, and the evals |
 | A decision only a person can make | The maintainer, who approves, tests fixes on a live install and cuts each release |
 
@@ -33,10 +33,11 @@ test and a CI check cannot. So every rule that matters is made into one of:
 - **Claude Code sessions** write the change, its tests and its docs, run the
   checks, open the pull request and answer the review. Several sessions can
   work at once, each on its own branch and git worktree.
-- **A fresh reviewer** reads every pull request in a session of its own, with
-  no stake in the change: the Codex connector on GitHub, and `/code-review` or
-  an independent review agent before merge. A finding is fixed, or closed with
-  its reason.
+- **Reviewers with no stake in the change.** The review bots on GitHub (the
+  Codex connector and cubic) comment on every pull request, and each comment is
+  fixed or answered with its reason before merge (the `review-bots` skill). A
+  feature or an eval change also gets an independent review in a fresh Claude
+  Code session that did not write it.
 - **CI** runs the same checks on every pull request, however the change was
   written.
 
@@ -149,7 +150,7 @@ money, tests every fix that touches orders, and cuts every release.
 2. Set `OPENALGO_CHECK_ON_STOP=1` if you want the Stop hook on your machine.
 3. Describe the change and what "done" means. Ask for the tests first, and read
    them before the code.
-4. Before opening a pull request, run `bash scripts/check.sh` and
-   `/code-review`, and follow the `verify` skill.
+4. Before opening a pull request, run `bash scripts/check.sh` and follow the
+   `verify` skill. After it opens, answer every review bot comment.
 5. In the pull request, say what changes for a trader, how you tested it, and
    the "Upgrade from" section.
