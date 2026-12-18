@@ -141,6 +141,10 @@ The query the model asked for never reaches a provider. The outgoing query is co
 
 ### Where Company Figures Come From
 
+{% hint style="warning" %}
+**Not merged yet.** The list below, from BSE onwards, and the rules under it come with the chart fixes planned for 2.0.4.3. Today the bot reads your [preferred sources](configuration.md#web-search) in order (screener.in, scanx.trade and tickertape.in by default), opens a screener.in company page directly from its NSE symbol, searches the open web only when none of them has the page and says so, and names the page and the date each figure came from. This note goes when the fixes merge.
+{% endhint %}
+
 For a company's figures (market cap, P/E, results, shareholding, ratios), every model reads the same list of sources, in the same order, whether it is an API model or an engine with its own web tools (Claude Code, Codex, OpenCode, Antigravity):
 
 1. **screener.in**, the company's page (`screener.in/company/<NSE symbol>/`), read directly with no search first.
