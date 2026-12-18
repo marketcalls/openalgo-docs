@@ -1,88 +1,95 @@
 # CoinDCX
 
-OpenAlgo's `coindcx` plugin connects to CoinDCX for crypto spot and USDT margined perpetual futures, plus option market data. Its `plugin.json` declares broker type `crypto`, exchange `CRYPTO`, and leverage configuration support. CoinDCX arrives with OpenAlgo 2.0.4.3.
+OpenAlgo's `coindcx` plugin connects OpenAlgo to CoinDCX, an Indian crypto exchange. Its `plugin.json` declares broker type `crypto`, exchange `CRYPTO`, and leverage configuration support. The adapter maps CoinDCX spot, futures and options data into OpenAlgo's normalized interfaces, so the same API calls, charts and tools you use for other brokers work here.
 
-Product availability, fees, API access and account eligibility are controlled by CoinDCX and can change. OpenAlgo does not provide legal or tax classification; check CoinDCX's current documentation and the rules that apply to you before trading.
-
-### What works and what does not
-
-| Works | Does not |
-| --- | --- |
-| Spot orders: market and limit | Option orders: CoinDCX has no API to place them, so OpenAlgo refuses an option order and asks you to place it in the CoinDCX app or website |
-| Perpetual futures orders: market, limit, stop limit and stop market | Stop orders on spot: spot takes market and limit only |
-| Modify, cancel, cancel all, close all, smart orders, positions, order book and trade book | Option candles with volume: option candles are mark prices and carry no volume |
-| Quotes, depth, multiquotes and history for spot, futures and options | Every spot history interval straight from CoinDCX: spot serves only 1 minute, 15 minute, 1 hour and daily candles, so the other intervals are built from those |
-| Live streaming for spot, futures and options | |
-| The option chain, expiry and Greeks tools on CoinDCX underlyings | |
-| Funds in rupees | |
+Product availability, fees, API-key requirements and account eligibility are controlled by CoinDCX and can change. OpenAlgo does not provide legal or tax classification; verify current CoinDCX documentation and the rules that apply to your location before trading.
 
 ### How CoinDCX differs from a securities broker
 
-* **One exchange code.** Every CoinDCX instrument sits on the OpenAlgo exchange `CRYPTO`. The plugin records the broker exchange as `COINDCX`.
-* **Quantities in coins.** Quantities are in units of the coin, such as `0.001` BTC, and can be fractional. The lot size stored for each instrument is CoinDCX's quantity step, or its minimum quantity when that is larger.
-* **No CNC/MIS/NRML.** CoinDCX has no equity-style product types. The product you pass is forwarded untouched; positions read back as `CNC` for spot and `NRML` for futures.
-* **24/7 markets.** A crypto broker's session does not end at the daily logout, and its master contract refreshes on the UTC day (see [Settings for a 24/7 market](#settings-for-a-24-7-market)).
+CoinDCX behaves differently from the Indian securities brokers in these ways:
 
-### Symbol format
+* **One exchange code.** Spot pairs, perpetual futures and options all sit on the single OpenAlgo exchange `CRYPTO`. There is no NSE/BSE/NFO split.
+* **Fractional quantities.** Quantities are in coin units, not shares or whole lots. A `BTCUSDFUT` lot is `0.001` BTC, so quantity `0.001` is one lot and `0.002` is two. A BTC option lot is `0.01`.
+* **Three kinds of instrument.**
 
-| Instrument | OpenAlgo symbol | Instrument type |
-| --- | --- | --- |
-| BTC/INR spot | `BTCINR` | `SPOT` |
-| BTC/USDT spot | `BTCUSDT` | `SPOT` |
-| BTC perpetual (USDT margin) | `BTCUSDFUT` | `PERPFUT` |
-| BTC call, 17 Dec 2026, strike 44250 | `BTC17DEC2644250CE` | `CE` |
-| BTC put, 17 Dec 2026, strike 44250 | `BTC17DEC2644250PE` | `PE` |
+| Type              | Example symbol                | Notes                                    |
+| ----------------- | ----------------------------- | ---------------------------------------- |
+| Spot              | `BTCINR`, `TRXINR`, `BTCUSDT` | Traded against INR or USDT               |
+| Perpetual futures | `BTCUSDFUT`, `TRXUSDFUT`      | USDT margined, with leverage             |
+| Options           | `BTC19DEC2644500CE`           | Prices, chain and tools only (see below) |
 
-* **Spot** keeps CoinDCX's market name, such as `BTCINR` or `ETHUSDT`.
-* **Perpetuals** are named `{base}USDFUT`, such as `BTCUSDFUT` or `ETHUSDFUT`. The contract is margined in USDT; the `USD` in the name is the platform's naming, the same one Delta Exchange uses, so the option chain, expiry and Greeks tools find an underlying's perpetual by it.
-* **Options** use the Indian option format, `[Underlying][Expiry][Strike][CE/PE]`. CoinDCX lists options on BTC, ETH, SOL and XAUT, settled in USDT and expiring at 13:30 IST. They are market data only.
-
-Only active markets are downloaded into the master contract.
+* **Options are read-only.** CoinDCX has no API for option orders. OpenAlgo shows option quotes, depth, candles, the option chain and the option tools, but an option order is refused with a clear message. Place option orders in the CoinDCX app or website.
+* **Trading around the clock.** The market is open 24 hours a day, 7 days a week, so there is no session open or close.
 
 ### Order types and leverage
 
-| OpenAlgo price type | Spot | Perpetual futures |
-| --- | --- | --- |
-| `MARKET` | market order | market order |
-| `LIMIT` | limit order | limit order |
-| `SL` | refused | stop limit, with the trigger price |
-| `SL-M` | refused | stop market, with the trigger price |
+| Market  | Order types                     |
+| ------- | ------------------------------- |
+| Spot    | `MARKET`, `LIMIT`               |
+| Futures | `MARKET`, `LIMIT`, `SL`, `SL-M` |
 
-A futures limit or stop limit order is good till cancelled, or immediate or cancel when you send validity `IOC`.
+* Spot does not support stop orders (`SL`, `SL-M`). OpenAlgo refuses them with a plain message instead of sending them.
+* Use product `NRML` or `MIS` for futures.
+* Futures are USDT margined. Move USDT into your CoinDCX **futures wallet** before trading. An INR balance in the futures wallet cannot back a USDT contract, and an order with no USDT there returns `Insufficient funds`.
+* **Leverage** is taken in this order: the `leverage` field in the order request, then the leverage you set on the OpenAlgo leverage configuration page, then the `COINDCX_DEFAULT_LEVERAGE` environment variable. If none is set, no leverage is sent.
+* Modify supports a price change on `LIMIT` orders. Cancel, cancel all, close all positions and smart order are supported.
 
-Leverage for a futures order is taken in this order: the `leverage` field on the order, then the common leverage saved in OpenAlgo's leverage settings, then `COINDCX_DEFAULT_LEVERAGE` in `.env` if you set it. Leverage must be a whole number.
+Example, a futures limit order for one BTC lot:
+
+```json
+{
+  "apikey": "<your OpenAlgo API key>",
+  "strategy": "Crypto Strategy",
+  "exchange": "CRYPTO",
+  "symbol": "BTCUSDFUT",
+  "action": "BUY",
+  "product": "NRML",
+  "pricetype": "LIMIT",
+  "quantity": "0.001",
+  "price": "41000",
+  "trigger_price": "0",
+  "disclosed_quantity": "0"
+}
+```
+
+### Instruments in the master contract
+
+The master contract is downloaded from CoinDCX after login and holds spot pairs, perpetual futures, and call and put options. Futures symbols end in `FUT`. Option symbols follow the pattern `BTC19DEC2644500CE` (underlying, expiry, strike, `CE` or `PE`). Options expire at 08:00 UTC and exist only from listing to expiry.
 
 ### Funds
 
-Funds are shown in rupees, like the Indian brokers and Delta Exchange. OpenAlgo adds up the INR and USDT balances of your spot and futures wallets, and values the USDT at CoinDCX's live USDT/INR rate. Spot coins other than INR and USDT are not valued. Unrealised P&L comes from your open futures positions at the live price; CoinDCX reports no realised P&L, so that figure stays at 0.
+The Dashboard shows one balance in INR. It adds your spot INR and spot USDT to your futures wallet (INR and USDT), valuing USDT at the live USDT/INR price. Other coins you hold, such as TRX, are not counted.
 
-The strategy builder and Telegram show amounts with `$` for crypto brokers, CoinDCX included.
+### API Key Registration
 
-### History
+#### Step 1: Log in to CoinDCX
 
-| Kind | Intervals from CoinDCX | Built by OpenAlgo |
-| --- | --- | --- |
-| Spot | 1m, 15m, 1h, D | 2m, 3m, 5m, 10m and 20m from 1m; 30m from 15m; 2h, 3h and 4h from 1h |
-| Perpetual futures | 1m, 5m, 15m, 30m, 1h, 4h, D | the rest from those |
-| Options (mark prices, no volume) | 1m, 5m, 1h, D | the rest from those |
+Go to [coindcx.com](https://coindcx.com) and log in. Complete KYC if you have not already.
 
-Spot history at 1 minute, and the intervals built from it (2m to 20m), reaches back about 41 days: CoinDCX serves 1,000 candles a call and OpenAlgo reads at most 60 pages, so a longer request is cut to the newest 60 pages.
+<figure><img src="../../.gitbook/assets/coindex7.png" alt=""><figcaption></figcaption></figure>
 
-### Rate limits
+#### Step 2: Open the API Dashboard
 
-OpenAlgo paces its calls to CoinDCX to stay inside CoinDCX's published limits, with orders and reads sharing one budget. If CoinDCX answers with HTTP 429, OpenAlgo pauses calls to that host for a while, longer with each repeat, and refuses calls made during the pause at once with a message, instead of retrying into the block.
+Click your profile, then choose **Profile** and **API Dashboard** from the left menu.
 
-### API key and secret
+<figure><img src="../../.gitbook/assets/coindcv8.png" alt=""><figcaption></figcaption></figure>
 
-CoinDCX has no browser login and no daily token. OpenAlgo signs every request with your API key and secret.
+<figure><img src="../../.gitbook/assets/coindcx9.png" alt=""><figcaption></figcaption></figure>
 
-#### Step 1: Create an API key on CoinDCX
+#### Step 3: Create a new API key
 
-Sign in to CoinDCX and open **Settings > API Dashboard**. Create an API key and copy both the **API Key** and the **API Secret**; the secret is shown only once. If you bind the key to an IP address, use the address of the machine OpenAlgo runs on.
+Click **Create API Key** and fill in the form:
 
-#### Step 2: Add the key to OpenAlgo
+* **Label:** a name for the key (2 to 64 characters).
+* **Bind IP address:** CoinDCX binds the key to an IP address. Enter the public IP of the machine that runs OpenAlgo. Calls from any other IP are rejected. To allowlist more than one IP, contact CoinDCX support.
 
-Either save the key and secret under **Broker Keys** in OpenAlgo, or put them in `.env`:
+Click **Send OTP**, enter the code, and confirm. Enable the trading permissions the key needs.
+
+<figure><img src="../../.gitbook/assets/coindcx10.png" alt=""><figcaption></figcaption></figure>
+
+#### Step 4: Save the API key and secret
+
+CoinDCX shows the secret once. Copy the API key and the secret and keep them private. Never share them or post them in screenshots. In OpenAlgo, open **Broker Configuration**, choose CoinDCX, and save the key and the secret, then log in with CoinDCX.
 
 ```
 BROKER_API_KEY = 'your_api_key_here'
@@ -90,28 +97,14 @@ BROKER_API_SECRET = 'your_api_secret_here'
 REDIRECT_URL = 'http://127.0.0.1:5000/coindcx/callback'
 ```
 
-`coindcx` must be in `VALID_BROKERS` in `.env`. A new install lists it already. An install from before 2.0.4.3 keeps its own list, so add `coindcx` to it:
+If a key is ever exposed, delete it in the CoinDCX API Dashboard and create a new one.
 
-```
-VALID_BROKERS = '...,coindcx,...'
-```
+### Rate limits
 
-#### Step 3: Log in
-
-Click **Login with CoinDCX** on the broker page. OpenAlgo signs a request with the saved key and secret and checks it against CoinDCX. If CoinDCX rejects it, OpenAlgo says so: check the key, the secret and any IP binding on the key.
+CoinDCX limits API calls, so OpenAlgo paces its own requests to stay under them. Avoid running many chart or option-tool pages at once, because heavy bursts can get your IP blocked for a while.
 
 ### Settings for a 24/7 market
 
-OpenAlgo treats CoinDCX as a crypto broker on its own: once you log in to it, the session is not ended by the daily logout, and the master contract cache follows the UTC day. You can still set the two crypto settings in `.env`, as for Delta Exchange:
-
-```
-# Crypto markets run 24/7, so skip the daily session logout
-DISABLE_SESSION_EXPIRY = 'true'
-
-# Master contract cache boundary, in UTC rather than IST
-CRYPTO_MASTER_CONTRACT_CUTOFF_TIME = '00:00'
-```
-
-`CRYPTO_MASTER_CONTRACT_CUTOFF_TIME` defaults to `00:00` UTC: the first login of each UTC day fetches a fresh instrument list and later logins that day reuse it.
-
-Protect your API key and secret, handle refused orders and API errors in your strategy, and start with small quantities. You remain responsible for the legal, tax and account rules that apply to your trading.
+* Set no session timings. Orders and streaming run at any hour.
+* Charts use the `CRYPTO` exchange and show candles around the clock.
+* Because the market never closes, do not rely on an end-of-day square-off. Close positions yourself or from your strategy.
