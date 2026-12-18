@@ -419,6 +419,7 @@
 
 ## Developers
 
+* [Building OpenAlgo with Claude Code](developers/building-with-claude-code.md)
 * [Design Documentation](developers/design-documentation/README.md)
   * [00 - Directory Structure](developers/design-documentation/00-directory-structure.md)
   * [01 - Frontend Architecture](developers/design-documentation/architecture.md)
