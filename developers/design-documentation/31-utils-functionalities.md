@@ -205,7 +205,7 @@ VALID_EXCHANGES = [
 # Derivative-capable exchanges, and the crypto family
 FNO_EXCHANGES = {'NFO', 'BFO', 'MCX', 'CDS', 'BCD', 'NCDEX', 'NCO', 'CRYPTO'}
 CRYPTO_EXCHANGES = {'CRYPTO'}
-CRYPTO_BROKERS = {'deltaexchange'}
+CRYPTO_BROKERS = {'coindcx', 'deltaexchange'}
 
 # Valid products
 VALID_PRODUCT_TYPES = ['CNC', 'NRML', 'MIS']

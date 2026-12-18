@@ -318,7 +318,7 @@ for the whole day costs more than one slow minute.
 | `CRYPTO_MASTER_CONTRACT_CUTOFF_TIME` | `00:00` | UTC | Crypto brokers in `CRYPTO_BROKERS` |
 
 `CRYPTO_BROKERS` is defined in `utils/constants.py` and currently contains
-`deltaexchange`. The format for both variables is `HH:MM` in 24-hour form.
+`coindcx` and `deltaexchange`. The format for both variables is `HH:MM` in 24-hour form.
 
 ```python
 # utils/auth_utils.py

@@ -35,7 +35,7 @@ broker/
 │   └── ... (same shape)
 ├── angel/
 │   └── ... (same shape)
-└── ... (39 broker plugins total)
+└── ... (40 broker plugins total)
 ```
 
 The streaming files are named after the broker, so Angel uses `broker/angel/streaming/angel_adapter.py` and so on. Not every plugin ships every optional module: `gtt_api.py` exists for Angel One, Dhan, Fyers, Rupeezy, Upstox and Zerodha, and `<broker>_order_adapter.py` only where the broker pushes order updates. `mapping/` and `database/` have no `__init__.py` in most plugins.
@@ -270,9 +270,9 @@ Broker metadata plus a small amount of capability configuration.
 > **Important**: `plugin.json` carries identity plus the three capability keys
 > `supported_exchanges`, `broker_type` and `leverage_config`. It does NOT contain API
 > URLs, credentials or rate limits. Authentication methods, API endpoints and WebSocket
-> URLs are handled directly in the broker's Python code. Of the 37 plugins, only
-> `deltaexchange` declares `"broker_type": "crypto"` with `"leverage_config": true`;
-> the other 37 declare `"broker_type": "IN_stock"` with `"leverage_config": false`.
+> URLs are handled directly in the broker's Python code. Of the 40 plugins, only
+> `coindcx` and `deltaexchange` declare `"broker_type": "crypto"` with `"leverage_config": true`;
+> the other 38 declare `"broker_type": "IN_stock"` with `"leverage_config": false`.
 
 ## Adding a New Broker
 
@@ -301,7 +301,7 @@ touch broker/newbroker/{api,mapping,database,streaming}/__init__.py
 VALID_BROKERS = 'zerodha,dhan,angel,newbroker'
 ```
 
-`VALID_BROKERS` in `.sample.env` currently lists all 39 plugins.
+`VALID_BROKERS` in `.sample.env` currently lists all 40 plugins.
 
 ## Field Mapping Examples
 
@@ -342,6 +342,7 @@ VALID_BROKERS = 'zerodha,dhan,angel,newbroker'
 | angel | Full feature set |
 | nubra | gRPC-based streaming, `protos` directory |
 | deltaexchange | Crypto derivatives, `broker_type: crypto`, leverage config |
+| coindcx | Crypto spot and perpetuals signed with a key and secret, per-host pacing with a cooldown after HTTP 429 |
 | dhan_sandbox | Paper trading against Dhan sandbox endpoints |
 
 ### Code Reference
