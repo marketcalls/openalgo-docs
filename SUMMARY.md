@@ -115,7 +115,6 @@
 * [Exchanges](crypto/exchanges/README.md)
   * [CoinDCX](crypto/exchanges/coindcx.md)
   * [Delta Exchange](crypto/exchanges/delta-exchange.md)
-  * [CoinDCX](crypto/exchanges/coindcx.md)
 
 ## Installation Guidelines
 
