@@ -23,6 +23,8 @@ When you ask for something one of your switches keeps off, such as an order whil
 * **A routine report that asks you something** ends: "Your next message here in the next 30 minutes answers it, in the chat in OpenAlgo this report is in." Your next message there, in a chat with that routine's bot, is the answer, and the bot carries on in the report's chat in OpenAlgo.
 * **What waits on you**, such as a routine's order to approve, can ping the app when you tick **Needs you** for it on the Alerts page (see [Needs You on Telegram, WhatsApp, Slack and Discord](routines.md#needs-you-on-telegram-whatsapp-slack-and-discord)).
 * **An answer from the app clears the Inbox.** Approving, denying or answering here leaves the matching item in the Inbox settled.
+* **An approval is kept before it is shown.** The Approve and Deny buttons reach the app only once the approval is saved in OpenAlgo and its Inbox item is open, so the first tap always finds it.
+* **Stop on the Telegram page silences the agent.** Pressing **Stop** for the Telegram bot in OpenAlgo ends every send from the agent at once: an answer, a picture or an approval card that is still running sends nothing more.
 
 ## Which Model Answers
 

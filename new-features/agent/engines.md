@@ -62,6 +62,7 @@ Instead of a terminal sign-in, you can give OpenCode an API key on its row: "Or 
 2. Paste the key and press **Save key**. OpenAlgo checks OpenCode again and lists the models that key brings.
 
 * A saved key is shown only by a short fingerprint, never in full, with **Remove** beside it. Removing it checks OpenCode again, and that provider's models leave the menu unless a terminal sign-in still covers them.
+* A key you save or remove takes effect at the engine's next turn and Test, even when a turn was reading the keys at that moment.
 * The key is sealed in the agent's key vault, like your other agent keys. It is handed only to the OpenCode that OpenAlgo starts, and never written to a file or a log.
 * A key that can no longer be unsealed on this install reads "saved, but it does not open on this install", and OpenCode's replies are refused until you save it again or remove it.
 * **These keys belong to OpenCode alone.** A key you saved for an API model, such as an OpenAI key, is never handed to OpenCode. Save it here too if you want OpenCode to use it.
