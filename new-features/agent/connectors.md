@@ -79,6 +79,14 @@ Some MCP servers (fal.ai, for example) want you to sign in with your account at 
 * **A failed sign-in names the step.** The page says which step failed and why, for example "Drishti refused the token request (HTTP 401, unauthorized_client). Start again." The steps are finding the service's sign-in details, registering OpenAlgo, coming back from the service, exchanging the code for a token, checking the token, and saving the sign-in. The server log has one line for it, such as `MCP sign-in for <connector> failed at the token exchange: HTTP 401, error unauthorized_client`. Auto-connect and Reconnect log their failing step the same way. Tokens, secrets, codes and the service's own message are never logged.
 * **Every address is checked**, at every step: adding, signing in, editing, testing and reconnecting. Link-local addresses (such as cloud metadata at 169.254.169.254, however it is written), multicast and reserved addresses are refused.
 
+### Updating a Connector That Signs In
+
+* **Editing it switches it off until it passes a test again.** Edit saves the change and switches the connector off; run its test to switch it back on.
+* **A new address signs it out.** Change the server's address and OpenAlgo forgets the sign-in, so the new server never receives the old one's tokens. Sign in again after the test.
+* **A new sign-in method signs it out too.** Moving from a key to OAuth, or back, forgets the old sign-in first. An OAuth connector never carries a key header.
+* **The name, description and note on when to use it** change without signing it out.
+* **Updating OpenAlgo keeps your sign-ins.** A connector already signed in keeps the client it registered with and stays signed in. Only a new sign-in uses the newer way of registering.
+
 The service sends you back to the address in `HOST_SERVER` (or to OpenAlgo on this computer), so open OpenAlgo at that address before you sign in. A service that identifies apps by a client ID metadata document is not supported yet: add its token as a header instead.
 
 ## Permissions for Each Tool
