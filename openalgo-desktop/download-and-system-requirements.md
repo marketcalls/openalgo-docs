@@ -9,10 +9,15 @@ to the same files). Pick the file for your computer:
 | Your computer | File name ends in |
 | --- | --- |
 | Windows 10 or 11 (64-bit) | `_x64-setup.exe` |
+| Windows 11 on ARM (Snapdragon and other ARM laptops) | `_arm64-setup.exe` |
 | Mac with Apple Silicon (M1, M2, M3, M4 and later) | `_aarch64.dmg` |
 | Mac with an Intel processor | `_x64.dmg` |
 | Linux, 64-bit PC (Ubuntu, Debian, Mint) | `_amd64.deb` or `_amd64.AppImage` |
 | Linux, 64-bit ARM (ARM64) | `_arm64.deb` or `_aarch64.AppImage` |
+
+**Not sure which Windows PC you have?** Open **Settings**, **System**, **About**
+and read **System type**. "ARM-based processor" takes the `_arm64-setup.exe`;
+"x64-based processor" takes the `_x64-setup.exe`.
 
 **Not sure which Mac you have?** Open the Apple menu, then **About This Mac**.
 "Chip: Apple M..." means Apple Silicon; "Processor: Intel" means Intel.
@@ -45,7 +50,8 @@ desktop, and it trades only while its window is open.
 | Windows Server 2022 or 2025 with Desktop Experience | Supported | A user signed in at the desktop or over Remote Desktop. Trading stops when that user signs out. |
 | Windows Server 2019 with Desktop Experience | Not tested | May work as on 2022. |
 | Windows Server Core, Nano Server | Not supported | No desktop to show the app in. |
-| Windows on ARM, 32-bit Windows, Windows 8.1 and older | Not supported | No installer is built for them. |
+| Windows 11 on ARM | Supported (from 1.0.12) | The `_arm64-setup.exe`, which runs natively, without Windows' x64 emulation. |
+| 32-bit Windows, Windows 8.1 and older | Not supported | No installer is built for them. |
 | macOS 10.15 (Catalina) or later, Apple Silicon or Intel | Supported | Pick the `.dmg` for your chip. |
 | Ubuntu 22.04+, Debian 12+, Linux Mint 21+, 64-bit (x64) | Supported | WebKitGTK 4.1 and GTK 3 (the `.deb` installs them). The AppImage also needs FUSE 2. |
 | Ubuntu 22.04+, Debian 12+, 64-bit ARM (ARM64) laptops and virtual machines | Supported | As for x64 Linux. |
@@ -60,12 +66,12 @@ a bug to report.
 ## How each release is tested
 
 Every change is tested automatically on Ubuntu 22.04 (x64 and ARM64), macOS on
-Apple Silicon and Windows Server 2025 before it is accepted. The installers of
+Apple Silicon, Windows Server 2025 and Windows 11 on ARM before it is accepted. The installers of
 every change are also installed on fresh machines and started as a trader
 would on first use, with the account created and signed in:
 
 * the `.deb` and the AppImage on Ubuntu 22.04 (x64 and ARM64)
-* the setup program on Windows Server 2022 and 2025
+* the setup program on Windows Server 2022 and 2025, and the ARM64 setup on Windows 11 on ARM
 * the `.dmg` on Apple Silicon macOS
 
 On Ubuntu the installed app is also driven through its window, and a sandbox
