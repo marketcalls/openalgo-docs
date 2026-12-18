@@ -81,7 +81,7 @@ Some MCP servers (fal.ai, for example) want you to sign in with your account at 
 
 ### Updating a Connector That Signs In
 
-* **Editing it switches it off until it passes a test again.** Edit saves the change and switches the connector off; run its test to switch it back on.
+* **Editing it switches it off until it passes a test again.** Edit saves the change and switches the connector off. It switches on again only once its test passes with the new settings.
 * **A new address signs it out.** Change the server's address and OpenAlgo forgets the sign-in, so the new server never receives the old one's tokens. Sign in again after the test.
 * **A new sign-in method signs it out too.** Moving from a key to OAuth, or back, forgets the old sign-in first. An OAuth connector never carries a key header.
 * **The name, description and note on when to use it** change without signing it out.
