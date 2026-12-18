@@ -91,6 +91,12 @@ Click **Send OTP**, enter the code, and confirm. Enable the trading permissions 
 
 CoinDCX shows the secret once. Copy the API key and the secret and keep them private. Never share them or post them in screenshots. In OpenAlgo, open **Broker Configuration**, choose CoinDCX, and save the key and the secret, then log in with CoinDCX.
 
+```
+BROKER_API_KEY = 'your_api_key_here'
+BROKER_API_SECRET = 'your_api_secret_here'
+REDIRECT_URL = 'http://127.0.0.1:5000/coindcx/callback'
+```
+
 If a key is ever exposed, delete it in the CoinDCX API Dashboard and create a new one.
 
 ### Rate limits
