@@ -23,6 +23,7 @@ draw a basic architecture diagram of an order flow, from signal to fill
   * **Full screen** opens the view over the page. Escape or the same button brings it back.
   * **Report this view** (the flag) opens **About this view**: which tool drew it, where it **Loads from** and **Connects to**, and any host OpenAlgo **Refused**. **Copy the view's details** copies them for the connector's maker, and **Switch off views from** the connector switches its views off there and then.
 * **The view follows OpenAlgo's light and dark themes** where the connector supports it. In analyzer mode it shows as dark.
+* **One card for one drawing.** Some connectors draw in steps: Excalidraw, for example, sends a diagram in parts and carries on from a checkpoint. The chat shows one card, the final drawing, and the earlier steps go on the "Used Excalidraw" line above it, where you can still open them. While the bot is still drawing, the chat shows a line such as "Drawing in Excalidraw, step 2" and no card yet. The card appears when the bot writes again, uses another tool, or finishes. Two separate diagrams in one reply still show two cards. Chats saved before 2.0.4.3 that showed two or three cards for one diagram now show one.
 * **It comes back when you reload the chat.** OpenAlgo keeps the view's page and the call's data with the chat, and deleting the chat deletes them.
 
 ## Used in This Session
@@ -63,7 +64,8 @@ A view can ask OpenAlgo to do a few things for it. Each goes through the same ru
 
 ## Limits
 
-* At most 8 views in one reply. Past that, the bot is told the reply already shows 8.
+* At most 8 views in one reply. Past that, the bot is told the reply already shows 8. Each step of a drawing made in steps counts toward the 8.
+* One call to a connector may send up to 200,000 characters, enough for a diagram of about a thousand Excalidraw elements in one call. A call past that is refused with its size and the limit, and the bot is told to send the work in parts. An approval card still shows a call exactly as it will be sent.
 * At most 50 view pages and 400 views' data kept in one chat.
 * A view's page may be up to 1.5 MB, and the data of one call up to 900 KB. A view that is too large is not shown, and the bot is told so.
 * A view may declare at most 64 hosts in each list.

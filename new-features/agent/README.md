@@ -87,7 +87,7 @@ The agent is entirely tool-driven. Tools are grouped into toolkits, and which to
 * routines, check-backs and price and order watches, so a bot works while you are away;
 * data from [connectors](connectors.md), MCP servers such as the bundled NSE data.
 
-Prices in a drawn chart come from the tool that fetched them, not from the model. See [What the Agent Can Do](capabilities.md) for the detail, and [Agent by Example](examples.md) for prompts that produce each of these.
+Prices in a drawn chart come from the tool that fetched them, not from the model. See [What the Agent Can Do](capabilities.md) for the detail, [Charts and Data Cards](charts-and-data-cards.md) for which chart a set of figures becomes, and [Agent by Example](examples.md) for prompts that produce each of these.
 
 ## Models and Providers
 
@@ -271,6 +271,7 @@ Dictation uses the browser's own speech recognition. Chrome, Edge and Safari hav
 ## In This Section
 
 * [What the Agent Can Do](capabilities.md) covers every toolkit in detail: what the agent can read, draw, compute and write, and the order path in full.
+* [Charts and Data Cards](charts-and-data-cards.md) covers the charts and cards the agent draws: their look, Indian numbers and IST dates, which form for which data, small multiples and a period still in progress.
 * [Agent Configuration](configuration.md) covers Agent settings: registering a model, storing a key, the trading switch, thinking and web search.
 * [Engines](engines.md) covers Claude Code, Codex, OpenCode and Antigravity: installing one, signing it in, its safety test and switching it on for chats, OpenCode on your own sign-ins with any plan, Antigravity, and Codex's command sandbox.
 * [Bots](bots.md) covers making a bot, the panel, the built-in bot, a new bot setting itself up, archive, export and import, and the Journal tab.
@@ -278,7 +279,7 @@ Dictation uses the browser's own speech recognition. Chrome, Edge and Safari hav
 * [Chat Apps](chat-apps.md) covers talking to your bots from Telegram and WhatsApp.
 * [Routines and Automations](routines.md) covers tasks on a schedule, from a webhook or on an order event, run as AI, as your own Python code, or as a free check that wakes the AI, the Automations page where you manage them, the daily limit on AI runs, where results go and how background runs take turns, and the Inbox of what needs you, with its alerts on Telegram, WhatsApp, Slack and Discord.
 * [Watches and Check-backs](watches.md) covers a bot coming back at a time, at a price or when an order ends.
-* [Connectors](connectors.md) covers the bundled NSE data and adding an MCP server of your own.
+* [Connectors](connectors.md) covers the bundled NSE data, adding an MCP server of your own and signing in to it, and [Connector Views (MCP Apps)](connector-views.md) covers a connector's own drawings in the chat.
 * [Voice Agent](voice.md) covers Vega: the microphone on `/agent`, what speaks and what thinks, spoken orders and what an open session costs.
 * [ChatGPT Subscription](chatgpt-subscription.md) covers running the agent on a ChatGPT Plus or Pro plan instead of an API key.
 * [Agent by Example](examples.md) is a set of worked prompts with what each one actually returns.

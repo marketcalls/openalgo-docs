@@ -102,7 +102,7 @@ Ask for a summary card, a table, a small chart or a list with sections you can o
 * **Live figures.** LTP, quote fields and depth on a card tick off the market data feed every second. A card follows at most 25 instruments, and a chat at most 50; a card off screen stops reading until you scroll back to it.
 * **Market cards inside a card** take symbols, never prices: candles, a payoff (of legs or of your open positions), live quotes, depth, a live table and a live combined premium.
 * **Where the numbers came from.** Every card ends with a Sources line naming the reads behind its figures. Figures the bot wrote into the card itself are labelled "Numbers typed by the assistant". A read that failed says so on the Sources line (refused, switched off for this bot, no data, rate limited) instead of a guessed number; after a passing failure the card keeps its last good figures, marked stale. A card that cannot be drawn says "This view could not be drawn. Ask again to redraw it."
-* **Cards from a web search.** When the bot searched the web or opened a page in the same turn, it can draw what it found as a card. The figures are labelled "From the web" with the sites, and the pages are listed by site, title and full address. A card never loads a page or its icon; a page opens in a new tab only when you click it. A card can cite only pages the bot's web search returned or opened in that turn, never a local or private address.
+* **Cards from a web search.** When the bot searched the web or opened a page in the same turn, it can draw what it found as a card, a shareholding donut or a market cap comparison for example. Figures from a page are cited with that page; figures you gave the bot, or that it worked out, are labelled "Numbers typed by the assistant". A price, a candle and anything worked out from them, traded volume, open interest, Greeks and your own account figures are always read from data, never typed. The figures are labelled "From the web" with the sites, and the pages are listed by site, title and full address. A card never loads a page or its icon; a page opens in a new tab only when you click it. A card can cite only pages the bot's web search returned or opened in that turn, never a local or private address.
 * **Numbers the Indian way.** Figures are grouped in lakhs and crores (12,34,567.80), in rupees, and compact amounts are written in lakh and crore. A price drawn as a line or an area is green when the last price is at or above its reference (the previous session's close on an intraday chart) and red below.
 * **Buttons only fill your box.** A card's button can put a question in the box you type in, or fill an order request there, such as "Buy 65 units of NIFTY30DEC2624000CE on NFO at market." Nothing is sent or placed until you send it, and every order still waits for your approval.
 * **The bot's switches apply.** A bot with its account tools off shows no positions in its cards, and a connector tool set to Ask first or Blocked is never read by a card.
@@ -133,11 +133,31 @@ Every result carries a mode of `live` or `analyze`, read at call time from the s
 
 ## Research on the Web
 
-`web_search` returns titles, URLs and snippets. `web_research` returns a synthesised answer with the citations behind it. `web_fetch` reads one page as text, tables included, and accepts only an address you wrote in your message or one a `web_search` in the same turn returned; a private or local address is refused. They are separate tools so that one third-party summary cannot enter the conversation wearing the authority of primary sources. Which provider answers each of them, the keys they need and the per-turn and daily budgets are set on [Agent Configuration](configuration.md).
+`web_search` returns titles, URLs and snippets. `web_research` returns a synthesised answer with the citations behind it. `web_fetch` reads one page as text, tables included, and accepts only an address you wrote in your message, one a `web_search` in the same turn returned, or a screener.in company page whose symbol is a word of your message; a private or local address is refused. They are separate tools so that one third-party summary cannot enter the conversation wearing the authority of primary sources. Which provider answers each of them, the keys they need and the per-turn and daily budgets are set on [Agent Configuration](configuration.md).
 
 Web search is **on** by default and is switched off per conversation from the plus menu in the composer. Off is not a preference: the three tools are not built into the request at all, and the line under the composer says web search is off for this conversation.
 
 The query the model asked for never reaches a provider. The outgoing query is constructed so that every token in it is provably a substring of your own message for that turn; when nothing survives, your message is sent verbatim; when there is no operator message to build from, the search is refused. Results come back labelled as third-party content, lower trust than platform data, and the answer cites real links.
+
+### Where Company Figures Come From
+
+For a company's figures (market cap, P/E, results, shareholding, ratios), every model reads the same list of sources, in the same order, whether it is an API model or an engine with its own web tools (Claude Code, Codex, OpenCode, Antigravity):
+
+1. **screener.in**, the company's page (`screener.in/company/<NSE symbol>/`), read directly with no search first.
+2. **BSE**, its quote page or the filings (PDFs). BSE comes before NSE because NSE's pages rarely answer a request that does not come from a browser.
+3. **NSE**, its quote page or the filings.
+4. **The company's investor pages** or annual report, for reported results.
+5. **Aggregators**: Trendlyne, Tickertape, Moneycontrol and Value Research. Your other preferred sources (scanx.trade by default) come first among them.
+
+The rules that go with the list:
+
+* **Dated figures only.** The bot moves to the next source when a page cannot be read, does not have the company or the figure, shows no date, or holds a price-based figure (market cap, P/E) that is not today's. It says in one line which source it used and why.
+* **When sources disagree.** If two sources differ by more than 2% on market cap, or at all on a reported result, the bot says they differ and gives the exchange's figure.
+* **Never from news.** News, blogs, LinkedIn and Wikipedia are never the source of a figure.
+* **Search only for a page it cannot name.** The bot opens the page it knows first and searches only when it has to.
+* **Comparisons are drawn.** A figure compared across three or more companies or periods is drawn as a chart beside its table, even unasked, with the pages it came from on the Sources line.
+
+screener.in leads the list only while it is in **Preferred sources for company figures** on [Agent Configuration](configuration.md#web-search). Take it out and the list starts at BSE.
 
 ## Generated Code
 
