@@ -56,6 +56,8 @@
   * [Install on Windows](openalgo-desktop/install-on-windows.md)
   * [Install on macOS](openalgo-desktop/install-on-macos.md)
   * [Install on Linux](openalgo-desktop/install-on-linux.md)
+  * [Install on Your Own Server](openalgo-desktop/install-on-your-own-server.md)
+  * [Install with Docker](openalgo-desktop/install-with-docker.md)
   * [First Run and Broker Login](openalgo-desktop/first-run-and-broker-login.md)
   * [Ports and Server Settings](openalgo-desktop/ports-and-server-settings.md)
   * [Network Access and OpenAlgo Mobile](openalgo-desktop/network-access-and-openalgo-mobile.md)

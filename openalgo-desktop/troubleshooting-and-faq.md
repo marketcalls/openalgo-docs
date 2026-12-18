@@ -26,6 +26,29 @@
 | TradingView alerts do not arrive | The app must be open, signed in, with a broker logged in, and reachable through a tunnel. See [Webhooks and the Built-in ngrok Tunnel](webhooks-and-ngrok-tunnel.md) |
 | The ngrok tunnel shows **Error** | The message says why: the authtoken, a domain not on your ngrok account, another ngrok agent already using your domain, or no internet |
 
+## On your own server
+
+For the server build (from 1.0.14), installed with
+[Install on Your Own Server](install-on-your-own-server.md) or
+[Install with Docker](install-with-docker.md). Run the commands over SSH;
+`sudo openalgo-ctl list` names your instances.
+
+| What you see | Why, and what to do |
+| --- | --- |
+| After a reboot or an update, scripts get "Sign in to OpenAlgo to use the API" and alerts are refused | By design: after every start the keys stay locked until you sign in. Open `https://<your domain>` and sign in with your two-factor code. `sudo openalgo-ctl status` shows "locked until you sign in" while it waits |
+| The installer stops: "Port 80 (or 443) is already in use by ..." | Another web server or a hosting panel holds the port nginx needs. Stop and disable it (for Apache: `sudo systemctl disable --now apache2`) and run the installer again. Nothing was changed |
+| An instance does not start, and `sudo openalgo-ctl logs` says "did not start: ... Choose another port ... or stop the program that uses it" | A program started since the install took the instance's port. Find it with `sudo ss -ltnp 'sport = :5000'` (the port the log names), stop it, then `sudo openalgo-ctl restart` |
+| An OpenScript strategy "was stopped because it needed more memory than one strategy may use on this server" | Each live run may use up to 256 MB. Shorten its history or simplify the script, then start it again. Other runs carry on |
+| An OpenScript strategy "was stopped because one bar took longer than 5 seconds to run", or because loading it and replaying its history took longer than 120 seconds | Scripts run more slowly on the server than on the chart. Simplify the script or shorten its history, and try new scripts in sandbox mode first |
+| The browser says the certificate has expired | certbot renews it by itself. `sudo certbot renew --dry-run` names the cause: usually the domain no longer points at the server, port 80 is closed at your cloud provider, or Cloudflare's **Always Use HTTPS** is on |
+| Cloudflare shows error 521 | Cloudflare reached the server and nothing answered on HTTPS. Check nginx (`sudo systemctl status nginx`), that ports 80 and 443 are open at your cloud provider, and that the DNS record has the server's current address |
+| Error 502 | nginx answers but OpenAlgo does not: `sudo openalgo-ctl status` and `sudo openalgo-ctl logs` say why |
+| "Too many redirects" behind Cloudflare | Set Cloudflare's **SSL/TLS** mode to **Full (strict)**, not **Flexible** |
+| `update.sh` refuses: "It is 10:15 IST ... runs only between 23:30 and 09:00 IST" | An update restarts OpenAlgo, which then waits for you to sign in. Run it after market hours, or add `--force` |
+| The Docker installer or `update.sh` refuses the image ("is not signed by the OpenAlgo release workflow", "Could not download cosign", "cosign is missing or changed") | The image's signature could not be checked, so nothing was changed. Check the server can reach github.com and Sigstore (`rekor.sigstore.dev`, `tuf-repo-cdn.sigstore.dev`); run `install-docker.sh` again to put cosign back. Never use an image that is really unsigned |
+| Opening the server's IP address shows nothing | By design: nginx answers only your domain |
+| Forgot your OpenAlgo password | On a server there is no **Forgot password** in the browser. Run `sudo openalgo-ctl reset`, then set up your broker keys, the new API key and two-factor sign-in again |
+
 ## Frequently asked questions
 
 ### Is OpenAlgo Desktop free?
@@ -40,7 +63,19 @@ many brokers can be saved; one is logged in at a time.
 ### Do I need Python, a `.env` file or a server?
 
 No. The installer is everything. Python is only needed if you write your own
-scripts with the OpenAlgo Python SDK.
+scripts with the OpenAlgo Python SDK. A server is optional: from 1.0.14 the
+same app can also run on your own Linux server, so that it trades with your
+computer off ([Install on Your Own Server](install-on-your-own-server.md)).
+
+### Can I run OpenAlgo Desktop on a VPS, in Docker or as a service?
+
+From 1.0.14, yes, with its server build: a `.deb` for Ubuntu 22.04 and 24.04
+and Debian 12 and 13 (x64 and ARM64) with an installer that sets up nginx,
+HTTPS and the firewall, or a signed Docker image. You open it in a browser on
+your own domain. It stays locked after every restart until you sign in, and
+two-factor sign-in is required. See
+[Install on Your Own Server](install-on-your-own-server.md) and
+[Install with Docker](install-with-docker.md).
 
 ### Can I run my Python strategies?
 
@@ -54,7 +89,9 @@ OpenAlgo) is not in the desktop.
 No. OpenAlgo trades only while it is open, signed in and the computer is
 awake. Closing it stops the API, the feed, strategies, OpenScript runs and
 stop and target tracking. Positions and orders already placed stay at your
-broker; use your broker's app to watch them while OpenAlgo is closed.
+broker; use your broker's app to watch them while OpenAlgo is closed. To
+trade all day with your computer off, run the server build on your own server
+(from 1.0.14).
 
 ### Why do I have to log in to my broker every day?
 

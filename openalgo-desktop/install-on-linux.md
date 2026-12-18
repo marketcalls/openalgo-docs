@@ -71,7 +71,7 @@ open orders), quitting asks first.
 
 ## What Linux needs
 
-* A graphical desktop session (GNOME, KDE, Cinnamon, XFCE and others). OpenAlgo Desktop cannot run on a headless server, over SSH only, or in Docker; use OpenAlgo web there.
+* A graphical desktop session (GNOME, KDE, Cinnamon, XFCE and others). The desktop app cannot run on a headless server, over SSH only, or in Docker; from 1.0.14 use its server build there: [Install on Your Own Server](install-on-your-own-server.md) or [Install with Docker](install-with-docker.md).
 * WebKitGTK 4.1 and GTK 3 (installed with the `.deb`).
 * glibc 2.35 or newer (Ubuntu 22.04 and later have it).
 
