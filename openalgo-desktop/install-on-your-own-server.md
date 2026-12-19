@@ -34,7 +34,9 @@ installer asks for the certificate.
 **On Cloudflare**, set the record to **DNS only** (grey cloud). Behind
 Cloudflare's proxy (orange cloud) every visitor reaches your server from a
 Cloudflare address, and version 1.0.14 counts request limits and sign-in
-attempts per address, so visitors would share them. If you use the proxy
+attempts per address, so visitors would share them: the installed nginx
+site does not read the visitor's address from Cloudflare's headers. If you
+use the proxy
 anyway, set **SSL/TLS** to **Full (strict)** (never **Flexible**, which loops
 with "too many redirects") and leave **Always Use HTTPS** off, so that
 certificate renewals still reach the server.
@@ -138,7 +140,11 @@ then the API answers "Sign in to OpenAlgo to use the API", webhooks are
 refused, and the bots and your broker session wait. When you sign in, your
 broker session from today comes back.
 
-If you rely on TradingView alerts, check after any server restart that you
+OpenAlgo cannot send you a Telegram, Slack or Discord message while it is
+locked, since their keys are locked too. It writes one line to its log
+instead ("OpenAlgo server started and is waiting for you to sign in ... Sign
+in at https://algo.example.com."), which `sudo openalgo-ctl logs` shows. If
+you rely on TradingView alerts, check after any server restart that you
 are signed in. `sudo openalgo-ctl status` says whether it is locked.
 
 ## Managing it: openalgo-ctl
@@ -227,10 +233,11 @@ explains how to restore one.
 
 ## What is different from the desktop app
 
-* **No ngrok tunnel and no "Allow access from other devices" switch.** nginx on your domain is the way in.
+* **No ngrok tunnel and no "Allow access from other devices" switch.** They are switched off on a server: nginx on your domain is the way in.
+* **The restart notice is a log line**, not a Telegram, Slack or Discord message (see above).
 * **Server Settings is read-only.** Ports come from the installer, and the domain changes with `change-domain.sh`.
 * **Login setup and password reset only over SSH**, and two-factor sign-in is required.
-* **Remote MCP is off** until you turn it on under **Admin**; on a server every AI client counts as remote.
+* **Remote MCP is off** until you turn it on under **Admin**; on a server every AI client that connects through your domain counts as remote, even one on the server itself.
 * **No update notice in the app.** Update with `update.sh`.
 * **OpenScript live runs** use the same engine as the chart, inside the server, with limits per run: a run that needs more than 256 MB of memory, more than 120 seconds to load its history, or more than 5 seconds for one bar is stopped with a message saying which, and the others carry on.
 

@@ -138,6 +138,32 @@ The app is then on `127.0.0.1:5000` and the feed on `127.0.0.1:8765`, without
 HTTPS: put your own reverse proxy with a certificate in front. For daily
 trading on your own Windows or Mac computer, the desktop app is simpler.
 
+### What your own reverse proxy must do
+
+OpenAlgo reads a visitor's address from one header, and only on a
+connection from the address the compose file gives as `--trusted-proxy`:
+the compose network's gateway, `172.30.0.1`, because Docker's published
+ports reach the container from there. From any other address the headers
+are ignored. So the proxy must:
+
+* **Overwrite the header, never append to it.** By default OpenAlgo reads
+  `X-Real-IP` (`--client-ip-header x-real-ip`): set it to the address that
+  connected to the proxy, as nginx's `proxy_set_header X-Real-IP
+  $remote_addr;` does. With `--client-ip-header x-forwarded-for` in the
+  compose file's command, OpenAlgo reads the last `X-Forwarded-For` entry,
+  the one your proxy added. A proxy that passes on what the visitor sent
+  lets anyone choose the address their limits and bans count against.
+* **Be the only way to the app.** Keep the published ports on `127.0.0.1`
+  as the compose file does. Every program on the server that connects to
+  `127.0.0.1:5000` reaches the container from the gateway, so it counts as
+  the proxy; that is safe only because nothing outside the server can.
+* **Pass `Host` and `X-Forwarded-Proto: https`**: OpenAlgo answers only
+  its own domain, and marks the session cookie `Secure` and sends HSTS only
+  over https.
+
+Behind Cloudflare's proxy (orange cloud), set the record to **DNS only**
+for 1.0.14: the proxy would see only Cloudflare's addresses.
+
 ## Removing it
 
 In `/opt/openalgo-server/<instance>`, `sudo docker compose down` removes the
