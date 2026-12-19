@@ -52,12 +52,17 @@ sudo ./install.sh
 It asks:
 
 1. **Your domain**, for example `algo.example.com`.
-2. **Whether to switch the server to IST** (Asia/Kolkata), if it is not
+2. **An email address for Let's Encrypt**, the contact of the server's Let's
+   Encrypt account. Press Enter for `admin@` your domain. It is not asked
+   again once the server has a Let's Encrypt account
+   (`sudo certbot show_account` shows its address;
+   `sudo certbot update_account --email <address>` changes it).
+3. **Whether to switch the server to IST** (Asia/Kolkata), if it is not
    already. OpenAlgo keeps market times in IST whatever the server's time
    zone; IST only makes logs easier to read.
-3. **Whether to turn on fail2ban** to block repeated failed SSH logins. The
+4. **Whether to turn on fail2ban** to block repeated failed SSH logins. The
    default is no.
-4. **Your OpenAlgo login**: user name, email and password, typed on the
+5. **Your OpenAlgo login**: user name, email and password, typed on the
    server. The account cannot be created from a browser, so nobody who
    finds your domain can claim a fresh server.
 
@@ -78,9 +83,11 @@ After every restart of the server, sign in again: until then the API, webhooks a
 ```
 
 Running the installer again changes nothing that is already set up, and says
-so. For unattended installs it takes `--domain`, `--email` (for Let's
-Encrypt's expiry notices), `--version`, `--yes` and `--deb <file>`; see
-`sudo ./install.sh --help`.
+so. For unattended installs it takes `--domain`, `--email` (the Let's
+Encrypt address; without it, `admin@` your domain), `--version`, `--yes`
+and `--deb <file>`; see `sudo ./install.sh --help`. certbot renews the
+certificate by itself; Let's Encrypt no longer emails expiry warnings
+(since June 2025).
 
 ## First sign-in
 
@@ -179,14 +186,16 @@ chmod +x update.sh
 sudo ./update.sh
 ```
 
-* It runs only between 23:30 and 09:00 IST, because an update restarts OpenAlgo, which then waits for you to sign in. `--force` runs it at any time.
+* It runs only between 00:30 and 08:00 IST, because an update restarts OpenAlgo, which then waits for you to sign in: after MCX's evening session (to 23:55) and before the morning's pre-open. `--force` runs it at any time. Crypto trades around the clock, so stop crypto strategies yourself before updating.
+* It only moves forward: a version older than the installed one is refused before anything stops.
 * It backs up each instance's data folder to `/var/backups/openalgo/<instance>/` first.
 * If an instance does not come up on the new version, it puts back the previous version and the backed-up data, starts it again and says so.
 * Then sign in again.
 
-`--version <x.y.z>` installs a given release. Going back to an older version
-after a newer one has started needs the backup made before the update, since
-an older version never opens data a newer one has used: the
+`--version <x.y.z>` installs a given release, newer than the installed one.
+`update.sh` does not go back: an older version never opens data a newer one
+has used. Going back by hand needs the backup made just before the update
+and the older package or image; the
 [install guide](https://github.com/marketcalls/openalgo-desktop/blob/master/server/README.md#going-back-to-an-earlier-version)
 has the steps.
 

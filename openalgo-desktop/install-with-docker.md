@@ -45,8 +45,8 @@ It ends with the same addresses as the native install:
 with their domain. Each gets its own container, ports, Docker network,
 certificate and login.
 
-**Options:** `--domain`, `--email`, `--version` and `--yes` as for the
-native installer; `--image <ref>` to use an image already on the server;
+**Options:** `--domain`, `--email` (the Let's Encrypt address, asked when
+not given), `--version` and `--yes` as for the native installer; `--image <ref>` to use an image already on the server;
 `--skip-verify` to skip the signature check (it warns, and the install log
 records it: only for an image you built yourself).
 
