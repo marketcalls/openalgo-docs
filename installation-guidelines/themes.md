@@ -190,7 +190,7 @@ npm ci
 npm run build
 ```
 
-This requires Node.js 20.20+, 22.22+ or 24.13+ (the range declared in `frontend/package.json`). `npm run dev` starts the Vite dev server if you would rather iterate with hot reload.
+This requires Node.js 22.24.0+, 24.24.0+ or 26.15.1+ (the range declared in `frontend/package.json`). `npm run dev` starts the Vite dev server if you would rather iterate with hot reload.
 
 To add a new accent colour you need to touch three places:
 
