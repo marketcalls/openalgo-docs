@@ -1,24 +1,5 @@
 # Install Dependencies
 
-Navigate to the directory where OpenAlgo is cloned and install `uv`, the package manager OpenAlgo uses:
+OpenAlgo is now installed with one command. The earlier manual steps on this page have been replaced by the installer.
 
-```bash
-cd openalgo
-brew install uv    # or: pip3 install uv
-```
-
-`uv` creates the `.venv` virtual environment and resolves every dependency from `pyproject.toml` the first time you start OpenAlgo, so there is no separate install step:
-
-```bash
-uv run app.py
-```
-
-The first run takes a few minutes while the environment is built. Later runs start immediately.
-
-If you prefer to install the dependencies ahead of time rather than on first launch, run:
-
-```bash
-uv sync
-```
-
-<figure><img src="../../.gitbook/assets/Install dependencies.png" alt=""><figcaption></figcaption></figure>
+Follow the [macOS Installation](README.md) guide for the current steps: create a project folder, run the install command, and open OpenAlgo in your browser. The same command updates OpenAlgo later.

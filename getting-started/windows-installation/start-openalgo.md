@@ -1,11 +1,5 @@
 # Start OpenAlgo
 
-From the `openalgo` directory, start the application with:
+OpenAlgo is now installed with one command. The earlier manual steps on this page have been replaced by the installer.
 
-```powershell
-uv run app.py
-```
-
-The startup banner reports the endpoints once the server is ready: the web app on `http://127.0.0.1:5000` and the WebSocket proxy on `ws://127.0.0.1:8765`.
-
-<figure><img src="../../.gitbook/assets/Running OpenAlgo Application.png" alt=""><figcaption></figcaption></figure>
+Follow the [Windows Installation](README.md) guide for the current steps: create a project folder, run the install command, and open OpenAlgo in your browser. The same command updates OpenAlgo later.

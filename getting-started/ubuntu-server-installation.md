@@ -2,7 +2,7 @@
 
 ###
 
-{% embed url="https://www.youtube.com/watch?v=Po7bxFsUPyQ" %}
+{% embed url="https://www.youtube.com/watch?v=SSF3YW9n-wo" %}
 
 #### Prerequisites
 
@@ -69,20 +69,12 @@ ssh user@your_server_ip
 
 #### Installation Steps
 
-**1. Download the Installation Script**
+**1. Run the Server Installer**
+
+The server installer is the **Server** command on [openalgo.in](https://openalgo.in). Run it from your SSH session, because it asks questions on the terminal:
 
 ```bash
-mkdir -p ~/openalgo-install
-cd ~/openalgo-install
-
-wget https://raw.githubusercontent.com/marketcalls/openalgo/main/install/install.sh
-chmod +x install.sh
-```
-
-**2. Run the Installation Script**
-
-```bash
-sudo ./install.sh
+curl -fsSL https://openalgo.in/server.sh | sudo bash
 ```
 
 The script will interactively prompt you for:
@@ -100,7 +92,7 @@ The installer will:
 * Configure Nginx with HTTPS via Let's Encrypt (Certbot)
 * Set up the OpenAlgo application under `/var/python/openalgo`
 * Create the systemd unit `openalgo.service`
-* Generate timestamped installation logs in `~/openalgo-install/logs/`
+* Write a timestamped installation log to a `logs` folder in the directory you ran the command from, and print its path when it finishes
 
 **Default Layout (single deployment)**
 

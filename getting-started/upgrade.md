@@ -327,25 +327,45 @@ Then in the browser: log in, confirm the dashboard loads, and confirm live data 
 
 ***
 
-### Option 3: Desktop / Local: Update Scripts (Recommended)
+### Option 3: Desktop / Local: One-Command Update (Recommended)
 
-OpenAlgo runs cross-platform, Windows, macOS and Linux desktops all have a one-command update path using the bundled scripts.
+If you installed OpenAlgo with the one-line installer from [openalgo.in](https://openalgo.in), update it by running the same command again. Stop OpenAlgo first (`Ctrl+C` in the window where it runs), then open a terminal in the folder that contains your `openalgo` folder, or inside the `openalgo` folder itself.
 
-#### Windows
+#### Windows (PowerShell)
+
+```powershell
+irm https://openalgo.in/install.ps1 | iex
+```
+
+#### macOS / Linux
+
+```bash
+curl -fsSL https://openalgo.in/install.sh | bash
+```
+
+On an existing install, the command performs the same safe sequence on every platform: it refuses to continue while OpenAlgo is running or its port is in use, **backs up your databases** to a timestamped `db/backup_<date>_<time>` folder, sets aside any changes to OpenAlgo's own files with `git stash`, downloads the latest code with `git pull --ff-only`, updates the Python packages with `uv sync`, and upgrades the databases with `uv run upgrade/migrate_all.py`. Your `.env` file and your databases are never replaced. It then starts OpenAlgo again.
+
+See [Windows Installation](windows-installation/README.md), [macOS Installation](mac-os-installation/README.md) and [Linux Installation](ubuntu-no-custom-domain.md) for details.
+
+#### Bundled update scripts
+
+The scripts bundled with OpenAlgo also update a local installation:
+
+Windows:
 
 ```bat
 cd openalgo
 install\update.bat
 ```
 
-#### macOS / Linux
+macOS / Linux:
 
 ```bash
 cd openalgo
 bash install/update.sh
 ```
 
-Both scripts detect a local (non-server) installation automatically and perform the same safe sequence: **back up all databases** (openalgo, logs, latency, sandbox, historify) to a timestamped `db\backup_<timestamp>\` folder → `git pull` → report any new `.env` variables → update dependencies via uv → run all database migrations. Your `.env` is never touched.
+Both scripts detect a local (non-server) installation automatically and perform the same safe sequence: **back up all databases** (openalgo, logs, latency, sandbox, historify) to a timestamped `db/backup_<timestamp>/` folder, `git pull`, report any new `.env` variables, update dependencies via uv, and run all database migrations. Your `.env` is never touched.
 
 After the script finishes, start OpenAlgo as usual:
 
