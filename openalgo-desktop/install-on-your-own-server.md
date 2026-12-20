@@ -67,8 +67,13 @@ It asks:
 4. **Whether to turn on fail2ban** to block repeated failed SSH logins. The
    default is no.
 5. **Your OpenAlgo login**: user name, email and password, typed on the
-   server. The account cannot be created from a browser, so nobody who
-   finds your domain can claim a fresh server.
+   server, then **two-factor sign-in**: scan the QR code drawn in the
+   terminal with an authenticator app (Google Authenticator, Microsoft
+   Authenticator, Authy or similar; the key is printed too, to type in by
+   hand) and type the 6-digit code the app shows. Nothing is saved until
+   that code is right. Keep your phone at hand when you install. The
+   account and its authenticator cannot be set up from a browser, so
+   nobody who finds your domain can claim a fresh server.
 
 Then it installs nginx, certbot and the firewall, downloads the
 `openalgo-server` package for your processor from the latest
@@ -99,11 +104,10 @@ certificate by itself; Let's Encrypt no longer emails expiry warnings
    `https://algo.example.com/<broker>/callback` (for example
    `https://algo.example.com/zerodha/callback`). **Broker Configuration** in
    OpenAlgo shows the exact address.
-2. Open `https://algo.example.com` and sign in.
-3. Set up two-factor sign-in (TOTP) with an authenticator app when OpenAlgo
-   asks. On a server it is required, and nothing else opens until it is
-   done.
-4. Enter your broker keys on **Broker Configuration** and log in from
+2. Open `https://algo.example.com` and sign in with your login and the
+   code your authenticator app shows. On a server the code is required at
+   every sign-in.
+3. Enter your broker keys on **Broker Configuration** and log in from
    **Select Broker**, as in [First Run and Broker Login](first-run-and-broker-login.md).
 
 ## Your addresses
@@ -159,7 +163,7 @@ are signed in. `sudo openalgo-ctl status` says whether it is locked.
 | `sudo openalgo-ctl restart` | Restart; sign in again afterwards |
 | `sudo openalgo-ctl backup` | Stop, copy the data folder to `/var/backups/openalgo/<instance>/<date>_<time>`, start again |
 | `sudo openalgo-ctl setup` | Create the OpenAlgo login, if the installer did not |
-| `sudo openalgo-ctl reset` | Start fresh after a forgotten password: account, settings and history stay; broker keys, API key and two-factor sign-in are set up again |
+| `sudo openalgo-ctl reset` | Start fresh after a forgotten password: account, settings and history stay; you set up a new authenticator on the spot, and broker keys and the API key are added again after you sign in |
 
 Add the instance name (for example `main`) when the server has more than one.
 
