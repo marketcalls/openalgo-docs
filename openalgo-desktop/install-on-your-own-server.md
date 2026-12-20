@@ -31,13 +31,15 @@ has one). Check it from your own computer with `nslookup algo.example.com`;
 it must answer with the server's address. Let's Encrypt checks this when the
 installer asks for the certificate.
 
-**On Cloudflare**, set the record to **DNS only** (grey cloud). Behind
-Cloudflare's proxy (orange cloud) every visitor reaches your server from a
-Cloudflare address, and version 1.0.14 counts request limits and sign-in
-attempts per address, so visitors would share them: the installed nginx
-site does not read the visitor's address from Cloudflare's headers. If you
-use the proxy
-anyway, set **SSL/TLS** to **Full (strict)** (never **Flexible**, which loops
+**On Cloudflare**, set the record to **DNS only** (grey cloud) unless you
+want Cloudflare in front. Behind Cloudflare's proxy (orange cloud) every
+visitor reaches your server from a Cloudflare address, and OpenAlgo counts
+request limits and sign-in attempts per address, so visitors would share
+them: the installed nginx site does not read the visitor's address from
+Cloudflare's headers. If you use the proxy, add the small nginx file the
+[user guide](https://github.com/marketcalls/openalgo-desktop/blob/master/docs/user/own-server.md#dns-and-cloudflare)
+gives, which takes the visitor's address from Cloudflare's own addresses
+only, set **SSL/TLS** to **Full (strict)** (never **Flexible**, which loops
 with "too many redirects") and leave **Always Use HTTPS** off, so that
 certificate renewals still reach the server.
 
@@ -225,9 +227,11 @@ tools, and your alert addresses.
 `sudo openalgo-ctl backup` copies the whole data folder (account, settings,
 strategies, history, sandbox and Historify data, and the keys, still
 encrypted with your password) to `/var/backups/openalgo/<instance>/`, readable
-by root only. `update.sh` makes the same copy before every update. Backups
-are never deleted for you, and they stay on the server: copy them elsewhere
-from time to time. The
+by root only. `update.sh` makes the same copy before every update. The
+newest five of each instance are kept and older ones deleted;
+`sudo openalgo-ctl reset` deletes them all, since they hold the login you
+are replacing. They stay on the server: copy them elsewhere from time to
+time. The
 [install guide](https://github.com/marketcalls/openalgo-desktop/blob/master/server/README.md#backups)
 explains how to restore one.
 
@@ -237,7 +241,7 @@ explains how to restore one.
 * **The restart notice is a log line**, not a Telegram, Slack or Discord message (see above).
 * **Server Settings is read-only.** Ports come from the installer, and the domain changes with `change-domain.sh`.
 * **Login setup and password reset only over SSH**, and two-factor sign-in is required.
-* **Remote MCP is off** until you turn it on under **Admin**; on a server every AI client that connects through your domain counts as remote, even one on the server itself.
+* **Remote MCP is off** until you turn it on under **Admin**; on a server every AI client counts as remote, even one on the server itself.
 * **No update notice in the app.** Update with `update.sh`.
 * **OpenScript live runs** use the same engine as the chart, inside the server, with limits per run: a run that needs more than 256 MB of memory, more than 120 seconds to load its history, or more than 5 seconds for one bar is stopped with a message saying which, and the others carry on.
 
@@ -248,6 +252,7 @@ explains how to restore one.
 * nginx answers only your domain; a request for the server's IP address or another name gets no answer.
 * HTTPS with an automatically renewed Let's Encrypt certificate, HSTS and TLS 1.2 or 1.3 only.
 * Security headers on every answer, and request limits per visitor in front of OpenAlgo's own limits.
+* At most 20 failed sign-ins a minute and 100 an hour at your login from the whole internet, on top of each visitor's own limit. An address or browser that signed in in the last 30 days is not held by that bound, so guessers cannot lock you out. After a restart, until you sign in again, they can delay a sign-in from a new address by up to an hour.
 * Webhook addresses, which carry their secret, are not written to nginx's logs.
 * The service runs as its own user with systemd's sandboxing, and its data folder is readable by that user only.
 
