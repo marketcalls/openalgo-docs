@@ -78,8 +78,8 @@ in a browser on your own domain over HTTPS.
 | Windows Server, macOS | No server package | Use the desktop app on your own computer |
 
 It needs a domain whose DNS points at the server, ports 22, 80 and 443
-open, and an authenticator app on your phone (two-factor sign-in is required
-and set up during the install). Servers under 2 GB of memory get a swap file
+open. Two-factor sign-in with an authenticator app is optional and off by
+default, and recommended for a server on the internet. Servers under 2 GB of memory get a swap file
 from the installer. Each native instance may use at most 3 GB of memory, and
 a Docker instance 2 GB unless you raise it.
 

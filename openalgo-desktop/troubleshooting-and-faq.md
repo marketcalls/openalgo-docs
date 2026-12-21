@@ -35,7 +35,7 @@ For the server build (from 1.0.14), installed with
 
 | What you see | Why, and what to do |
 | --- | --- |
-| After a reboot or an update, scripts get "Sign in to OpenAlgo to use the API" and alerts are refused | By design: after every start the keys stay locked until you sign in. Open `https://<your domain>` and sign in with your two-factor code. `sudo openalgo-ctl status` shows "locked until you sign in" while it waits |
+| After a reboot or an update, scripts get "Sign in to OpenAlgo to use the API" and alerts are refused | By design: after every start the keys stay locked until you sign in. Open `https://<your domain>` and sign in (with your two-factor code, if you turned it on). `sudo openalgo-ctl status` shows "locked until you sign in" while it waits |
 | The installer stops: "Port 80 (or 443) is already in use by ..." | Another web server or a hosting panel holds the port nginx needs. Stop and disable it (for Apache: `sudo systemctl disable --now apache2`) and run the installer again. Nothing was changed |
 | No Telegram, Slack or Discord message came after the server restarted | None is sent: those keys stay locked until you sign in. OpenAlgo writes "... waiting for you to sign in ... Sign in at https://<your domain>." to its log instead (`sudo openalgo-ctl logs`) |
 | An instance does not start, and `sudo openalgo-ctl logs` says "did not start: ... Choose another port ... or stop the program that uses it" | A program started since the install took the instance's port. Find it with `sudo ss -ltnp 'sport = :5000'` (the port the log names), stop it, then `sudo openalgo-ctl restart` |
@@ -52,10 +52,12 @@ For the server build (from 1.0.14), installed with
 | "... has no signature beside it (... .sigstore.json, from the same release), so it was not installed" | `--deb` was given a package without its signature. Download the `.deb.sigstore.json` of the same release into the same folder and run it again |
 | "... is version 1.0.x, not 1.0.y, so it was not installed", or an image "was published as version ... but is version ..." | The package or image is not the version its file name or tag says, so nothing was changed. Download it again from the release; do not use one that still does not match |
 | The Docker installer stops: "Docker's signing key has fingerprint ..., not ..., so Docker was not installed" | The key downloaded from Docker's repository is not Docker's published one. Nothing was installed. Try again later; if it keeps happening, install Docker yourself from [Docker's instructions](https://docs.docker.com/engine/install/) and run the installer again |
-| `openalgo-ctl setup` or `reset` says it "asks for the password on the terminal ... so run it in one, with its input and output on the terminal" | Setup and reset show the authenticator's key on the terminal only. Run them directly in an SSH session, without a pipe or a redirected output. Nothing was changed |
+| `openalgo-ctl setup` or `reset` says it "asks for the password on the terminal ... so run it in one, with its input and output on the terminal" | They can show an authenticator's key, so they run only on a terminal. Run them directly in an SSH session, without a pipe or a redirected output. Nothing was changed |
+| The setup page says to open the setup link the installer printed, or that the link expired | The page needs the whole one-time link (`https://<your domain>/setup#...`, including everything after `#`; some chat and mail apps cut a link there). For a new one, run `sudo openalgo-ctl setup-link` over SSH; the old one stops working. Or create the account with `sudo openalgo-ctl setup`. Once the account exists there is no link: sign in |
+| Lost the phone with your authenticator app | Over SSH, run `sudo openalgo-ctl two-factor off`. It asks for the account's password and turns two-factor sign-in off. Sign in with the password, then turn it on again on **Profile**, **TOTP** tab, with the new phone |
 | Behind Cloudflare's proxy, sign-in attempts or limits run out for no reason | nginx is counting Cloudflare's addresses, not your visitors'. Add the Cloudflare file from [If your domain is on Cloudflare](install-on-your-own-server.md#if-your-domain-is-on-cloudflare), or set the record to **DNS only** |
 | Opening the server's IP address shows nothing | By design: nginx answers only your domain |
-| Forgot your OpenAlgo password | On a server there is no **Forgot password** in the browser. Run `sudo openalgo-ctl reset` over SSH: it sets a new password and a new authenticator on the terminal (remove the old OpenAlgo entry from your authenticator app). Then sign in, enter your broker keys again and copy the new API key into your tools |
+| Forgot your OpenAlgo password | On a server there is no **Forgot password** in the browser. Run `sudo openalgo-ctl reset` over SSH: it sets a new password and asks whether to turn on two-factor sign-in with a new authenticator (remove the old OpenAlgo entry from your authenticator app). Then sign in, enter your broker keys again and copy the new API key into your tools |
 
 ## Frequently asked questions
 
@@ -81,8 +83,8 @@ From 1.0.14, yes, with its server build: a `.deb` for Ubuntu 22.04 and 24.04
 and Debian 12 and 13 (x64 and ARM64) with an installer that sets up nginx,
 HTTPS and the firewall, or a Docker image; both are signed, and the installers
 refuse one whose signature does not check out. You open it in a browser on
-your own domain. It stays locked after every restart until you sign in, and
-two-factor sign-in is required. See
+your own domain. It stays locked after every restart until you sign in.
+Two-factor sign-in is optional, as on the desktop, and recommended there. See
 [Install on Your Own Server](install-on-your-own-server.md) and
 [Install with Docker](install-with-docker.md).
 

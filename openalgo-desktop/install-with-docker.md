@@ -13,8 +13,8 @@ package does not support.
 The same as for the [native install](install-on-your-own-server.md#what-you-need):
 an Ubuntu or Debian server (Ubuntu 22.04 or 24.04 and Debian 12 or 13 are
 tested; other releases of the two continue with a warning), a domain whose
-DNS points at it, ports 22, 80 and 443 open at your cloud provider, and an
-authenticator app on your phone. Docker itself is installed for you if it is
+DNS points at it, and ports 22, 80 and 443 open at your cloud provider.
+Docker itself is installed for you if it is
 missing. If your domain is on Cloudflare, read
 [If your domain is on Cloudflare](install-on-your-own-server.md#if-your-domain-is-on-cloudflare)
 first: it applies to Docker installs unchanged, since nginx runs on the
@@ -31,31 +31,28 @@ sudo ./install-docker.sh
 ```
 
 It asks for your domain, the Let's Encrypt address, whether to switch the
-server to IST, your OpenAlgo login with its two-factor sign-in, and whether
-to turn on fail2ban for SSH, as the
-[native installer](install-on-your-own-server.md#install) does. Then it:
+server to IST and whether to turn on fail2ban for SSH, all up front, as the
+[native installer](install-on-your-own-server.md#install) does, and takes
+the same `--admin-*` options for an unattended install. Then it:
 
 1. Installs nginx, certbot and the firewall on the server, and a pinned copy of `cosign`, the tool that checks signatures, itself checked by its SHA-256.
 2. Installs Docker from Docker's own apt repository if it is missing, checking Docker's signing key against its published fingerprint; a key that does not match stops the install.
 3. Pulls the image of the latest release and uses it only if cosign confirms that OpenAlgo's release workflow signed it, and only if the image's version label is the version its tag names, so a tag moved to another build is caught. The image is then pinned by its digest, so it cannot change under you. The nginx files and the compose file come from the release's signed package, checked the same way.
 4. Writes the instance's proxy secret, the key nginx proves itself to OpenAlgo with: `/etc/openalgo/proxy/<instance>.secret` for nginx, readable by root only, and a copy for the container, `proxy-secret` beside the compose file, read-only (mode 0400) and owned by the container's user 1000.
 5. Writes the instance's `docker-compose.yaml` in `/opt/openalgo-server/<instance>/`, with the next free ports (5000 and 8765 for the first instance, published on `127.0.0.1` only) and its own Docker network (`172.30.0.0/24` for the first, `172.30.1.0/24` for the second, and so on). The instance is named after its domain with dashes for dots: `algo-example-com` for `algo.example.com`.
-6. Asks for your login with the container stopped. It runs `docker compose run --rm --no-deps -it openalgo-server setup --data /data`, which draws the authenticator's QR code in your terminal; the container is removed afterwards, so its output does not stay in Docker's logs.
-7. Gets a Let's Encrypt certificate, writes the nginx site, lets in only SSH, HTTP and HTTPS, starts the container and waits until Docker reports it healthy.
-
-The login step needs a real terminal for both input and output, as for the
-native install; run without one, the installer skips it and you create the
-login afterwards with `sudo openalgo-ctl setup <instance>`.
+6. Gets a Let's Encrypt certificate, writes the nginx site, lets in only SSH, HTTP and HTTPS, starts the container and waits until Docker reports it healthy.
 
 It ends with the same addresses as the native install:
 `https://algo.example.com` for the app and the API,
 `wss://algo.example.com/ws` for the feed, and
-`https://algo.example.com/<broker>/callback` for your broker. Continue with
+`https://algo.example.com/<broker>/callback` for your broker, and with the
+one-time setup link that creates your account in the browser (a new one:
+`sudo openalgo-ctl setup-link <instance>`). Continue with
 [First sign-in](install-on-your-own-server.md#first-sign-in).
 
 **For a second trader** on the same server, run `install-docker.sh` again
 with their domain. Each gets its own container, ports, Docker network,
-proxy secret, certificate and login. `openalgo-ctl` is installed as
+proxy secret, certificate, setup link and account. `openalgo-ctl` is installed as
 `/usr/local/bin/openalgo-ctl` when the native package is not on the server.
 
 **Options:** `--domain`, `--email` (the Let's Encrypt address, asked when
@@ -78,7 +75,8 @@ The same commands as the native install, with the instance's name:
 | `sudo openalgo-ctl logs algo-example-com` | The container's log |
 | `sudo openalgo-ctl restart algo-example-com` | Restart; sign in again afterwards |
 | `sudo openalgo-ctl backup algo-example-com` | Copy the data to `/var/backups/openalgo/algo-example-com/`; the newest five are kept |
-| `sudo openalgo-ctl setup` / `reset` | Create the login, or start fresh after a forgotten password; both set up the authenticator on the terminal, with the container stopped |
+| `sudo openalgo-ctl setup-link algo-example-com` | A new one-time link that creates the account in your browser, while there is none |
+| `sudo openalgo-ctl setup` / `two-factor off` / `reset` | Create the account on the terminal, turn two-factor sign-in off for a lost phone (after the account's password), or start fresh after a forgotten password; with the container stopped |
 
 `update.sh` and `change-domain.sh` work as described for the
 [native install](install-on-your-own-server.md#updating). For a Docker
@@ -165,8 +163,10 @@ docker compose run --rm openalgo-server setup --data /data
 docker compose up -d
 ```
 
-Run `setup` in a terminal: it refuses when its input or output is not one,
-so the authenticator's key never goes to a pipe or a file. The app is then on
+Run `setup` in a terminal: it asks for the user name, email and password
+and whether to turn on two-factor sign-in, and refuses when its input or
+output is not a terminal, so an authenticator's key never goes to a pipe or
+a file. The app is then on
 `127.0.0.1:5000` and the feed on `127.0.0.1:8765`, without HTTPS: put your
 own reverse proxy with a certificate in front (the installers' nginx site,
 `server/nginx/openalgo.conf.template` in the repository, is a model). For

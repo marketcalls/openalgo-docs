@@ -22,7 +22,7 @@ Docker image instead, see [Install with Docker](install-with-docker.md).
 | Domain | A domain or subdomain for OpenAlgo, for example `algo.example.com`, whose DNS points at the server **before** you install |
 | Ports | 22, 80 and 443 open in your cloud provider's firewall (often called a security group). The installer sets up the server's own firewall |
 | Nothing else on ports 80 and 443 | If another web server or a hosting panel holds them, the installer stops before changing anything and names it |
-| Your phone | An authenticator app (Google Authenticator, Microsoft Authenticator, Authy or similar): two-factor sign-in is set up during the install |
+| Your phone (optional) | An authenticator app (Google Authenticator, Microsoft Authenticator, Authy or similar), if you turn on two-factor sign-in after the install; recommended for a server on the internet |
 
 ### Point your domain at the server
 
@@ -75,7 +75,9 @@ chmod +x install.sh
 sudo ./install.sh
 ```
 
-It asks:
+It asks all its questions first, then runs on its own. It asks nothing
+about your OpenAlgo account: it ends with a one-time link that creates the
+account in your browser.
 
 1. **Your domain**, for example `algo.example.com`.
 2. **An email address for Let's Encrypt**, the contact of the server's Let's
@@ -86,22 +88,9 @@ It asks:
 3. **Whether to switch the server to IST** (Asia/Kolkata), if it is not
    already. OpenAlgo keeps market times in IST whatever the server's time
    zone; IST only makes logs easier to read.
-4. **Your OpenAlgo login**, once the package is installed: user name, email
-   and password, typed on the server, then **two-factor sign-in**: scan the
-   QR code drawn in the terminal with your authenticator app (the key is
-   printed too, to type in by hand) and type the 6-digit code the app shows.
-   Nothing is saved until that code is right.
-5. **Whether to turn on fail2ban** for SSH logins (5 failures in 10 minutes
+4. **Whether to turn on fail2ban** for SSH logins (5 failures in 10 minutes
    block the address for an hour; the address you run the installer from is
    never blocked). The default is no.
-
-The login and its authenticator are set up only on the server's terminal,
-never from a browser, so nobody who finds your domain can claim a fresh
-server or choose your second factor. Setup needs a real terminal for both
-its input and its output (an SSH session, as above): it never reads the
-password from a pipe or a file, and never writes the authenticator's key to
-a log. Run without a terminal, the installer says so and skips the login;
-create it afterwards with `sudo openalgo-ctl setup main`.
 
 Then it:
 
@@ -126,16 +115,29 @@ Then it:
 5. Lets in only SSH, HTTP and HTTPS.
 6. Starts OpenAlgo and waits until it answers.
 
-It ends with your addresses:
+It ends with your addresses and your setup link:
 
 ```text
 OpenAlgo for algo.example.com is running.
   Open:                  https://algo.example.com
   Broker redirect URL:   https://algo.example.com/<broker>/callback (for example https://algo.example.com/zerodha/callback)
   SDK and API base URL:  https://algo.example.com   feed: wss://algo.example.com/ws
-  Manage it:             sudo openalgo-ctl status|logs|restart|backup|setup|reset main
+  Manage it:             sudo openalgo-ctl status|logs|restart|backup|setup-link|two-factor|reset main
 After every restart of the server, sign in again: until then the API, webhooks and bots wait.
+
+Open this link in your browser to create your OpenAlgo account:
+
+  https://algo.example.com/setup#Vq3...
+
+It works once, until the account exists, for 7 days.
 ```
+
+**Create your account** by opening that link: choose your user name, email
+and password, then sign in. The link works once and for 7 days at most, so
+nobody who finds your new site first can claim it: keep it to yourself. The
+installer does not write it to its log. Lost it, or it expired? Run
+`sudo openalgo-ctl setup-link` for a new one (the old one stops working).
+You can also create the account over SSH with `sudo openalgo-ctl setup`.
 
 Each run writes a log to `/var/log/openalgo-install/`. Running the installer
 again changes nothing that is already set up and says "Nothing changed: this
@@ -155,6 +157,21 @@ lists them):
 | `--deb <file>` | Install this package file instead of downloading one. Its signature, `<file>.sigstore.json` from the same release, must be beside it |
 | `--no-tls` | A self-signed certificate instead of Let's Encrypt. For tests only: browsers and your tools will not trust it |
 | `--skip-verify` | Do not check the package's signature. The only way past the check: it prints a warning and the install log records it. Use it only for a package you built yourself |
+| `--admin-user <name>` `--admin-email <address>` | Create the account during the install instead of printing a setup link (two-factor sign-in off), with the password from one of the next two options |
+| `--admin-password-file <file>` | The account's password, from a file that belongs to root and only root can read (`chmod 600`); refused otherwise |
+| `--admin-password-stdin` | The account's password, one line on standard input |
+
+A password is never a command-line value or an environment variable, so it
+cannot show up in the process list or your shell history, and it never goes
+into the install log. A fully unattended install:
+
+```bash
+printf '%s' "$PW" | sudo ./install.sh --domain algo.example.com --email you@example.com \
+    --admin-user trader --admin-email you@example.com --admin-password-stdin --yes
+```
+
+Run again on a server whose account exists, the installer leaves the account
+as it is and says so.
 
 ### Checking a package's signature yourself
 
@@ -185,20 +202,36 @@ names. Checking the Docker image is in
    `https://algo.example.com/<broker>/callback` (for example
    `https://algo.example.com/zerodha/callback`). **Broker Configuration** in
    OpenAlgo shows the exact address.
-2. Open `https://algo.example.com` and sign in with your login and the
-   code your authenticator app shows. On a server the code is required at
-   every sign-in, and nothing opens until it is right. Each code works
-   once.
+2. Open `https://algo.example.com` and sign in with the account you created
+   with the setup link.
 3. Enter your broker keys on **Broker Configuration** and log in from
    **Select Broker**, as in [First Run and Broker Login](first-run-and-broker-login.md).
 
-The authenticator's key is never sent to a browser on a server: the
-**Profile** page does not show it. To set up a new authenticator, use
-`sudo openalgo-ctl reset` (below). If you bring a data folder from the
-desktop app whose account has no two-factor sign-in, the browser refuses the
-sign-in and says to set it up on the server: run `sudo openalgo-ctl setup`,
-which asks for the account's password and sets up the authenticator on the
-terminal.
+### Two-factor sign-in
+
+Two-factor sign-in (TOTP) is off until you turn it on, as on OpenAlgo web and
+the desktop app. On a server that anyone on the internet can reach it is
+recommended: with it, a leaked password alone does not open your broker
+account. On **Profile**, **TOTP** tab:
+
+1. Enter your current password and choose **Turn on two-factor sign-in**.
+2. Scan the QR code with an authenticator app (Google Authenticator,
+   Microsoft Authenticator, Authy or similar), or type in the key under it.
+   The key is shown this once; if you leave the page, start again for a new
+   one.
+3. Enter the 6-digit code the app shows and confirm. Nothing changes until
+   that code is right.
+
+From then on every sign-in asks for the password and a fresh code, and each
+code works once. To turn it off on Profile, enter your password and a current
+code. Unlike the desktop app, a server never shows the key again, and shows
+a new one only after your password, so someone who takes over a signed-in
+browser cannot copy it.
+
+**Lost the phone with the app?** Over SSH, run
+`sudo openalgo-ctl two-factor off`. It asks for the account's password and
+turns two-factor sign-in off; sign in with the password, then turn it on
+again with the new phone.
 
 ## Your addresses
 
@@ -256,12 +289,15 @@ are signed in. `sudo openalgo-ctl status` says whether it is locked.
 | `sudo openalgo-ctl logs` | The last 200 lines of the log, then new lines as they come (Ctrl+C to leave) |
 | `sudo openalgo-ctl restart` | Restart; sign in again afterwards |
 | `sudo openalgo-ctl backup` | Stop, copy the data folder to `/var/backups/openalgo/<instance>/<date>_<time>`, start again |
-| `sudo openalgo-ctl setup` | Create the OpenAlgo login and its authenticator on the terminal, if the installer did not |
-| `sudo openalgo-ctl reset` | Start fresh after a forgotten password: account, settings and history stay; you set up a new authenticator on the terminal, and broker keys and the API key are added again after you sign in |
+| `sudo openalgo-ctl setup-link` | Print a new one-time link that creates the OpenAlgo account in your browser; the last link stops working. Only while there is no account |
+| `sudo openalgo-ctl setup` | Create the OpenAlgo account on the terminal instead of with the link; on an account without two-factor sign-in, offers to turn it on |
+| `sudo openalgo-ctl two-factor off` | Turn two-factor sign-in off after the account's password, for a lost phone (`two-factor on` turns it on with a QR code in the terminal) |
+| `sudo openalgo-ctl reset` | Start fresh after a forgotten password: account, settings and history stay; it asks whether to turn on two-factor sign-in with a new authenticator (default no), and broker keys and the API key are added again after you sign in |
 
 Add the instance name (for example `main`) when the server has more than one.
-`restart`, `backup`, `setup` and `reset` stop a running instance, so they ask
-first. `setup` and `reset` need a real terminal, as during the install.
+`restart`, `backup`, `setup`, `two-factor` and `reset` stop a running
+instance, so they ask first. `setup`, `two-factor` and `reset` need a real
+terminal.
 
 ## Several traders on one server
 
@@ -272,8 +308,8 @@ sudo ./install-multi.sh
 ```
 
 It asks how many instances, then a short name (lowercase letters, digits and
-dashes, for example `trader1`) and a domain for each, and asks for each
-trader's login and authenticator in turn. Or give them directly:
+dashes, for example `trader1`) and a domain for each, and ends with each new
+instance's setup link: send each trader their own. Or give them directly:
 
 ```bash
 sudo ./install-multi.sh --site trader1=t1.example.com --site trader2=t2.example.com
@@ -371,7 +407,7 @@ explains how to copy one off the server and how to restore one.
 * **No ngrok tunnel and no "Allow access from other devices" switch.** They are refused on a server while it runs: no setting turns them on and their pages answer nothing. nginx on your domain is the way in.
 * **The restart notice is a log line**, not a Telegram, Slack or Discord message (see above).
 * **Server Settings is read-only.** Ports come from the installer, and the domain changes with `change-domain.sh`.
-* **Login setup, two-factor setup and password reset only on the server's terminal**, and two-factor sign-in is required.
+* **The account is created with the installer's one-time setup link** (or on the server's terminal), and a forgotten password is reset only on the terminal. Two-factor sign-in is optional, as on the desktop, but Profile shows its key only after your password, once.
 * **Remote MCP is off** until you turn it on under **Admin**, **Remote MCP**, with a token from the **API Key** page. On a server every AI client counts as remote, even one on the server itself: `openalgo-server mcp` (the MCP client over stdio) is refused unless Remote MCP is on. Orders through MCP need **Allow order placement through Remote MCP** as well.
 * **No update notice in the app.** Update with `update.sh`.
 * **OpenScript live runs** use the same engine as the chart, inside the server, with limits per run: a run that needs more than 256 MB of memory, more than 120 seconds to load its history, or more than 5 seconds for one bar is stopped with a message saying which, and the others carry on. At most five runs at once per instance: a sixth start is refused until you stop one.
@@ -386,7 +422,8 @@ explains how to copy one off the server and how to restore one.
 * Security headers on every answer, and request limits per visitor in front of OpenAlgo's own limits.
 * At most 20 failed sign-ins a minute and 100 an hour at your login from the whole internet, on top of each visitor's own limit. An address or browser that signed in completely in the last 30 days is not held by that bound, only by its own limits, so guessers cannot lock you out. After a restart, until you sign in again, they can delay a sign-in from a new address by up to an hour.
 * A signed-in browser gets at most five wrong passwords or codes an hour (when changing your password or two-factor settings) before it is signed out, so a stolen session cannot be used to guess them.
-* Two-factor sign-in is required, set up on the server's terminal only; each code works once, and the authenticator's key is never sent to a browser.
+* A fresh server's account can be created only with its one-time setup link (7 days, kept on the server only as a hash, never in a log) or on the terminal, so whoever finds the site first cannot claim it.
+* Two-factor sign-in is off by default and recommended. Turning it on needs your password and a code from the app; turning it off needs your password and a code; each code works once, and a stored key is never sent to a browser.
 * nginx logs no query strings (where the SDK can send the API key), and webhook addresses, which carry their secret, are not logged at all.
 * The package and the Docker image are signed, and the installers and `update.sh` refuse one whose signature does not check out.
 * The service runs as its own user with systemd's sandboxing; each instance sees only its own data folder and secret, and may use at most 3 GB of memory.
