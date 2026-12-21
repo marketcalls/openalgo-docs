@@ -65,6 +65,18 @@ REDIRECT_URL = 'http://127.0.0.1:5000/arrow/callback'
 
 Integrating OpenAlgo with Arrow's Trading API opens up possibilities for automated trading strategies, providing a powerful tool for traders and developers to act on market opportunities efficiently. It's essential to follow best practices for API integration, including handling rate limits, managing credentials securely, and ensuring robust error handling and logging mechanisms are in place.
 
+### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **Arrow** in the **Broker** list.
+3. Enter **App ID** and **App Secret**.
+4. Register the **Redirect URL** shown on the page in your Arrow app, exactly as it appears.
+5. Choose **Save**, go back to **Select Broker** and choose **Login with Arrow**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-arrow.png" alt="Broker Configuration page with Arrow selected, showing the App ID, App Secret and Redirect URL fields and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet. Your Redirect URL follows the address of your own OpenAlgo server.
+
 ### Supported Exchanges
 
 OpenAlgo reads this plugin's exchange list from `broker/arrow/plugin.json` and serves it to the app, so symbol search, the Strategy Builder and the tools pages only offer what the plugin actually handles.

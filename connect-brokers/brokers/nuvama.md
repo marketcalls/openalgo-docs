@@ -37,3 +37,15 @@ BROKER_API_KEY = 'your_nuvama_api_key_here'
 BROKER_API_SECRET = 'your_nuvama_api_secret_here'
 REDIRECT_URL = 'http://127.0.0.1:5000/nuvama/callback'
 ```
+
+### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **Nuvama** in the **Broker** list.
+3. Enter **API Key** and **API Secret**.
+4. Register the **Redirect URL** shown on the page in your Nuvama app, exactly as it appears.
+5. Choose **Save**, go back to **Select Broker** and choose **Login with Nuvama**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-nuvama.png" alt="Broker Configuration page with Nuvama selected, showing the API Key, API Secret and Redirect URL fields and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet. Your Redirect URL follows the address of your own OpenAlgo server.

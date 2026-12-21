@@ -115,6 +115,17 @@ Integrating Dhan SandBox with OpenAlgo means:
 
 By setting up your sandbox environment with Dhan and OpenAlgo, you accelerate your readiness for live algorithmic trading while ensuring a risk-free development experience.
 
+### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **Dhan (Sandbox)** in the **Broker** list.
+3. Enter **Client ID** and **Sandbox Access Token**.
+4. Choose **Save**, go back to **Select Broker** and choose **Login with Dhan (Sandbox)**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-dhan_sandbox.png" alt="Broker Configuration page with Dhan (Sandbox) selected, showing the Client ID and Sandbox Access Token fields and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet.
+
 ### Supported Exchanges
 
 OpenAlgo reads this plugin's exchange list from `broker/dhan_sandbox/plugin.json` and serves it to the app, so symbol search, the Strategy Builder and the tools pages only offer what the plugin actually handles.

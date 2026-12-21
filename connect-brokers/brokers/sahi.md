@@ -45,3 +45,14 @@ BROKER_API_KEY = 'pk_your_key_id_here'
 BROKER_API_SECRET = 'sahi_sk_your_secret_here'
 REDIRECT_URL = 'http://127.0.0.1:5000/sahi/callback'
 ```
+
+### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **Sahi** in the **Broker** list.
+3. Enter **API Key** and **API Secret**.
+4. Choose **Save**, go back to **Select Broker** and choose **Login with Sahi**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-sahi.png" alt="Broker Configuration page with Sahi selected, showing the API Key and API Secret fields and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet.

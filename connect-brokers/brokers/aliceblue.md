@@ -69,6 +69,18 @@ Replace `your_app_code_here` with the App Code shown for your AliceBlue app and 
 
 Follow these steps to integrate AliceBlue with OpenAlgo successfully. If you encounter any issues, refer to the AliceBlue API documentation for further assistance.
 
+### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **Alice Blue** in the **Broker** list.
+3. Enter **App Code** and **API Secret**.
+4. Register the **Redirect URL** shown on the page in your Alice Blue app, exactly as it appears.
+5. Choose **Save**, go back to **Select Broker** and choose **Login with Alice Blue**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-aliceblue.png" alt="Broker Configuration page with Alice Blue selected, showing the App Code, API Secret and Redirect URL fields and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet. Your Redirect URL follows the address of your own OpenAlgo server.
+
 ### Supported Exchanges
 
 OpenAlgo reads this plugin's exchange list from `broker/aliceblue/plugin.json` and serves it to the app, so symbol search, the Strategy Builder and the tools pages only offer what the plugin actually handles.

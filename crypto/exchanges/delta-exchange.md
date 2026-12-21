@@ -75,6 +75,17 @@ REDIRECT_URL = 'http://127.0.0.1:5000/deltaexchange/callback'
 
 There is no browser login step. Clicking **Connect** on the broker page signs a request with the key and secret above and validates it against Delta directly. An invalid key or a bad signature is reported as such, so check both values before looking elsewhere.
 
+#### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **Delta Exchange** in the **Broker** list.
+3. Enter **API Key** and **API Secret**.
+4. Choose **Save**, go back to **Select Broker** and choose **Login with Delta Exchange**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-deltaexchange.png" alt="Broker Configuration page with Delta Exchange selected, showing the API Key and API Secret fields and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet.
+
 #### Settings for a 24/7 market
 
 Two further settings in `.env` exist because crypto never closes. The install script sets them for you when you choose a crypto broker; set them by hand if you are converting an existing install.

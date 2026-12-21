@@ -99,6 +99,17 @@ REDIRECT_URL = 'http://127.0.0.1:5000/coindcx/callback'
 
 If a key is ever exposed, delete it in the CoinDCX API Dashboard and create a new one.
 
+### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **CoinDCX** in the **Broker** list.
+3. Enter **API Key** and **API Secret**.
+4. Choose **Save**, go back to **Select Broker** and choose **Login with CoinDCX**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-coindcx.png" alt="Broker Configuration page with CoinDCX selected, showing the API Key and API Secret fields and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet.
+
 ### Rate limits
 
 CoinDCX limits API calls, so OpenAlgo paces its own requests to stay under them. Avoid running many chart or option-tool pages at once, because heavy bursts can get your IP blocked for a while.

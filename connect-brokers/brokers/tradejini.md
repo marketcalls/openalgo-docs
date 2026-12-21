@@ -85,6 +85,17 @@ To ensure a reliable experience with TradeJini’s API:
 
 By following best practices, developers and traders can leverage the TradeJini infrastructure to build high-frequency, data-driven strategies with confidence.
 
+### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **Tradejini** in the **Broker** list.
+3. Enter **API Key**.
+4. Choose **Save**, go back to **Select Broker** and choose **Login with Tradejini**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-tradejini.png" alt="Broker Configuration page with Tradejini selected, showing the API Key field and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet.
+
 ### Supported Exchanges
 
 OpenAlgo reads this plugin's exchange list from `broker/tradejini/plugin.json` and serves it to the app, so symbol search, the Strategy Builder and the tools pages only offer what the plugin actually handles.

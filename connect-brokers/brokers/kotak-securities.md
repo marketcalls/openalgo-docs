@@ -91,6 +91,17 @@ REDIRECT_URL = 'http://127.0.0.1:5000/kotak/callback'
 
 Integrating with the Kotak API opens up new possibilities for implementing automated and algorithmic trading strategies. It provides developers and traders with a robust platform to access market opportunities efficiently and effectively. To fully leverage the capabilities of the Kotak API, it is essential to follow best practices for API integration. This includes careful management of API rate limits, secure handling of API keys, and thorough error handling and logging. These practices help ensure a dependable and optimal trading experience using Kotak's advanced technological infrastructure.
 
+### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **Kotak Securities** in the **Broker** list.
+3. Enter **UCC** and **Access Token**.
+4. Choose **Save**, go back to **Select Broker** and choose **Login with Kotak Securities**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-kotak.png" alt="Broker Configuration page with Kotak Securities selected, showing the UCC and Access Token fields and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet.
+
 ### Supported Exchanges
 
 OpenAlgo reads this plugin's exchange list from `broker/kotak/plugin.json` and serves it to the app, so symbol search, the Strategy Builder and the tools pages only offer what the plugin actually handles.

@@ -41,6 +41,18 @@ Where: • `client_id` is your TradeSmart login/client id (for example `YTNR739`
 
 > The Redirect URL in your .env must match the Redirect URL configured on the TradeSmart API Dashboard exactly, and your login IP must match the Primary Static IP you registered.
 
+### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **TradeSmart** in the **Broker** list.
+3. Enter **User ID**, **App ID** and **Secret Key**.
+4. Register the **Redirect URL** shown on the page in your TradeSmart app, exactly as it appears.
+5. Choose **Save**, go back to **Select Broker** and choose **Login with TradeSmart**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-tradesmart.png" alt="Broker Configuration page with TradeSmart selected, showing the User ID, App ID, Secret Key and Redirect URL fields and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet. Your Redirect URL follows the address of your own OpenAlgo server.
+
 ### Supported Exchanges
 
 OpenAlgo reads this plugin's exchange list from `broker/tradesmart/plugin.json` and serves it to the app, so symbol search, the Strategy Builder and the tools pages only offer what the plugin actually handles.

@@ -63,6 +63,17 @@ This completes the integration process for RMoney broker with OpenAlgo.
 
 Integrating OpenAlgo with RMoney’s XTS API empowers traders and developers to automate and streamline their trading workflows with precision and speed. Users can build robust trading systems capable of reacting to market conditions in real time. Always ensure secure handling of API credentials, implement proper error handling, and monitor your integration to maintain reliability and compliance.
 
+### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **RMoney** in the **Broker** list.
+3. Enter **Interactive App Key**, **Interactive Secret Key**, **Market Data App Key** (optional) and **Market Data Secret Key** (optional).
+4. Choose **Save**, go back to **Select Broker** and choose **Login with RMoney**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-rmoney.png" alt="Broker Configuration page with RMoney selected, showing the Interactive App Key, Interactive Secret Key, Market Data App Key and Market Data Secret Key fields and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet.
+
 ### Supported Exchanges
 
 OpenAlgo reads this plugin's exchange list from `broker/rmoney/plugin.json` and serves it to the app, so symbol search, the Strategy Builder and the tools pages only offer what the plugin actually handles.
