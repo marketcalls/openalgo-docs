@@ -41,15 +41,21 @@ For the server build (from 1.0.14), installed with
 | An instance does not start, and `sudo openalgo-ctl logs` says "did not start: ... Choose another port ... or stop the program that uses it" | A program started since the install took the instance's port. Find it with `sudo ss -ltnp 'sport = :5000'` (the port the log names), stop it, then `sudo openalgo-ctl restart` |
 | An OpenScript strategy "was stopped because it needed more memory than one strategy may use on this server" | Each live run may use up to 256 MB. Shorten its history or simplify the script, then start it again. Other runs carry on |
 | An OpenScript strategy "was stopped because one bar took longer than 5 seconds to run", or because loading it and replaying its history took longer than 120 seconds | Scripts run more slowly on the server than on the chart. Simplify the script or shorten its history, and try new scripts in sandbox mode first |
+| An OpenScript strategy "could not be started because 5 strategies are already running on this server" | Each instance runs at most five OpenScript strategies at once. Stop one of them, then start this one |
 | The browser says the certificate has expired | certbot renews it by itself, and Let's Encrypt no longer emails expiry warnings, so check `systemctl list-timers certbot.timer`. `sudo certbot renew --dry-run` names the cause: usually the domain no longer points at the server, port 80 is closed at your cloud provider, or Cloudflare's **Always Use HTTPS** is on |
 | Cloudflare shows error 521 | Cloudflare reached the server and nothing answered on HTTPS. Check nginx (`sudo systemctl status nginx`), that ports 80 and 443 are open at your cloud provider, and that the DNS record has the server's current address |
 | Error 502 | nginx answers but OpenAlgo does not: `sudo openalgo-ctl status` and `sudo openalgo-ctl logs` say why |
 | "Too many redirects" behind Cloudflare | Set Cloudflare's **SSL/TLS** mode to **Full (strict)**, not **Flexible** |
 | `update.sh` refuses: "It is 10:15 IST ... runs only between 00:30 and 08:00 IST" | An update restarts OpenAlgo, which then waits for you to sign in. Run it between 00:30 and 08:00 IST (after MCX closes, before the market opens), or add `--force` |
 | `update.sh` refuses: "... is older, so nothing was changed" | `update.sh` only moves forward. To go back, follow "Going back to an earlier version" in the [install guide](https://github.com/marketcalls/openalgo-desktop/blob/master/server/README.md#going-back-to-an-earlier-version) |
-| The Docker installer or `update.sh` refuses the image ("is not signed by the OpenAlgo release workflow", "Could not download cosign", "cosign is missing or changed") | The image's signature could not be checked, so nothing was changed. Check the server can reach github.com and Sigstore (`rekor.sigstore.dev`, `tuf-repo-cdn.sigstore.dev`); run `install-docker.sh` again to put cosign back. Never use an image that is really unsigned |
+| An installer or `update.sh` refuses the package or the image ("is not signed by the OpenAlgo release workflow, or its signature could not be checked", "Could not download cosign", "cosign is missing or changed") | The signature could not be checked, so nothing was changed. The install log the message names has cosign's own reason. Check the server can reach github.com and Sigstore (`rekor.sigstore.dev`, `tuf-repo-cdn.sigstore.dev`) and run the installer again, which also puts cosign back. Never use a package or image that is really unsigned; `--skip-verify` is only for one you built yourself |
+| "... has no signature beside it (... .sigstore.json, from the same release), so it was not installed" | `--deb` was given a package without its signature. Download the `.deb.sigstore.json` of the same release into the same folder and run it again |
+| "... is version 1.0.x, not 1.0.y, so it was not installed", or an image "was published as version ... but is version ..." | The package or image is not the version its file name or tag says, so nothing was changed. Download it again from the release; do not use one that still does not match |
+| The Docker installer stops: "Docker's signing key has fingerprint ..., not ..., so Docker was not installed" | The key downloaded from Docker's repository is not Docker's published one. Nothing was installed. Try again later; if it keeps happening, install Docker yourself from [Docker's instructions](https://docs.docker.com/engine/install/) and run the installer again |
+| `openalgo-ctl setup` or `reset` says it "asks for the password on the terminal ... so run it in one, with its input and output on the terminal" | Setup and reset show the authenticator's key on the terminal only. Run them directly in an SSH session, without a pipe or a redirected output. Nothing was changed |
+| Behind Cloudflare's proxy, sign-in attempts or limits run out for no reason | nginx is counting Cloudflare's addresses, not your visitors'. Add the Cloudflare file from [If your domain is on Cloudflare](install-on-your-own-server.md#if-your-domain-is-on-cloudflare), or set the record to **DNS only** |
 | Opening the server's IP address shows nothing | By design: nginx answers only your domain |
-| Forgot your OpenAlgo password | On a server there is no **Forgot password** in the browser. Run `sudo openalgo-ctl reset`, then set up your broker keys, the new API key and two-factor sign-in again |
+| Forgot your OpenAlgo password | On a server there is no **Forgot password** in the browser. Run `sudo openalgo-ctl reset` over SSH: it sets a new password and a new authenticator on the terminal (remove the old OpenAlgo entry from your authenticator app). Then sign in, enter your broker keys again and copy the new API key into your tools |
 
 ## Frequently asked questions
 
@@ -73,7 +79,8 @@ computer off ([Install on Your Own Server](install-on-your-own-server.md)).
 
 From 1.0.14, yes, with its server build: a `.deb` for Ubuntu 22.04 and 24.04
 and Debian 12 and 13 (x64 and ARM64) with an installer that sets up nginx,
-HTTPS and the firewall, or a signed Docker image. You open it in a browser on
+HTTPS and the firewall, or a Docker image; both are signed, and the installers
+refuse one whose signature does not check out. You open it in a browser on
 your own domain. It stays locked after every restart until you sign in, and
 two-factor sign-in is required. See
 [Install on Your Own Server](install-on-your-own-server.md) and

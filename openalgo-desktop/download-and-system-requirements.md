@@ -14,7 +14,7 @@ to the same files). Pick the file for your computer:
 | Mac with an Intel processor | `_x64.dmg` |
 | Linux, 64-bit PC (Ubuntu, Debian, Mint) | `_amd64.deb` or `_amd64.AppImage` |
 | Linux, 64-bit ARM (ARM64) | `_arm64.deb` or `_aarch64.AppImage` |
-| Your own Linux server (from 1.0.14) | `openalgo-server_<version>_amd64.deb` or `_arm64.deb`, installed by the installer script, or the Docker image: see [Install on Your Own Server](install-on-your-own-server.md) |
+| Your own Linux server (from 1.0.14) | `openalgo-server_<version>_amd64.deb` or `_arm64.deb` (each signed, with its `.deb.sigstore.json` beside it), installed and checked by the installer script, or the signed Docker image: see [Install on Your Own Server](install-on-your-own-server.md) |
 
 **Not sure which Windows PC you have?** Open **Settings**, **System**, **About**
 and read **System type**. "ARM-based processor" takes the `_arm64-setup.exe`;
@@ -77,8 +77,11 @@ in a browser on your own domain over HTTPS.
 | Other Linux distributions with Docker | Not tested | The image with the reference `docker-compose.yaml`, and your own HTTPS in front |
 | Windows Server, macOS | No server package | Use the desktop app on your own computer |
 
-It needs a domain whose DNS points at the server, and ports 22, 80 and 443
-open. Servers under 2 GB of memory get a swap file from the installer.
+It needs a domain whose DNS points at the server, ports 22, 80 and 443
+open, and an authenticator app on your phone (two-factor sign-in is required
+and set up during the install). Servers under 2 GB of memory get a swap file
+from the installer. Each native instance may use at most 3 GB of memory, and
+a Docker instance 2 GB unless you raise it.
 
 ## How each release is tested
 

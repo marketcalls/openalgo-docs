@@ -21,7 +21,8 @@ Docker image instead, see [Install with Docker](install-with-docker.md).
 | Memory | Servers under 2 GB get a 3 GB swap file from the installer |
 | Domain | A domain or subdomain for OpenAlgo, for example `algo.example.com`, whose DNS points at the server **before** you install |
 | Ports | 22, 80 and 443 open in your cloud provider's firewall (often called a security group). The installer sets up the server's own firewall |
-| Nothing else on ports 80 and 443 | If another web server or a hosting panel holds them, the installer stops and names it |
+| Nothing else on ports 80 and 443 | If another web server or a hosting panel holds them, the installer stops before changing anything and names it |
+| Your phone | An authenticator app (Google Authenticator, Microsoft Authenticator, Authy or similar): two-factor sign-in is set up during the install |
 
 ### Point your domain at the server
 
@@ -29,19 +30,40 @@ At your DNS provider, add an `A` record from `algo.example.com` to the
 server's public IPv4 address (and an `AAAA` record to its IPv6 address, if it
 has one). Check it from your own computer with `nslookup algo.example.com`;
 it must answer with the server's address. Let's Encrypt checks this when the
-installer asks for the certificate.
+installer asks for the certificate, and the installer stops (changing
+nothing else) if the domain does not point at the server yet.
 
-**On Cloudflare**, set the record to **DNS only** (grey cloud) unless you
-want Cloudflare in front. Behind Cloudflare's proxy (orange cloud) every
-visitor reaches your server from a Cloudflare address, and OpenAlgo counts
-request limits and sign-in attempts per address, so visitors would share
-them: the installed nginx site does not read the visitor's address from
-Cloudflare's headers. If you use the proxy, add the small nginx file the
-[user guide](https://github.com/marketcalls/openalgo-desktop/blob/master/docs/user/own-server.md#dns-and-cloudflare)
-gives, which takes the visitor's address from Cloudflare's own addresses
-only, set **SSL/TLS** to **Full (strict)** (never **Flexible**, which loops
-with "too many redirects") and leave **Always Use HTTPS** off, so that
-certificate renewals still reach the server.
+### If your domain is on Cloudflare
+
+Set the record to **DNS only** (grey cloud), at least for the install. With
+**Proxied** (orange cloud), every visitor reaches your server from one of
+Cloudflare's addresses, and the installed nginx site does not read the
+visitor's own address from Cloudflare's headers. OpenAlgo counts request
+limits, sign-in attempts and bans per visitor address, so until you add the
+file below, all your visitors share Cloudflare's addresses: one bad client
+behind the same Cloudflare address can use up the attempts you need.
+
+If you turn the proxy on:
+
+- Tell nginx to take the visitor's address from Cloudflare, and only from
+  Cloudflare's own published addresses. On the server:
+
+  ```bash
+  sudo sh -c '{ for r in $(curl -fsS https://www.cloudflare.com/ips-v4) $(curl -fsS https://www.cloudflare.com/ips-v6); do echo "set_real_ip_from $r;"; done; echo "real_ip_header CF-Connecting-IP;"; } > /etc/nginx/conf.d/cloudflare-real-ip.conf'
+  sudo nginx -t && sudo systemctl reload nginx
+  ```
+
+  Check that the file lists about twenty `set_real_ip_from` lines before
+  you reload. A request that does not come from Cloudflare cannot choose
+  its address this way. Run the commands again when Cloudflare announces
+  new addresses, and delete the file if you turn the proxy off.
+- Set **SSL/TLS** to **Full (strict)**. **Flexible** loops with "too many
+  redirects".
+- Leave **Always Use HTTPS** off, so that certificate renewals still reach
+  the server. nginx already sends every page to HTTPS.
+- On its free plan Cloudflare waits at most 100 seconds for an answer and
+  refuses uploads over 100 MB, which can cut a slow broker sign-in or a
+  large Historify upload short.
 
 ## Install
 
@@ -57,30 +79,54 @@ It asks:
 
 1. **Your domain**, for example `algo.example.com`.
 2. **An email address for Let's Encrypt**, the contact of the server's Let's
-   Encrypt account. Press Enter for `admin@` your domain. It is not asked
-   again once the server has a Let's Encrypt account
+   Encrypt account. Press Enter for `admin@` your registered domain. It is
+   not asked again once the server has a Let's Encrypt account
    (`sudo certbot show_account` shows its address;
    `sudo certbot update_account --email <address>` changes it).
 3. **Whether to switch the server to IST** (Asia/Kolkata), if it is not
    already. OpenAlgo keeps market times in IST whatever the server's time
    zone; IST only makes logs easier to read.
-4. **Whether to turn on fail2ban** to block repeated failed SSH logins. The
-   default is no.
-5. **Your OpenAlgo login**: user name, email and password, typed on the
-   server, then **two-factor sign-in**: scan the QR code drawn in the
-   terminal with an authenticator app (Google Authenticator, Microsoft
-   Authenticator, Authy or similar; the key is printed too, to type in by
-   hand) and type the 6-digit code the app shows. Nothing is saved until
-   that code is right. Keep your phone at hand when you install. The
-   account and its authenticator cannot be set up from a browser, so
-   nobody who finds your domain can claim a fresh server.
+4. **Your OpenAlgo login**, once the package is installed: user name, email
+   and password, typed on the server, then **two-factor sign-in**: scan the
+   QR code drawn in the terminal with your authenticator app (the key is
+   printed too, to type in by hand) and type the 6-digit code the app shows.
+   Nothing is saved until that code is right.
+5. **Whether to turn on fail2ban** for SSH logins (5 failures in 10 minutes
+   block the address for an hour; the address you run the installer from is
+   never blocked). The default is no.
 
-Then it installs nginx, certbot and the firewall, downloads the
-`openalgo-server` package for your processor from the latest
-[release](https://github.com/marketcalls/openalgo-desktop/releases/latest)
-(checked against the release's checksums), creates the instance `main`, gets
-a Let's Encrypt certificate, lets in only SSH, HTTP and HTTPS, and starts
-OpenAlgo. It ends with your addresses:
+The login and its authenticator are set up only on the server's terminal,
+never from a browser, so nobody who finds your domain can claim a fresh
+server or choose your second factor. Setup needs a real terminal for both
+its input and its output (an SSH session, as above): it never reads the
+password from a pipe or a file, and never writes the authenticator's key to
+a log. Run without a terminal, the installer says so and skips the login;
+create it afterwards with `sudo openalgo-ctl setup main`.
+
+Then it:
+
+1. Installs nginx, certbot, the `ufw` firewall and a few tools from your
+   system's packages.
+2. Downloads `openalgo-server_<version>_<amd64 or arm64>.deb` and its
+   signature from the latest
+   [release](https://github.com/marketcalls/openalgo-desktop/releases/latest)
+   and checks it against the release's `SHA256SUMS.txt`. Then a pinned copy
+   of `cosign`, itself checked by its SHA-256, confirms that OpenAlgo's own
+   release workflow signed the package, and that it is the version asked
+   for. If either check fails, the package is refused and nothing is
+   installed.
+3. Creates the instance `main`: the app on ports 5000 and 8765 of
+   `127.0.0.1` (or the next free pair, such as 5001 and 8766, when another
+   program uses them), its data in `/var/lib/openalgo/main`, and a secret
+   of its own that nginx proves itself to OpenAlgo with (see
+   [Security defaults](#security-defaults)).
+4. Gets a Let's Encrypt certificate and writes the nginx site: HTTP goes to
+   HTTPS, and a request for the server's IP address or any other name is
+   closed without an answer.
+5. Lets in only SSH, HTTP and HTTPS.
+6. Starts OpenAlgo and waits until it answers.
+
+It ends with your addresses:
 
 ```text
 OpenAlgo for algo.example.com is running.
@@ -91,12 +137,47 @@ OpenAlgo for algo.example.com is running.
 After every restart of the server, sign in again: until then the API, webhooks and bots wait.
 ```
 
-Running the installer again changes nothing that is already set up, and says
-so. For unattended installs it takes `--domain`, `--email` (the Let's
-Encrypt address; without it, `admin@` your domain), `--version`, `--yes`
-and `--deb <file>`; see `sudo ./install.sh --help`. certbot renews the
-certificate by itself; Let's Encrypt no longer emails expiry warnings
-(since June 2025).
+Each run writes a log to `/var/log/openalgo-install/`. Running the installer
+again changes nothing that is already set up and says "Nothing changed: this
+server was already set up this way." To move to a newer version, use
+[update.sh](#updating), not the installer. certbot renews the certificate by
+itself; Let's Encrypt no longer emails expiry warnings (since June 2025).
+
+**Options**, for unattended runs and special cases (`sudo ./install.sh --help`
+lists them):
+
+| Option | What it does |
+| --- | --- |
+| `--domain <name>` | The domain, instead of asking |
+| `--email <address>` | The Let's Encrypt address, instead of asking. Without it and without a terminal (or with `--yes`): `admin@` your registered domain |
+| `--version <x.y.z>` | A release other than the latest |
+| `--yes` | Answer every question with its default (switch to IST: yes; fail2ban: no) |
+| `--deb <file>` | Install this package file instead of downloading one. Its signature, `<file>.sigstore.json` from the same release, must be beside it |
+| `--no-tls` | A self-signed certificate instead of Let's Encrypt. For tests only: browsers and your tools will not trust it |
+| `--skip-verify` | Do not check the package's signature. The only way past the check: it prints a warning and the install log records it. Use it only for a package you built yourself |
+
+### Checking a package's signature yourself
+
+Every `openalgo-server` `.deb` is signed by OpenAlgo's GitHub release
+workflow with [cosign](https://github.com/sigstore/cosign), with no key to
+leak (keyless signing). Its signature is the release's
+`<file>.deb.sigstore.json`. The installers and `update.sh` check it for you
+and refuse a package that does not pass. To check one by hand, download the
+`.deb` and its `.deb.sigstore.json` from the
+[release page](https://github.com/marketcalls/openalgo-desktop/releases/latest)
+into one folder, install cosign, and run in that folder (for the 1.0.14 x64
+package):
+
+```bash
+cosign verify-blob --bundle openalgo-server_1.0.14_amd64.deb.sigstore.json \
+  --certificate-identity-regexp '^https://github\.com/marketcalls/openalgo-desktop/\.github/workflows/release\.yml@refs/(tags/v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?|heads/master)$' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com openalgo-server_1.0.14_amd64.deb
+```
+
+It prints `Verified OK` for a good signature; anything else is an error, and
+the package should not be used. For an ARM64 server, use the `_arm64` file
+names. Checking the Docker image is in
+[Install with Docker](install-with-docker.md#checking-the-image-yourself).
 
 ## First sign-in
 
@@ -106,9 +187,18 @@ certificate by itself; Let's Encrypt no longer emails expiry warnings
    OpenAlgo shows the exact address.
 2. Open `https://algo.example.com` and sign in with your login and the
    code your authenticator app shows. On a server the code is required at
-   every sign-in.
+   every sign-in, and nothing opens until it is right. Each code works
+   once.
 3. Enter your broker keys on **Broker Configuration** and log in from
    **Select Broker**, as in [First Run and Broker Login](first-run-and-broker-login.md).
+
+The authenticator's key is never sent to a browser on a server: the
+**Profile** page does not show it. To set up a new authenticator, use
+`sudo openalgo-ctl reset` (below). If you bring a data folder from the
+desktop app whose account has no two-factor sign-in, the browser refuses the
+sign-in and says to set it up on the server: run `sudo openalgo-ctl setup`,
+which asks for the account's password and sets up the authenticator on the
+terminal.
 
 ## Your addresses
 
@@ -135,16 +225,20 @@ print(client.funds())
 
 Copy webhook addresses for TradingView, GoCharting, Chartink, strategies and
 Flow from their pages in OpenAlgo; they start with
-`https://algo.example.com`. No tunnel is needed.
+`https://algo.example.com`. No tunnel is needed. Ports 5000 and 8765 are not
+reachable from the internet: nginx is the only way in.
 
 ## Sign in after every restart
 
 Your broker keys and API key are encrypted with your password, and the server
 never keeps the key that opens them on disk. So **after every restart (a
-reboot, an update, a crash) OpenAlgo is locked until you sign in**. Until
-then the API answers "Sign in to OpenAlgo to use the API", webhooks are
-refused, and the bots and your broker session wait. When you sign in, your
-broker session from today comes back.
+reboot, an update, a crash, or `openalgo-ctl restart`, `backup`, `setup` or
+`reset`) OpenAlgo is locked until you sign in**. Until then the API answers
+"Sign in to OpenAlgo to use the API", webhooks are refused (an alert refused
+then is not placed later), and the bots, the market data feed, AI clients and
+your broker session wait. When you sign in, your broker session from today
+comes back. Strategies and OpenScript runs that were running when the server
+stopped are paused: check them after a restart.
 
 OpenAlgo cannot send you a Telegram, Slack or Discord message while it is
 locked, since their keys are locked too. It writes one line to its log
@@ -157,15 +251,17 @@ are signed in. `sudo openalgo-ctl status` says whether it is locked.
 
 | Command | What it does |
 | --- | --- |
-| `sudo openalgo-ctl list` | Every instance, its domain, ports and state |
+| `sudo openalgo-ctl list` | Every instance, native or Docker, its domain, ports and whether it runs |
 | `sudo openalgo-ctl status` | Running or not, locked or signed in |
-| `sudo openalgo-ctl logs` | The log (follows new lines; Ctrl+C to leave) |
+| `sudo openalgo-ctl logs` | The last 200 lines of the log, then new lines as they come (Ctrl+C to leave) |
 | `sudo openalgo-ctl restart` | Restart; sign in again afterwards |
 | `sudo openalgo-ctl backup` | Stop, copy the data folder to `/var/backups/openalgo/<instance>/<date>_<time>`, start again |
-| `sudo openalgo-ctl setup` | Create the OpenAlgo login, if the installer did not |
-| `sudo openalgo-ctl reset` | Start fresh after a forgotten password: account, settings and history stay; you set up a new authenticator on the spot, and broker keys and the API key are added again after you sign in |
+| `sudo openalgo-ctl setup` | Create the OpenAlgo login and its authenticator on the terminal, if the installer did not |
+| `sudo openalgo-ctl reset` | Start fresh after a forgotten password: account, settings and history stay; you set up a new authenticator on the terminal, and broker keys and the API key are added again after you sign in |
 
 Add the instance name (for example `main`) when the server has more than one.
+`restart`, `backup`, `setup` and `reset` stop a running instance, so they ask
+first. `setup` and `reset` need a real terminal, as during the install.
 
 ## Several traders on one server
 
@@ -175,22 +271,34 @@ chmod +x install-multi.sh
 sudo ./install-multi.sh
 ```
 
-It asks how many instances, then a short name and a domain for each, and
-each trader's login. Or give them directly:
+It asks how many instances, then a short name (lowercase letters, digits and
+dashes, for example `trader1`) and a domain for each, and asks for each
+trader's login and authenticator in turn. Or give them directly:
 
 ```bash
 sudo ./install-multi.sh --site trader1=t1.example.com --site trader2=t2.example.com
 ```
 
 Each instance has its own domain, certificate, login, data folder
-(`/var/lib/openalgo/<name>`) and service (`openalgo@<name>`). Each trader
-opens only their own domain. Run it again with a new `--site` to add a trader
-later.
+(`/var/lib/openalgo/<name>`), service (`openalgo@<name>`), pair of ports on
+`127.0.0.1` and proxy secret. Each trader opens only their own domain:
+instances are never reached by port. The instances are kept apart on the
+server: each sees only its own data folder and its own secret, the others'
+are hidden from it, and each may use at most 3 GB of memory, enough for the
+app and five OpenScript runs, so one trader's instance cannot take the
+server's memory from the others.
+
+Run it again with only the new `--site` to add a trader later; the instances
+already there are left as they are. `--email`, `--version`, `--yes`, `--deb`,
+`--no-tls` and `--skip-verify` work as for `install.sh`. All native instances
+share the one `openalgo-server` package, so they move to a new version
+together.
 
 ## Updating
 
-OpenAlgo on a server does not update itself. Use `update.sh`, which updates
-every instance on the server:
+OpenAlgo on a server does not update itself, and installing a new `.deb`
+with `apt` does not restart running instances. Use `update.sh`, which updates
+every instance on the server, native and Docker:
 
 ```bash
 wget https://raw.githubusercontent.com/marketcalls/openalgo-desktop/master/server/install/update.sh
@@ -200,14 +308,27 @@ sudo ./update.sh
 
 * It runs only between 00:30 and 08:00 IST, because an update restarts OpenAlgo, which then waits for you to sign in: after MCX's evening session (to 23:55) and before the morning's pre-open. `--force` runs it at any time. Crypto trades around the clock, so stop crypto strategies yourself before updating.
 * It only moves forward: a version older than the installed one is refused before anything stops.
-* It backs up each instance's data folder to `/var/backups/openalgo/<instance>/` first.
-* If an instance does not come up on the new version, it puts back the previous version and the backed-up data, starts it again and says so.
-* Then sign in again.
+* It gives every instance its proxy secret and an nginx site that sends it (an install from before 1.0.14 gets one).
+* It stops each instance and copies its data folder to `/var/backups/openalgo/<instance>/<date>_<time>_update`.
+* It installs the new package only if cosign confirms the OpenAlgo release workflow's signature, or, for Docker, pulls the new image by digest only if its signature checks out and it is the version asked for.
+* It starts each instance and waits until it answers, then deletes that copy: it holds your keys as they were, so it is kept only while the update needs it.
+* If an instance does not come up on the new version, it puts back the previous version and the copied data, starts it again and says so. The copy is deleted once the old version answers; only when neither version comes up is it kept, and the message names it. Native instances share the package, so they go back together; each Docker instance moves on its own.
+* Then sign in again on each instance.
 
-`--version <x.y.z>` installs a given release, newer than the installed one.
+| Option | What it does |
+| --- | --- |
+| `--version <x.y.z>` | A given release instead of the latest; not older than the installed one |
+| `--force` | Run outside the update window (00:30 to 08:00 IST) |
+| `--deb <file>` | Install this package file (its signature, `<file>.sigstore.json` from the same release, beside it) |
+| `--image <ref>` | Use this image, already on the server |
+| `--skip-verify` | Do not check the signatures of the package and the image (warns, and the log records it) |
+
 `update.sh` does not go back: an older version never opens data a newer one
-has used. Going back by hand needs the backup made just before the update
-and the older package or image; the
+has used. Because `update.sh` deletes its own copy once the update succeeds,
+going back needs a backup you made yourself with `sudo openalgo-ctl backup`
+before the update, plus the older package or image; everything since that
+backup is lost. If you may want to go back, run `sudo openalgo-ctl backup`
+before you update. The
 [install guide](https://github.com/marketcalls/openalgo-desktop/blob/master/server/README.md#going-back-to-an-earlier-version)
 has the steps.
 
@@ -221,53 +342,78 @@ chmod +x change-domain.sh
 sudo ./change-domain.sh main --domain new.example.com
 ```
 
-It gets the new certificate first (nothing changes if that fails), moves the
-site and the instance to the new domain and restarts it. Sign in again, then
-change the redirect URL at your broker, the base URL in your scripts and
-tools, and your alert addresses.
+It gets the new certificate first (nothing changes if that fails), keeps a
+copy of the old nginx site, moves the site and the instance to the new domain
+and restarts it. Sign in again, then change the redirect URL at your broker,
+the base URL in your scripts and tools, and your alert addresses. The old
+certificate stays on the server until you remove it with
+`sudo certbot delete --cert-name old.example.com`.
 
 ## Backups
 
-`sudo openalgo-ctl backup` copies the whole data folder (account, settings,
-strategies, history, sandbox and Historify data, and the keys, still
-encrypted with your password) to `/var/backups/openalgo/<instance>/`, readable
-by root only. `update.sh` makes the same copy before every update. The
-newest five of each instance are kept and older ones deleted;
-`sudo openalgo-ctl reset` deletes them all, since they hold the login you
-are replacing. They stay on the server: copy them elsewhere from time to
-time. The
+`sudo openalgo-ctl backup` stops the instance, copies the whole data folder
+(account, settings, strategies, history, sandbox and Historify data, and the
+keys, still encrypted with your password) to
+`/var/backups/openalgo/<instance>/<date>_<time>`, readable by root only, and
+starts it again (sign in afterwards).
+
+* The newest five backups of each instance are kept: each new one from `openalgo-ctl backup` removes the oldest beyond five and says so.
+* `update.sh`'s own copy is not one of them: it is deleted once the update has started (or been rolled back), so no old copy of your login or keys stays behind. Run `openalgo-ctl backup` first if you want one to keep.
+* `sudo openalgo-ctl reset` deletes every backup of the instance, since they hold the login and keys you are replacing.
+* Backups stay on the server: copy them elsewhere from time to time.
+
+The
 [install guide](https://github.com/marketcalls/openalgo-desktop/blob/master/server/README.md#backups)
-explains how to restore one.
+explains how to copy one off the server and how to restore one.
 
 ## What is different from the desktop app
 
-* **No ngrok tunnel and no "Allow access from other devices" switch.** They are switched off on a server: nginx on your domain is the way in.
+* **No ngrok tunnel and no "Allow access from other devices" switch.** They are refused on a server while it runs: no setting turns them on and their pages answer nothing. nginx on your domain is the way in.
 * **The restart notice is a log line**, not a Telegram, Slack or Discord message (see above).
 * **Server Settings is read-only.** Ports come from the installer, and the domain changes with `change-domain.sh`.
-* **Login setup and password reset only over SSH**, and two-factor sign-in is required.
-* **Remote MCP is off** until you turn it on under **Admin**; on a server every AI client counts as remote, even one on the server itself.
+* **Login setup, two-factor setup and password reset only on the server's terminal**, and two-factor sign-in is required.
+* **Remote MCP is off** until you turn it on under **Admin**, **Remote MCP**, with a token from the **API Key** page. On a server every AI client counts as remote, even one on the server itself: `openalgo-server mcp` (the MCP client over stdio) is refused unless Remote MCP is on. Orders through MCP need **Allow order placement through Remote MCP** as well.
 * **No update notice in the app.** Update with `update.sh`.
-* **OpenScript live runs** use the same engine as the chart, inside the server, with limits per run: a run that needs more than 256 MB of memory, more than 120 seconds to load its history, or more than 5 seconds for one bar is stopped with a message saying which, and the others carry on.
+* **OpenScript live runs** use the same engine as the chart, inside the server, with limits per run: a run that needs more than 256 MB of memory, more than 120 seconds to load its history, or more than 5 seconds for one bar is stopped with a message saying which, and the others carry on. At most five runs at once per instance: a sixth start is refused until you stop one.
 
 ## Security defaults
 
 * OpenAlgo listens on `127.0.0.1` only; nginx is the only way in, and ports 5000 and 8765 are never open to the internet.
+* nginx proves itself to OpenAlgo with a secret of each instance's own, kept in a file only root can read (`/etc/openalgo/proxy/<instance>.secret`), which OpenAlgo receives from systemd at start, never in its settings, environment or command line. OpenAlgo takes a visitor's address only from a request that carries that secret. Any other request, even from a program on the server itself, is one anonymous remote caller, never treated as you.
 * The firewall lets in only SSH, HTTP and HTTPS.
 * nginx answers only your domain; a request for the server's IP address or another name gets no answer.
 * HTTPS with an automatically renewed Let's Encrypt certificate, HSTS and TLS 1.2 or 1.3 only.
 * Security headers on every answer, and request limits per visitor in front of OpenAlgo's own limits.
-* At most 20 failed sign-ins a minute and 100 an hour at your login from the whole internet, on top of each visitor's own limit. An address or browser that signed in in the last 30 days is not held by that bound, so guessers cannot lock you out. After a restart, until you sign in again, they can delay a sign-in from a new address by up to an hour.
-* Webhook addresses, which carry their secret, are not written to nginx's logs.
-* The service runs as its own user with systemd's sandboxing, and its data folder is readable by that user only.
+* At most 20 failed sign-ins a minute and 100 an hour at your login from the whole internet, on top of each visitor's own limit. An address or browser that signed in completely in the last 30 days is not held by that bound, only by its own limits, so guessers cannot lock you out. After a restart, until you sign in again, they can delay a sign-in from a new address by up to an hour.
+* A signed-in browser gets at most five wrong passwords or codes an hour (when changing your password or two-factor settings) before it is signed out, so a stolen session cannot be used to guess them.
+* Two-factor sign-in is required, set up on the server's terminal only; each code works once, and the authenticator's key is never sent to a browser.
+* nginx logs no query strings (where the SDK can send the API key), and webhook addresses, which carry their secret, are not logged at all.
+* The package and the Docker image are signed, and the installers and `update.sh` refuse one whose signature does not check out.
+* The service runs as its own user with systemd's sandboxing; each instance sees only its own data folder and secret, and may use at most 3 GB of memory.
 
 What the installer leaves to you: sign in to SSH with a key, turn off SSH
 password logins once the key works, and keep the system updated (the
 `unattended-upgrades` package installs security updates by itself).
 
+### If you use your own reverse proxy
+
+The installers' nginx site does all of this for you. If you put a proxy of
+your own in front of OpenAlgo instead, it must send the instance's secret
+in the `X-OpenAlgo-Proxy-Secret` header on every request (replacing any copy
+the visitor sent), overwrite `X-Real-IP` with the address that connected to
+it (never append to it), be the only way to the app, and pass `Host` and
+`X-Forwarded-Proto: https`. Without the secret, OpenAlgo treats every visitor
+as one anonymous caller. The details are in
+[What your own reverse proxy must do](install-with-docker.md#what-your-own-reverse-proxy-must-do).
+
 ## Removing it
 
-`sudo apt remove openalgo-server` stops every instance and keeps the data in
-`/var/lib/openalgo`; delete it yourself once you no longer need it.
+`sudo apt remove openalgo-server` stops and disables every instance. The data
+in `/var/lib/openalgo`, `/etc/openalgo` (with the instances' proxy secrets)
+and the user `openalgo` stay, even with `apt purge`; delete them yourself once
+you no longer need the data. Remove each instance's nginx site with
+`sudo rm /etc/nginx/sites-enabled/openalgo-<instance>` and
+`sudo systemctl reload nginx`.
 
 The full install guide, with every option, is
 [server/README.md](https://github.com/marketcalls/openalgo-desktop/blob/master/server/README.md)

@@ -13,8 +13,12 @@ package does not support.
 The same as for the [native install](install-on-your-own-server.md#what-you-need):
 an Ubuntu or Debian server (Ubuntu 22.04 or 24.04 and Debian 12 or 13 are
 tested; other releases of the two continue with a warning), a domain whose
-DNS points at it, and ports 22, 80 and 443 open at your cloud provider.
-Docker itself is installed for you if it is missing.
+DNS points at it, ports 22, 80 and 443 open at your cloud provider, and an
+authenticator app on your phone. Docker itself is installed for you if it is
+missing. If your domain is on Cloudflare, read
+[If your domain is on Cloudflare](install-on-your-own-server.md#if-your-domain-is-on-cloudflare)
+first: it applies to Docker installs unchanged, since nginx runs on the
+server itself.
 
 ## Install
 
@@ -26,14 +30,22 @@ chmod +x install-docker.sh
 sudo ./install-docker.sh
 ```
 
-It asks for your domain, whether to switch the server to IST, whether to turn
-on fail2ban for SSH, and your OpenAlgo login, then:
+It asks for your domain, the Let's Encrypt address, whether to switch the
+server to IST, your OpenAlgo login with its two-factor sign-in, and whether
+to turn on fail2ban for SSH, as the
+[native installer](install-on-your-own-server.md#install) does. Then it:
 
-1. Installs a pinned copy of `cosign`, the tool that checks the image's signature, checked by its own SHA-256.
-2. Installs Docker (from get.docker.com) if it is missing, and nginx, certbot and the firewall on the server.
-3. Pulls the image of the latest release and uses it only if cosign confirms that OpenAlgo's release workflow signed it. The image is then pinned by its digest, so it cannot change under you.
-4. Writes the instance's `docker-compose.yaml` in `/opt/openalgo-server/<instance>/`. The instance is named after its domain with dashes for dots: `algo-example-com` for `algo.example.com`.
-5. Creates your login with the container stopped, gets a Let's Encrypt certificate, writes the nginx site, lets in only SSH, HTTP and HTTPS, starts the container and waits until Docker reports it healthy.
+1. Installs nginx, certbot and the firewall on the server, and a pinned copy of `cosign`, the tool that checks signatures, itself checked by its SHA-256.
+2. Installs Docker from Docker's own apt repository if it is missing, checking Docker's signing key against its published fingerprint; a key that does not match stops the install.
+3. Pulls the image of the latest release and uses it only if cosign confirms that OpenAlgo's release workflow signed it, and only if the image's version label is the version its tag names, so a tag moved to another build is caught. The image is then pinned by its digest, so it cannot change under you. The nginx files and the compose file come from the release's signed package, checked the same way.
+4. Writes the instance's proxy secret, the key nginx proves itself to OpenAlgo with: `/etc/openalgo/proxy/<instance>.secret` for nginx, readable by root only, and a copy for the container, `proxy-secret` beside the compose file, read-only (mode 0400) and owned by the container's user 1000.
+5. Writes the instance's `docker-compose.yaml` in `/opt/openalgo-server/<instance>/`, with the next free ports (5000 and 8765 for the first instance, published on `127.0.0.1` only) and its own Docker network (`172.30.0.0/24` for the first, `172.30.1.0/24` for the second, and so on). The instance is named after its domain with dashes for dots: `algo-example-com` for `algo.example.com`.
+6. Asks for your login with the container stopped. It runs `docker compose run --rm --no-deps -it openalgo-server setup --data /data`, which draws the authenticator's QR code in your terminal; the container is removed afterwards, so its output does not stay in Docker's logs.
+7. Gets a Let's Encrypt certificate, writes the nginx site, lets in only SSH, HTTP and HTTPS, starts the container and waits until Docker reports it healthy.
+
+The login step needs a real terminal for both input and output, as for the
+native install; run without one, the installer skips it and you create the
+login afterwards with `sudo openalgo-ctl setup <instance>`.
 
 It ends with the same addresses as the native install:
 `https://algo.example.com` for the app and the API,
@@ -43,12 +55,17 @@ It ends with the same addresses as the native install:
 
 **For a second trader** on the same server, run `install-docker.sh` again
 with their domain. Each gets its own container, ports, Docker network,
-certificate and login.
+proxy secret, certificate and login. `openalgo-ctl` is installed as
+`/usr/local/bin/openalgo-ctl` when the native package is not on the server.
 
 **Options:** `--domain`, `--email` (the Let's Encrypt address, asked when
-not given), `--version` and `--yes` as for the native installer; `--image <ref>` to use an image already on the server;
-`--skip-verify` to skip the signature check (it warns, and the install log
-records it: only for an image you built yourself).
+not given), `--version`, `--yes` and `--no-tls` (tests only) as for the
+native installer, and:
+
+| Option | What it does |
+| --- | --- |
+| `--image <ref>` | Use this image, already on the server, instead of pulling one. It must have been pulled from `ghcr.io/marketcalls/openalgo-server`, so its signature can be checked |
+| `--skip-verify` | Do not check the signatures of the image and of the package its nginx and compose files come from. The only way past the check: it prints a warning and the install log records it. Only for an image you built or checked yourself |
 
 ## Managing it
 
@@ -60,18 +77,21 @@ The same commands as the native install, with the instance's name:
 | `sudo openalgo-ctl status algo-example-com` | Container state and health, locked or signed in |
 | `sudo openalgo-ctl logs algo-example-com` | The container's log |
 | `sudo openalgo-ctl restart algo-example-com` | Restart; sign in again afterwards |
-| `sudo openalgo-ctl backup algo-example-com` | Copy the data to `/var/backups/openalgo/algo-example-com/` |
-| `sudo openalgo-ctl setup` / `reset` | Create the login, or start fresh after a forgotten password |
+| `sudo openalgo-ctl backup algo-example-com` | Copy the data to `/var/backups/openalgo/algo-example-com/`; the newest five are kept |
+| `sudo openalgo-ctl setup` / `reset` | Create the login, or start fresh after a forgotten password; both set up the authenticator on the terminal, with the container stopped |
 
 `update.sh` and `change-domain.sh` work as described for the
-[native install](install-on-your-own-server.md#updating); `update.sh` pulls
-and verifies the new image, backs up the data and rolls back an instance that
-does not come up. After a domain change a Docker instance keeps its first
-name.
+[native install](install-on-your-own-server.md#updating). For a Docker
+instance `update.sh` pulls the new image by digest, uses it only if its
+signature and version label check out, copies the data first, deletes that
+copy once the instance is up (or rolled back), and rolls back an instance
+that does not come up; each Docker instance moves on its own. An instance
+installed before 1.0.14 gets its proxy secret and an updated compose file on
+the way. After a domain change a Docker instance keeps its first name.
 
 **Your own changes** (more memory, for example) go in
 `docker-compose.override.yaml` beside the instance's `docker-compose.yaml`;
-the installers rewrite the main file:
+the installer and `update.sh` rewrite the main file:
 
 ```yaml
 services:
@@ -79,7 +99,8 @@ services:
     mem_limit: 4g
 ```
 
-Then `sudo openalgo-ctl restart <instance>`.
+Then `sudo openalgo-ctl restart <instance>`. Never add `privileged`, the
+Docker socket, or `seccomp` or `apparmor` set to `unconfined`.
 
 ## The container's security defaults
 
@@ -89,10 +110,11 @@ Then `sudo openalgo-ctl restart <instance>`.
 | Runs as user 1000, never root, with no Linux capabilities and `no-new-privileges` | A fault in the app cannot take over the container or the host |
 | Read-only file system; only the data volume and a small `/tmp` are writable | Nothing can be planted in the image's files |
 | Ports published on `127.0.0.1` only | Only nginx on the host reaches the app; Docker's own firewall rules cannot open ports 5000 and 8765 to the internet |
-| Limits: 512 processes, 2 GB of memory, 2 CPUs, 65536 open files, logs rotated at 5 x 10 MB | One runaway cannot exhaust the server or fill its disk |
+| nginx proves itself with the instance's proxy secret, handed to the container as a read-only Docker secret; the app refuses to start without it | A program on the server that reaches the container directly is one anonymous caller, never treated as you, and cannot choose the address its limits count against |
+| Limits: 512 processes, 2 GB of memory, 2 CPUs, 65536 open files, logs rotated at 5 x 10 MB; at most five OpenScript runs at once | One runaway cannot exhaust the server or fill its disk |
 | A healthcheck built into the app (`openalgo-server status --health`), healthy while it waits for your sign-in | No `curl` in the image |
 | No `.env`, no secrets in the image or its environment | Settings live in the app's database on the data volume; keys stay encrypted with your password |
-| Signed image, with an SBOM and build provenance, verified before use | A tampered image is refused |
+| Signed image, with an SBOM and build provenance, verified before use, its version label checked against its tag | A tampered or relabelled image is refused |
 
 ## Checking the image yourself
 
@@ -107,7 +129,9 @@ cosign verify \
 ```
 
 A good signature prints the verified claims; anything else is an error. The
-release notes list each image's digest.
+release notes list each image's digest. The `.deb` the nginx and compose
+files come from is checked as in
+[Checking a package's signature yourself](install-on-your-own-server.md#checking-a-packages-signature-yourself).
 
 | Tag | What |
 | --- | --- |
@@ -118,34 +142,55 @@ release notes list each image's digest.
 
 When a check fails, the installer and `update.sh` change nothing and say
 why: see [Troubleshooting and FAQ](troubleshooting-and-faq.md#on-your-own-server).
+`--skip-verify` is the only way past it; use it only for an image you built
+yourself (`docker build -t openalgo-server .` in the repository, then
+`install-docker.sh --image openalgo-server --skip-verify`).
 
 ## Without the installer
 
 On another distribution, or to try it with Docker Desktop on your own
 computer, the reference
 [docker-compose.yaml](https://github.com/marketcalls/openalgo-desktop/blob/master/docker-compose.yaml)
-runs as it is. Settings and the login are made with the container stopped:
+runs as it is. It needs the proxy's secret beside the compose file first
+(the app refuses to start without it). Settings and the login are made with
+the container stopped:
 
 ```bash
 wget https://raw.githubusercontent.com/marketcalls/openalgo-desktop/master/docker-compose.yaml
+openssl rand -hex 32 > proxy-secret
+sudo chown 1000:1000 proxy-secret && sudo chmod 0400 proxy-secret
 docker compose run --rm openalgo-server config --data /data set host_server https://algo.example.com
 docker compose run --rm openalgo-server config --data /data set websocket_url wss://algo.example.com/ws
 docker compose run --rm openalgo-server setup --data /data
 docker compose up -d
 ```
 
-The app is then on `127.0.0.1:5000` and the feed on `127.0.0.1:8765`, without
-HTTPS: put your own reverse proxy with a certificate in front. For daily
-trading on your own Windows or Mac computer, the desktop app is simpler.
+Run `setup` in a terminal: it refuses when its input or output is not one,
+so the authenticator's key never goes to a pipe or a file. The app is then on
+`127.0.0.1:5000` and the feed on `127.0.0.1:8765`, without HTTPS: put your
+own reverse proxy with a certificate in front (the installers' nginx site,
+`server/nginx/openalgo.conf.template` in the repository, is a model). For
+daily trading on your own Windows or Mac computer, the desktop app is
+simpler.
 
 ### What your own reverse proxy must do
 
 OpenAlgo reads a visitor's address from one header, and only on a
-connection from the address the compose file gives as `--trusted-proxy`:
-the compose network's gateway, `172.30.0.1`, because Docker's published
-ports reach the container from there. From any other address the headers
-are ignored. So the proxy must:
+connection from the address given as `--trusted-proxy` (the compose file
+gives the compose network's gateway, `172.30.0.1`, because Docker's
+published ports reach the container from there; the native service gives
+`127.0.0.1`) **that also carries the instance's proxy secret**. Any other
+request, from any address, is one anonymous remote caller: its headers are
+ignored, and it is never treated as the server's own trader. So the proxy
+must:
 
+* **Send the secret.** Set `X-OpenAlgo-Proxy-Secret` to the value of the
+  secret file on every request, so a visitor's own copy is replaced (in
+  Docker, the `proxy-secret` file beside the compose file; natively,
+  `/etc/openalgo/proxy/<instance>.secret`). The installers' nginx site does
+  this with the line in `/etc/openalgo/proxy/<instance>.nginx`. Keep the
+  secret readable by root only (and, in Docker, by the container's user
+  1000): anyone who has it can name any visitor address.
 * **Overwrite the header, never append to it.** By default OpenAlgo reads
   `X-Real-IP` (`--client-ip-header x-real-ip`): set it to the address that
   connected to the proxy, as nginx's `proxy_set_header X-Real-IP
@@ -154,15 +199,18 @@ are ignored. So the proxy must:
   the one your proxy added. A proxy that passes on what the visitor sent
   lets anyone choose the address their limits and bans count against.
 * **Be the only way to the app.** Keep the published ports on `127.0.0.1`
-  as the compose file does. Every program on the server that connects to
-  `127.0.0.1:5000` reaches the container from the gateway, so it counts as
-  the proxy; that is safe only because nothing outside the server can.
+  as the compose file does, and closed in the firewall. A program on the
+  server that connects to the app's port directly is not the proxy without
+  the secret.
 * **Pass `Host` and `X-Forwarded-Proto: https`**: OpenAlgo answers only
   its own domain, and marks the session cookie `Secure` and sends HSTS only
   over https.
 
-Behind Cloudflare's proxy (orange cloud), set the record to **DNS only**
-for 1.0.14: the proxy would see only Cloudflare's addresses.
+Behind Cloudflare's proxy (orange cloud), your proxy must take the visitor's
+address from `CF-Connecting-IP` for Cloudflare's published addresses only,
+as the nginx file in
+[If your domain is on Cloudflare](install-on-your-own-server.md#if-your-domain-is-on-cloudflare)
+does, or every visitor counts as one of Cloudflare's addresses.
 
 ## Removing it
 
