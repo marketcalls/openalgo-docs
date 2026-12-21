@@ -63,6 +63,17 @@ This completes the integration process for IndiaBulls Securities with OpenAlgo.
 
 Integrating OpenAlgo with the IndiaBulls XTS API lets you automate order execution and consume real-time market data from one place. Always ensure secure handling of API credentials, implement proper error handling, and monitor your integration to maintain reliability and compliance.
 
+### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **Ibulls** in the **Broker** list.
+3. Enter **Interactive App Key**, **Interactive Secret Key**, **Market Data App Key** (optional) and **Market Data Secret Key** (optional).
+4. Choose **Save**, go back to **Select Broker** and choose **Login with Ibulls**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-ibulls.png" alt="Broker Configuration page with Ibulls selected, showing the Interactive App Key, Interactive Secret Key, Market Data App Key and Market Data Secret Key fields and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet.
+
 ### Supported Exchanges
 
 OpenAlgo reads this plugin's exchange list from `broker/ibulls/plugin.json` and serves it to the app, so symbol search, the Strategy Builder and the tools pages only offer what the plugin actually handles.

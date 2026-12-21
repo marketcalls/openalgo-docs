@@ -40,6 +40,18 @@ BROKER_API_SECRET = 'your_Secretcode_here'
 REDIRECT_URL = 'https://openalgo.local/shoonya/callback'
 ```
 
+### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **Shoonya** in the **Broker** list.
+3. Enter **User ID**, **Client ID** and **Secret Key**.
+4. Register the **Redirect URL** shown on the page in your Shoonya app, exactly as it appears.
+5. Choose **Save**, go back to **Select Broker** and choose **Login with Shoonya**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-shoonya.png" alt="Broker Configuration page with Shoonya selected, showing the User ID, Client ID, Secret Key and Redirect URL fields and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet. Your Redirect URL follows the address of your own OpenAlgo server.
+
 ### Supported Exchanges
 
 OpenAlgo reads this plugin's exchange list from `broker/shoonya/plugin.json` and serves it to the app, so symbol search, the Strategy Builder and the tools pages only offer what the plugin actually handles.

@@ -40,6 +40,17 @@ BROKER_API_SECRET = 'Your API Key'
 REDIRECT_URL = 'http://127.0.0.1:5000/firstock/callback'
 ```
 
+### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **Firstock** in the **Broker** list.
+3. Enter **Vendor Code** and **API Key**.
+4. Choose **Save**, go back to **Select Broker** and choose **Login with Firstock**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-firstock.png" alt="Broker Configuration page with Firstock selected, showing the Vendor Code and API Key fields and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet.
+
 ### Supported Exchanges
 
 OpenAlgo reads this plugin's exchange list from `broker/firstock/plugin.json` and serves it to the app, so symbol search, the Strategy Builder and the tools pages only offer what the plugin actually handles.

@@ -58,6 +58,17 @@ REDIRECT_URL = 'http://127.0.0.1:5000/mstock/callback'
 
 Integrating with **mstock APIs** unlocks the ability to automate strategies, execute trades, and analyze data directly within your own infrastructure. When used with **OpenAlgo**, you can self-host and run your entire algo trading stack, with full control and zero vendor lock-in.
 
+### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **mStock by Mirae Asset** in the **Broker** list.
+3. Enter **Client Code** and **API Key**.
+4. Choose **Save**, go back to **Select Broker** and choose **Login with mStock by Mirae Asset**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-mstock.png" alt="Broker Configuration page with mStock by Mirae Asset selected, showing the Client Code and API Key fields and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet.
+
 ### Supported Exchanges
 
 OpenAlgo reads this plugin's exchange list from `broker/mstock/plugin.json` and serves it to the app, so symbol search, the Strategy Builder and the tools pages only offer what the plugin actually handles.

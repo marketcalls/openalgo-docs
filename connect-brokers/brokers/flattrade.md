@@ -52,6 +52,18 @@ BROKER_API_SECRET = 'api_secret'
 REDIRECT_URL = 'http://127.0.0.1:5000/flattrade/callback'
 ```
 
+### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **Flattrade** in the **Broker** list.
+3. Enter **Client ID**, **API Key** and **API Secret**.
+4. Register the **Redirect URL** shown on the page in your Flattrade app, exactly as it appears.
+5. Choose **Save**, go back to **Select Broker** and choose **Login with Flattrade**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-flattrade.png" alt="Broker Configuration page with Flattrade selected, showing the Client ID, API Key, API Secret and Redirect URL fields and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet. Your Redirect URL follows the address of your own OpenAlgo server.
+
 ### Supported Exchanges
 
 OpenAlgo reads this plugin's exchange list from `broker/flattrade/plugin.json` and serves it to the app, so symbol search, the Strategy Builder and the tools pages only offer what the plugin actually handles.

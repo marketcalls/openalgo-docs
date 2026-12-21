@@ -61,6 +61,17 @@ This completes the integration process for JainamXTS API with OpenAlgo.
 
 By following the steps outlined in this guide, you have successfully configured your JainamXTS API account for use with OpenAlgo. You can now leverage the power of algorithmic trading to enhance your trading strategies and make data-driven decisions. Should you encounter any issues or need further assistance, please refer to the OpenAlgo community or support resources. Happy trading!
 
+### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **JainamXts** in the **Broker** list.
+3. Enter **Interactive App Key**, **Interactive Secret Key**, **Market Data App Key** (optional) and **Market Data Secret Key** (optional).
+4. Choose **Save**, go back to **Select Broker** and choose **Login with JainamXts**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-jainamxts.png" alt="Broker Configuration page with JainamXts selected, showing the Interactive App Key, Interactive Secret Key, Market Data App Key and Market Data Secret Key fields and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet.
+
 ### Supported Exchanges
 
 OpenAlgo reads this plugin's exchange list from `broker/jainamxts/plugin.json` and serves it to the app, so symbol search, the Strategy Builder and the tools pages only offer what the plugin actually handles.
