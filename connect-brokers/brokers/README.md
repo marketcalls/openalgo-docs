@@ -1,6 +1,6 @@
 # Brokers
 
-OpenAlgo currently includes **39 broker plugin directories**: 37 securities-broker integrations, the Dhan sandbox plugin, and [Delta Exchange](../../crypto/exchanges/delta-exchange.md) for crypto derivatives. The 38 securities/sandbox plugins are listed below; Delta Exchange is documented under Crypto.
+OpenAlgo currently includes **40 broker plugin directories**: 37 securities-broker integrations, the Dhan sandbox plugin, and two crypto plugins, [Delta Exchange](../../crypto/exchanges/delta-exchange.md) and [CoinDCX](../../crypto/exchanges/coindcx.md). The 38 securities/sandbox plugins are listed below; the crypto plugins are documented under Crypto.
 
 Start with [Broker Configuration and Login](../broker-configuration.md) for saving keys, `.env` precedence, connecting and switching. Broker presence does not guarantee every exchange, history, streaming or order feature; the active adapter's capabilities and account entitlement determine availability.
 

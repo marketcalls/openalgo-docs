@@ -10,6 +10,7 @@
 * [New Features](new-features/README.md)
   * [Agent](new-features/agent/README.md)
     * [What the Agent Can Do](new-features/agent/capabilities.md)
+      * [Charts and Data Cards](new-features/agent/charts-and-data-cards.md)
     * [Agent Configuration](new-features/agent/configuration.md)
     * [Engines](new-features/agent/engines.md)
     * [Bots](new-features/agent/bots.md)
@@ -114,35 +115,28 @@
 ## Crypto
 
 * [Exchanges](crypto/exchanges/README.md)
+  * [CoinDCX](crypto/exchanges/coindcx.md)
   * [Delta Exchange](crypto/exchanges/delta-exchange.md)
 
 ## Installation Guidelines
 
 * [Getting Started](getting-started/README.md)
   * [Windows Installation](getting-started/windows-installation/README.md)
-    * [Pre-Requesites](getting-started/windows-installation/pre-requesites.md)
-    * [Setup](getting-started/windows-installation/setup.md)
-    * [Install Dependencies](getting-started/windows-installation/install-dependencies.md)
-    * [Ngrok Config](getting-started/windows-installation/ngrok-config.md)
-    * [Environmental Variables](getting-started/windows-installation/environmental-variables.md)
-    * [Start OpenAlgo](getting-started/windows-installation/start-openalgo.md)
-    * [SSL Verification Failed](getting-started/windows-installation/ssl-verification-failed.md)
     * [Accessing OpenAlgo](getting-started/windows-installation/accessing-openalgo.md)
+    * [Environmental Variables](getting-started/windows-installation/environmental-variables.md)
+    * [Ngrok Config](getting-started/windows-installation/ngrok-config.md)
+    * [SSL Verification Failed](getting-started/windows-installation/ssl-verification-failed.md)
   * [Windows Server Installation](getting-started/windows-server-installation.md)
   * [Windows with Caddy](installation-guidelines/getting-started/windows-with-caddy.md)
   * [Mac OS Installation](getting-started/mac-os-installation/README.md)
-    * [Pre-Requesties](getting-started/mac-os-installation/pre-requesties.md)
-    * [Setup](getting-started/mac-os-installation/setup.md)
-    * [Install Dependencies](getting-started/mac-os-installation/install-dependencies.md)
-    * [Ngrok Config](getting-started/mac-os-installation/ngrok-config.md)
-    * [Environmental Variables](getting-started/mac-os-installation/environmental-variables.md)
-    * [Start OpenAlgo](getting-started/mac-os-installation/start-openalgo.md)
-    * [Install certifi](getting-started/mac-os-installation/install-certifi.md)
     * [Accessing OpenAlgo](getting-started/mac-os-installation/accessing-openalgo.md)
+    * [Environmental Variables](getting-started/mac-os-installation/environmental-variables.md)
+    * [Ngrok Config](getting-started/mac-os-installation/ngrok-config.md)
+    * [Install certifi](getting-started/mac-os-installation/install-certifi.md)
   * [Amazon Elastic Beanstalk](getting-started/amazon-elastic-beanstalk.md)
   * [BellGlobal](installation-guidelines/getting-started/bellglobal.md)
   * [HouseOfFoss](installation-guidelines/getting-started/houseoffoss.md)
-  * [Ubuntu (No Custom Domain)](getting-started/ubuntu-no-custom-domain.md)
+  * [Linux Installation (No Custom Domain)](getting-started/ubuntu-no-custom-domain.md)
   * [Ubuntu Server Installation](getting-started/ubuntu-server-installation.md)
   * [Docker + Custom Domain](installation-guidelines/getting-started/docker-+-custom-domain.md)
   * [Docker Development](getting-started/docker-development.md)
@@ -419,6 +413,7 @@
 
 ## Developers
 
+* [Building OpenAlgo with Claude Code](developers/building-with-claude-code.md)
 * [Design Documentation](developers/design-documentation/README.md)
   * [00 - Directory Structure](developers/design-documentation/00-directory-structure.md)
   * [01 - Frontend Architecture](developers/design-documentation/architecture.md)
@@ -487,6 +482,8 @@
 ## Change Log
 
 * [release](change-log/release/README.md)
+  * [Version 2.0.4.4 Released](change-log/release/version-2.0.4.4-released.md)
+  * [Version 2.0.4.3 Released](change-log/release/version-2.0.4.3-released.md)
   * [Version 2.0.4.2 Released](change-log/release/version-2.0.4.2-released.md)
   * [Version 2.0.4.1 Released](change-log/release/version-2.0.4.1-released.md)
   * [Version 2.0.4.0 Released](change-log/release/version-2.0.4.0-released.md)

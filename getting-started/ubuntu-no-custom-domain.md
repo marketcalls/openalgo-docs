@@ -1,190 +1,117 @@
-# Ubuntu (No Custom Domain)
+# Linux Installation (No Custom Domain)
 
-OpenAlgo can be installed on an Ubuntu desktop or laptop by preparing the system, downloading the source code, configuring broker credentials, and launching the application locally.
+Install OpenAlgo on a Linux desktop or laptop, such as Ubuntu, with one command in the terminal. The command downloads OpenAlgo, sets up everything it needs, and starts it. The same command installs OpenAlgo the first time and updates it every time you run it again.
 
-For traders using an Indian broker, static IP configuration is now mandatory for retail algo trading under SEBI regulations. This must be completed before using transactional broker APIs for live order placement.
+For a Linux server with its own domain name and HTTPS, use [Ubuntu Server Installation](ubuntu-server-installation.md) instead.
 
-{% embed url="https://www.youtube.com/watch?v=gqlAefDwAtw" %}
+{% embed url="https://www.youtube.com/watch?v=SSF3YW9n-wo" %}
 
-### System Requirements
+{% hint style="info" %}
+The video shows the Windows install. On Linux the steps are the same: create a project folder, open a terminal in it, and paste the Ubuntu command from [openalgo.in](https://openalgo.in).
+{% endhint %}
 
-Make sure the following are available on your Ubuntu system before you begin.
+{% hint style="info" %}
+For traders using an Indian broker, static IP configuration is mandatory for retail algo trading under SEBI regulations. This must be completed before using transactional broker APIs for live order placement. See [Static IP](../static-ip.md).
+{% endhint %}
 
-Python 3.12 or newer (OpenAlgo requires `>=3.12`)
+## Before you start
 
-Git
+* A Linux computer with an internet connection
+* A terminal
+* **Git**. If Git is missing, the installer installs it with your distribution's package manager (apt, dnf, yum or pacman), and you may be asked for your password
+* **curl** or **wget**, to download the installer and uv
+* **Python 3.12 or newer**. OpenAlgo requires Python 3.12 or newer
 
-uv package manager
+Visual Studio Code or another editor is optional. Any terminal works the same way.
 
-Visual Studio Code or any code editor
+Node.js is **not** required to run OpenAlgo. The repository ships the pre-built React frontend in `frontend/dist`.
 
-Internet connection
+## Step 1: Create a project folder
 
-Broker API credentials
-
-For Indian brokers, a static IPv4 address
-
-Node.js is not required. The repository ships the pre-built React frontend in `frontend/dist`.
-
-### Step 1 Create a Project Folder
-
-Create a new folder on your Ubuntu desktop or laptop for the OpenAlgo project. The folder name can be anything you prefer.
-
-Open this folder in your code editor.
-
-### Step 2 Check Required Software
-
-Open the terminal inside the project folder and confirm the versions:
+Create a new folder where you want to keep OpenAlgo, for example `~/openalgo-new`, and open a terminal in it. The folder name can be anything.
 
 ```bash
-python3 --version    # must report 3.12 or newer
-git --version
-uv --version
+mkdir -p ~/openalgo-new
+cd ~/openalgo-new
 ```
 
-If `uv` is missing, install it:
+The installer puts OpenAlgo in an `openalgo` folder inside the folder you run it from, so the folder you choose here is where OpenAlgo will live.
+
+## Step 2: Run the installer
+
+Copy the Ubuntu command from [openalgo.in](https://openalgo.in), paste it into the terminal and press Enter:
 
 ```bash
-pip install uv
-# or, on PEP 668 systems such as Ubuntu 24.04:
-curl -LsSf https://astral.sh/uv/install.sh | sh
+curl -fsSL https://openalgo.in/install.sh | bash
 ```
 
-If `python3` reports anything older than 3.12, install a newer interpreter before continuing. OpenAlgo will not start on 3.11 or below.
+The installer then:
 
-### Step 3 Download the OpenAlgo Source Code
+1. **Checks for Git and uv.** It installs Git if it is missing, and installs [uv](https://docs.astral.sh/uv/) if uv is missing. uv sets up Python and the packages for OpenAlgo.
+2. **Downloads OpenAlgo** from GitHub into the `openalgo` folder.
+3. **Installs Python and the packages OpenAlgo needs** with `uv sync`, which creates the `.venv` virtual environment.
+4. **Starts OpenAlgo** at `http://127.0.0.1:5000`. On a desktop with a graphical session it also opens OpenAlgo in your browser once it is ready.
 
-Clone the repository into your project folder:
+You do not need to create a `.env` file by hand. On the first start, OpenAlgo creates `.env` from `.sample.env` with fresh security keys.
 
-```bash
-git clone https://github.com/marketcalls/openalgo.git
-cd openalgo
-```
+## Step 3: Open OpenAlgo and set up your account
 
-### Step 4 Create the Environment File
+Go to [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser. If you are a first-time user:
 
-Copy the sample environment file to `.env`:
-
-```bash
-cp .sample.env .env
-```
-
-This file holds your broker settings and credentials. Never copy `.sample.env` over an existing `.env` on a working installation: it discards your credentials and replaces `API_KEY_PEPPER` and `FERNET_SALT`, which makes stored passwords and encrypted broker tokens unrecoverable.
-
-### Step 5 Choose How to Save Broker Credentials
-
-You can leave broker fields empty and configure them after startup in **Select Broker > Configure**. Keys saved in Broker Configuration are encrypted in the database and apply without a restart. See [Broker Configuration and Login](../connect-brokers/broker-configuration.md).
-
-If you keep an existing `.env` setup, set its `BROKER_API_KEY`, `BROKER_API_SECRET` and broker-specific `REDIRECT_URL`; that broker's `.env` keys come first. The callback URL must exactly match its developer-app registration.
-
-Leave the installation's `APP_KEY`, `API_KEY_PEPPER` and `FERNET_SALT` intact. New-install placeholders are replaced on first startup; do not replace keys on a populated installation.
-
-### Step 6 Generate API Credentials from Your Broker
-
-Log in to your broker’s developer portal and create an app for API access.
-
-Depending on the broker, you may need to provide an app name, redirect URL, and other broker specific information.
-
-After the app is created, enter its keys in Broker Configuration, or in `.env` if you intentionally use that compatibility setup.
-
-### Step 7 Configure Static IP for Indian Brokers
-
-If you are using an Indian broker, static IP setup is mandatory for retail algo trading under SEBI regulations.
-
-Your broker must whitelist the fixed IP address from which your orders originate. This applies to transactional APIs used for placing, modifying, cancelling, basket, or split orders.
-
-Important points to note
-
-Orders must originate from a whitelisted static IP
-
-This requirement applies from 1 April 2026 for retail algo traders using broker APIs
-
-Most brokers provide primary and secondary IP slots
-
-IP changes are generally allowed only once per week
-
-Home internet connections often use dynamic IPs and are not reliable for this purpose
-
-A static IPv4 address is required because brokers do not generally support IPv6 whitelisting
-
-For desktop users, one option is to request a static IP from the internet service provider. Another option is to use a VPS, which usually includes a static IP by default.
-
-More details are available on the [OpenAlgo static IP page](../static-ip.md).
-
-### Step 8 Save Changes Properly
-
-After updating the environment file, save it carefully.
-
-Whenever you change the API key, API secret, or related broker settings, save the file and restart the application so the changes take effect.
-
-### Step 9 Start OpenAlgo
-
-Launch OpenAlgo from the project directory:
-
-```bash
-uv run app.py
-```
-
-On the first run, `uv` creates the `.venv` virtual environment and installs every dependency from `pyproject.toml`, so the first launch takes several minutes. Later launches start immediately.
-
-When the server is ready it prints a banner with the live endpoints: the web app on `http://127.0.0.1:5000` and the WebSocket proxy on `ws://127.0.0.1:8765`. Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser.
-
-Press `Ctrl+C` in the terminal to stop OpenAlgo.
-
-### Step 10 Complete First Time Account Setup
-
-When OpenAlgo opens for the first time, you will be taken to the setup screen.
-
-Create your account using the required details.
-
-Username
-
-Email address
-
-Password
-
-Password confirmation
-
-Use a strong password that meets the platform requirements.
-
-### Step 11 Log In to OpenAlgo
-
-After the initial account setup, log in using your OpenAlgo credentials.
-
-This is your application login and is separate from your broker authentication.
-
-### Step 12 Connect Your Broker Account
-
-After logging in, connect your broker account from within OpenAlgo.
-
-Broker login is usually a manual step. In the workflow described, the broker session remains active until the next day at 3:00 AM, after which you must log in again.
-
-### Step 13 Wait for Platform Initialization
-
-After connecting the broker, OpenAlgo opens the main dashboard.
+1. Create your account on the setup screen with a username, email address and password.
+2. Sign in with your OpenAlgo account. This login is separate from your broker login.
+3. Connect your broker. See [Broker Configuration and Login](../connect-brokers/broker-configuration.md). Broker keys can be saved in **Select Broker > Configure** after you sign in; you do not need to edit `.env` for this.
+4. Wait until the dashboard shows that OpenAlgo is ready, including the master contract download, before you start automation.
 
 <figure><img src="../.gitbook/assets/openalgo-ui-dashboard.png" alt="OpenAlgo dashboard with account summary cards"><figcaption></figcaption></figure>
 
-At this stage, the platform may begin downloading the master contract. Wait until this process finishes completely.
+Keep the terminal open while you use OpenAlgo. Press `Ctrl+C` in that terminal to stop it.
 
-You should only proceed when the dashboard shows that the system is ready.
+## Start OpenAlgo again later
 
-Do not start automation until the platform indicates readiness.
+```bash
+cd ~/openalgo-new/openalgo
+uv run app.py
+```
 
-### Common Mistakes to Avoid
+## Update OpenAlgo
 
-Do not forget to save the environment file after editing credentials
+Stop OpenAlgo first (`Ctrl+C` in the terminal where it runs). Then open a terminal in the folder that contains your `openalgo` folder, or inside the `openalgo` folder itself, and run the same command again:
 
-Do not forget to restart the application after changing broker settings
+```bash
+curl -fsSL https://openalgo.in/install.sh | bash
+```
 
-Do not use a dynamic home IP for Indian broker transactional APIs
+When it finds an existing install, the command updates it instead of installing again:
 
-Do not begin automation before the dashboard is fully ready
+1. Backs up your databases to a `db/backup_<date>_<time>` folder
+2. Downloads the latest code with `git pull --ff-only`. If you changed OpenAlgo's own files, they are set aside with `git stash` first, and the installer tells you how to bring them back
+3. Updates the Python packages with `uv sync`
+4. Upgrades the databases with `uv run upgrade/migrate_all.py`
+5. Starts OpenAlgo again
 
-Do not assume the same credential setup process applies to every broker
+Your `.env` file and your databases are never replaced. Never copy `.sample.env` over an existing `.env`: it discards your credentials and replaces your security keys, which makes stored passwords and encrypted broker tokens unrecoverable. See [Upgrade](upgrade.md) for other update paths.
 
-### Conclusion
+## Optional settings
 
-Installing OpenAlgo on Ubuntu Desktop involves preparing the system, downloading the project, configuring the environment file, adding broker credentials, setting up static IP when required, launching the application, and completing the first time login flow.
+| Setting | What it does |
+| --- | --- |
+| `OPENALGO_DIR` | Installs into that folder instead of an `openalgo` folder inside the current folder, for example `curl -fsSL https://openalgo.in/install.sh \| OPENALGO_DIR="$PWD/algo" bash` |
+| `OPENALGO_NO_START=1` | Installs or updates without starting OpenAlgo, for example `curl -fsSL https://openalgo.in/install.sh \| OPENALGO_NO_START=1 bash` |
 
-For Indian brokers, static IP compliance is now an essential part of setup and must be completed before live API based trading.
+## Troubleshooting
+
+| Message | What to do |
+| --- | --- |
+| `Git could not be installed.` | Install Git with your system's package manager, then run the command again |
+| `uv is not installed, and neither curl nor wget is available to download it.` | Install curl with your system's package manager, then run the command again |
+| `uv could not be installed.` | Install uv by following [the uv installation guide](https://docs.astral.sh/uv/getting-started/installation/), then run the command again |
+| `The download failed.` or `Could not download the latest code.` | Check your internet connection and run the command again |
+| `.../openalgo already exists and is not an OpenAlgo install.` | Move or rename that folder, then run the command again from the same folder |
+| `OpenAlgo is running from ...` | Stop it with `Ctrl+C` in the terminal where it runs, then run the command again |
+| `Another program is using port 5000, which OpenAlgo runs on.` | Stop the program using the port (or OpenAlgo, if it is OpenAlgo), then run the command again |
+| `Port 5000 is already in use, so OpenAlgo was not started.` | OpenAlgo was installed or updated but not started. Start it later with `uv run app.py` from the `openalgo` folder |
+| `The database upgrade did not finish, so OpenAlgo was not started.` | Your databases were backed up before the update. Ask for help on [Discord](https://openalgo.in/discord) |
+| `This install has databases but no .env file, so OpenAlgo was not started.` | Restore your `.env` from a backup. Do not create a new one: it would carry new security keys and make your saved password, API key and broker keys unreadable |
+
+For other problems, ask the community on [Discord](https://openalgo.in/discord).

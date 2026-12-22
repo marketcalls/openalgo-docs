@@ -1,40 +1,29 @@
 ---
-description: This Sections help users to install openalgo
+description: Install OpenAlgo on Windows, macOS, Linux or a Linux server with one command
 ---
 
 # Getting Started
 
-Pick the guide that matches where you want to run OpenAlgo. Every guide ends with OpenAlgo running and ready for you to create your account and connect your broker.
+OpenAlgo is a self-hosted, open-source, complete trading ecosystem. The quickest way to install it is the one-line installer from [openalgo.in](https://openalgo.in). Pick your system, copy the command and paste it into a terminal. The same command installs OpenAlgo the first time and updates it every time you run it again.
 
-{% hint style="info" %}
-For live order placement with an Indian broker, SEBI rules require a registered static IP. Read [Static IP](../static-ip.md) before choosing where to install.
-{% endhint %}
+{% embed url="https://www.youtube.com/watch?v=SSF3YW9n-wo" %}
 
-{% hint style="success" %}
-Want OpenAlgo as an app, with nothing else to install? [OpenAlgo Desktop](../openalgo-desktop/README.md) installs with one file on Windows, macOS and Linux: no Python, no `.env` file, no server. The guides below install OpenAlgo web.
-{% endhint %}
+### Install commands
+
+| Your system | Where to run it | Command |
+| --- | --- | --- |
+| Windows | PowerShell | `irm https://openalgo.in/install.ps1 \| iex` |
+| macOS | Terminal | `curl -fsSL https://openalgo.in/install.sh \| bash` |
+| Linux (Ubuntu and other distributions) | Terminal | `curl -fsSL https://openalgo.in/install.sh \| bash` |
+| Linux server with your own domain | SSH session on the server | `curl -fsSL https://openalgo.in/server.sh \| sudo bash` |
+
+The Windows, macOS and Linux installers put OpenAlgo in an `openalgo` folder inside the folder you run the command from, install Git and [uv](https://docs.astral.sh/uv/) if they are missing, download OpenAlgo, install its Python packages with `uv`, start it and open it in your browser at `http://127.0.0.1:5000`. The server installer sets up a Linux server with nginx, a free Let's Encrypt HTTPS certificate and a service that starts on boot.
 
 ### Desktop and laptop
 
-* [Windows Desktop](windows-installation/)
-  * [Pre-Requisites](windows-installation/pre-requesites.md)
-  * [Setup](windows-installation/setup.md)
-  * [Install Dependencies](windows-installation/install-dependencies.md)
-  * [Ngrok Config](windows-installation/ngrok-config.md)
-  * [Environmental Variables](windows-installation/environmental-variables.md)
-  * [Start OpenAlgo](windows-installation/start-openalgo.md)
-  * [SSL Verification Failed](windows-installation/ssl-verification-failed.md)
-  * [Accessing OpenAlgo](windows-installation/accessing-openalgo.md)
-* [Mac OS Installation](mac-os-installation/)
-  * [Pre-Requisites](mac-os-installation/pre-requesties.md)
-  * [Setup](mac-os-installation/setup.md)
-  * [Install Dependencies](mac-os-installation/install-dependencies.md)
-  * [Ngrok Config](mac-os-installation/ngrok-config.md)
-  * [Environmental Variables](mac-os-installation/environmental-variables.md)
-  * [Start OpenAlgo](mac-os-installation/start-openalgo.md)
-  * [Install certifi](mac-os-installation/install-certifi.md)
-  * [Accessing OpenAlgo](mac-os-installation/accessing-openalgo.md)
-* [Ubuntu Desktop or Server (No Custom Domain)](ubuntu-no-custom-domain.md)
+* [Windows Installation](windows-installation/README.md)
+* [macOS Installation](mac-os-installation/README.md)
+* [Linux Installation (No Custom Domain)](ubuntu-no-custom-domain.md)
 * [Raspberry Pi](../installation-guidelines/getting-started/raspberry-pi.md)
 
 ### AI assistant computer
@@ -43,9 +32,9 @@ Want OpenAlgo as an app, with nothing else to install? [OpenAlgo Desktop](../ope
 
 ### Servers and cloud
 
+* [Ubuntu Server with Custom Domain](ubuntu-server-installation.md)
 * [Windows Server](windows-server-installation.md)
 * [Windows with Caddy](../installation-guidelines/getting-started/windows-with-caddy.md)
-* [Ubuntu Server with Custom Domain](ubuntu-server-installation.md)
 * [Amazon Elastic Beanstalk](amazon-elastic-beanstalk.md)
 * [BellGlobal](../installation-guidelines/getting-started/bellglobal.md)
 * [HouseOfFoss](../installation-guidelines/getting-started/houseoffoss.md)
@@ -60,15 +49,27 @@ Want OpenAlgo as an app, with nothing else to install? [OpenAlgo Desktop](../ope
 
 * [Devtunnels](../installation-guidelines/getting-started/devtunnels.md)
 * [Cloudflared with Custom Domain](../installation-guidelines/getting-started/cloudflared-with-custom-domain.md)
+* [Ngrok on Windows](windows-installation/ngrok-config.md)
+* [Ngrok on macOS](mac-os-installation/ngrok-config.md)
 
 ### Configuration and maintenance
 
+* [Environment Variables on Windows](windows-installation/environmental-variables.md)
+* [Environment Variables on macOS and Linux](mac-os-installation/environmental-variables.md)
 * [SMTP Settings](smtp-settings.md)
 * [TOTP Configuration](totp-configuration.md)
 * [Forgot Password](forgot-password.md)
 * [Upgrade](upgrade.md)
 * [Maintaining a Custom Repository](maintaining-a-custom-repository.md)
 * [The gthread Web Server (Optional)](gthread-migration.md)
+
+{% hint style="info" %}
+For live order placement with an Indian broker, SEBI rules require a registered static IP. Read [Static IP](../static-ip.md) before choosing where to install.
+{% endhint %}
+
+{% hint style="success" %}
+Want OpenAlgo as an app, with nothing else to install? [OpenAlgo Desktop](../openalgo-desktop/README.md) installs with one file on Windows, macOS and Linux: no Python, no `.env` file, no server. The guides below install OpenAlgo web.
+{% endhint %}
 
 ### Connect your broker after installation
 

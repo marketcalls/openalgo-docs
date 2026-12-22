@@ -72,6 +72,18 @@ REDIRECT_URL = 'https://openalgo.local/hdfcsky/callback'
 
 Integrating OpenAlgo with HDFC Sky's Open API opens up possibilities for automated trading strategies, providing a powerful tool for traders and developers to act on market opportunities efficiently. It's essential to follow best practices for API integration, including handling rate limits, managing credentials securely, and ensuring robust error handling and logging mechanisms are in place.
 
+### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **HDFC Sky** in the **Broker** list.
+3. Enter **API Key** and **API Secret**.
+4. Register the **Redirect URL** shown on the page in your HDFC Sky app, exactly as it appears.
+5. Choose **Save**, go back to **Select Broker** and choose **Login with HDFC Sky**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-hdfcsky.png" alt="Broker Configuration page with HDFC Sky selected, showing the API Key, API Secret and Redirect URL fields and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet. Your Redirect URL follows the address of your own OpenAlgo server.
+
 ### Supported Exchanges
 
 OpenAlgo reads this plugin's exchange list from `broker/hdfcsky/plugin.json` and serves it to the app, so symbol search, the Strategy Builder and the tools pages only offer what the plugin actually handles.

@@ -205,7 +205,7 @@ VALID_EXCHANGES = [
 # Derivative-capable exchanges, and the crypto family
 FNO_EXCHANGES = {'NFO', 'BFO', 'MCX', 'CDS', 'BCD', 'NCDEX', 'NCO', 'CRYPTO'}
 CRYPTO_EXCHANGES = {'CRYPTO'}
-CRYPTO_BROKERS = {'deltaexchange'}
+CRYPTO_BROKERS = {'coindcx', 'deltaexchange'}
 
 # Valid products
 VALID_PRODUCT_TYPES = ['CNC', 'NRML', 'MIS']
@@ -281,7 +281,7 @@ def load_broker_auth_functions(broker_directory="broker"):
 
     Discovery only walks the directory. Each broker's
     broker.<name>.api.auth_api module is imported on first
-    access, so startup never pays for 39 broker imports.
+    access, so startup never pays for 40 broker imports.
     """
 
 def load_broker_capabilities(broker_directory="broker"):

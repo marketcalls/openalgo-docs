@@ -11,7 +11,7 @@ Why Choose a Server over a Desktop?
 
 This updated guide focuses on a minimal, high-performance installation of OpenAlgo on a Windows Server (Vultr/AWS/Azure), specifically targeting regions like Mumbai for optimal trading latency. It introduces the uv package manager for significantly faster dependency management compared to standard pip.
 
-{% embed url="https://www.youtube.com/watch?v=ZkXZ5yoQkUQ" %}
+{% embed url="https://www.youtube.com/watch?v=SSF3YW9n-wo" %}
 
 Step-by-Step Installation Process:
 
@@ -21,35 +21,30 @@ Step-by-Step Installation Process:
 4. Install Visual C++ Redistributable: Download and install the latest VC++ Redistributable (both x86 and x64). This is essential for libraries like Numba, which OpenAlgo uses for high-performance calculations.
 5. Install Python: Download Python 3.12 or newer from python.org. OpenAlgo requires `>=3.12` and will not start on an older interpreter. Important: During installation, ensure you check the box "Add python.exe to PATH".
 6. Install Git: Download and install Git for Windows from git-scm.com. This is required to clone and update the OpenAlgo source code.
-7.  Install uv Package Manager: Open Windows PowerShell as Administrator and install uv:
+7.  Install OpenAlgo: open PowerShell, create a folder for OpenAlgo and move into it, for example:
 
     ```powershell
-    pip install uv
+    New-Item -ItemType Directory -Path C:\openalgo-new -Force
+    cd C:\openalgo-new
     ```
-8.  Download OpenAlgo: Navigate to your C: drive and clone the repository:
+
+    Then run the Windows install command from [openalgo.in](https://openalgo.in):
 
     ```powershell
-    cd C:\
-    git clone https://github.com/marketcalls/openalgo
-    ```
-9.  Configure the .env File:
-
-    ```powershell
-    cd openalgo
-    Copy-Item .sample.env .env
-    notepad .env
+    irm https://openalgo.in/install.ps1 | iex
     ```
 
-    Broker fields can remain empty; save keys after startup in [Broker Configuration](../connect-brokers/broker-configuration.md). Existing `.env` broker keys remain supported and take precedence for that broker. Save and close. Leave `APP_KEY`, `API_KEY_PEPPER` and `FERNET_SALT` at their `OPENALGO_PLACEHOLDER_...` values: OpenAlgo replaces them with fresh random secrets on first start.
+    The installer installs Git with winget if Git is missing, installs uv if uv is missing, downloads OpenAlgo into `C:\openalgo-new\openalgo`, installs Python and the packages OpenAlgo needs with `uv sync`, and starts OpenAlgo at `http://127.0.0.1:5000`. See [Windows Installation](windows-installation/README.md) for what the installer does, how to update, and troubleshooting.
+8.  Configure the broker: you do not need to create a `.env` file by hand. On the first start, OpenAlgo creates `.env` from `.sample.env` with fresh security keys. Broker fields can remain empty; save keys after startup in [Broker Configuration](../connect-brokers/broker-configuration.md). Existing `.env` broker keys remain supported and take precedence for that broker.
 10. Set Server Timezone: For Indian markets, adjust your server time settings to (UTC +05:30) Chennai, Kolkata, Mumbai, New Delhi. Ensure you click "Sync now" to align with exchange timings.
 11. Update Static IP at Broker: Copy your server's Public IP address. Log in to your broker's API portal and whitelist this IP in your App settings. This is a critical security step required by most brokers.
-12. Initial Launch:
+12. Initial Launch: the installer starts OpenAlgo when it finishes. To start it again later, open PowerShell in the `openalgo` folder and run:
 
     ```powershell
     uv run app.py
     ```
 
-    The first launch takes a few minutes while uv builds the virtual environment and resolves the locked dependency set. The startup banner then reports the web app on `http://127.0.0.1:5000` and the WebSocket proxy on `ws://127.0.0.1:8765`.
+    Keep the PowerShell window open while OpenAlgo runs. Press `Ctrl+C` to stop it.
 
 Node.js is not required. The repository ships the pre-built React frontend in `frontend/dist`.
 
@@ -62,7 +57,7 @@ To simplify the startup process, you can create a PowerShell script on your desk
 ```powershell
 # Start OpenAlgo using uv on Windows Server 2022
 
-$OpenAlgoPath = "C:\openalgo"
+$OpenAlgoPath = "C:\openalgo-new\openalgo"
 
 Write-Host "Starting OpenAlgo..."
 Write-Host "Folder: $OpenAlgoPath"

@@ -55,6 +55,19 @@ Until you choose a plan, requests are paced for Standard. Pacing a Prime account
 
 Symbols already streaming are never dropped to make room, a change of plan included. Fyers has no unsubscribe message on this feed, so a symbol you unsubscribe keeps counting until the feed reconnects, and the refusal says how many are held that way. The streaming limits live in `broker/fyers/fyers_ws_limits.toml`; restart OpenAlgo after editing it. A missing or invalid file stops the Fyers feed with an error that names the file.
 
+### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **Fyers** in the **Broker** list.
+3. Enter **App ID** and **App Secret**.
+4. Register the **Redirect URL** shown on the page in your Fyers app, exactly as it appears.
+5. Choose your **API plan** (Standard or Prime). It is saved at once and does not sign you out.
+6. Choose **Save**, go back to **Select Broker** and choose **Login with Fyers**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-fyers.png" alt="Broker Configuration page with Fyers selected, showing the App ID, App Secret, Redirect URL and API plan fields and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet. Your Redirect URL follows the address of your own OpenAlgo server.
+
 ### Supported Exchanges
 
 OpenAlgo reads this plugin's exchange list from `broker/fyers/plugin.json` and serves it to the app, so symbol search, the Strategy Builder and the tools pages only offer what the plugin actually handles.

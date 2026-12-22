@@ -68,7 +68,7 @@ Both arguments are required. `/link` with anything other than exactly two argume
 * `/funds` - View available cash, collateral, utilized margin and total
 * `/pnl` - View realized, unrealized and total P\&L
 
-Amounts are printed with the currency symbol that matches the broker recorded when you linked: `$` for crypto brokers (currently Delta Exchange), otherwise the rupee symbol.
+Amounts are printed with the currency symbol that matches the broker recorded when you linked: `$` for crypto brokers (Delta Exchange and CoinDCX), otherwise the rupee symbol.
 
 #### Market Data
 

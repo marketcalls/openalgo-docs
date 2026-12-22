@@ -72,6 +72,17 @@ Ensure `.env` is correctly configured and that both APIs (order and market data)
 
 Integrating OpenAlgo with Wisdom Capital's XTS API gives you access to real-time market data and order execution in a programmable environment. Follow best practices: keep your API keys secure, implement appropriate error handling, and regularly monitor your API usage to ensure a smooth trading experience.
 
+### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **Wisdom Capital** in the **Broker** list.
+3. Enter **Interactive App Key**, **Interactive Secret Key**, **Market Data App Key** (optional) and **Market Data Secret Key** (optional).
+4. Choose **Save**, go back to **Select Broker** and choose **Login with Wisdom Capital**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-wisdom.png" alt="Broker Configuration page with Wisdom Capital selected, showing the Interactive App Key, Interactive Secret Key, Market Data App Key and Market Data Secret Key fields and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet.
+
 ### Supported Exchanges
 
 OpenAlgo reads this plugin's exchange list from `broker/wisdom/plugin.json` and serves it to the app, so symbol search, the Strategy Builder and the tools pages only offer what the plugin actually handles.

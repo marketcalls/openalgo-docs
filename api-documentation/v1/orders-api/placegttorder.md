@@ -11,6 +11,8 @@ Place a new GTT (Good Till Triggered) order: a price-trigger that sits with the 
 
 > **In SINGLE there is no second leg and no automatic cancel**: once your one trigger fires and the order is placed, the GTT is finished.
 
+> **Upstox users:** the OCO row above does **not** describe Upstox. There, an OCO opens a position at market before activating the two exit rules. See [Upstox: OCO opens a position](#upstox--oco-opens-a-position). Use SINGLE to protect an existing holding.
+
 ## How to Choose `triggerprice_sl` vs `triggerprice_tg` (SINGLE only)
 
 For SINGLE, send the intended trigger in one of these fields and set the other to `0`. If both are positive, the current schema resolves `triggerprice_sl` and clears the other; it does not create two SINGLE legs. Pick based on **where your trigger sits relative to LTP**. This also matches the leg name the broker assigns internally:

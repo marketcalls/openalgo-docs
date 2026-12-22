@@ -87,7 +87,7 @@ The agent is entirely tool-driven. Tools are grouped into toolkits, and which to
 * routines, check-backs and price and order watches, so a bot works while you are away;
 * data from [connectors](connectors.md), MCP servers such as the bundled NSE data.
 
-Prices in a drawn chart come from the tool that fetched them, not from the model. See [What the Agent Can Do](capabilities.md) for the detail, and [Agent by Example](examples.md) for prompts that produce each of these.
+Prices in a drawn chart come from the tool that fetched them, not from the model. See [What the Agent Can Do](capabilities.md) for the detail, [Charts and Data Cards](charts-and-data-cards.md) for which chart a set of figures becomes, and [Agent by Example](examples.md) for prompts that produce each of these.
 
 ## Models and Providers
 
@@ -143,6 +143,7 @@ API keys, connector headers and the ChatGPT sign-in are sealed with AES-256-GCM 
 * Conversations persist and can be reopened from the list. Starting a new chat creates nothing until the first message is sent, so an abandoned thread leaves no empty row behind.
 * A question can be edited in place. The edit replaces the answer below it and everything after.
 * An answer can be copied, a failed turn can be retried, and a running turn can be stopped. A message you send while it runs goes into that answer or waits for its turn (see [Sending While the Bot Works](#sending-while-the-bot-works)).
+* A chat can be deleted while its answer is still coming in, on every model, in the Agent chat and in the agent panel on `/trading`. The answer stops and is kept nowhere: nothing from it appears in the next chat you open, and a new chat on Claude Code, Codex or another engine answers its first question as usual. A deleted chat's number is never given to another chat. A message sent to a chat just as it is deleted is refused with "This chat was deleted".
 * Files can be attached by clicking, dragging or pasting: images on vision-capable models, and PDF, Word, Excel, zip and text files. On the chart panel the same menu also offers Attach chart screenshot.
 * While a turn runs, a line under it says what the bot is doing, and the chat then shows the answer (see [What the Bot Is Doing, and When](#what-the-bot-is-doing-and-when)). With **Show tool calls** on, the tool calls a turn made are shown as steps you can open to read the input and the result of each one. A grey step, "Loaded the tool's details", is a model reading a tool's details before its first real call: nothing ran, and the call after it is the real one. A grey "Looked up the tool's name" step is Claude Code calling a tool by a short name it does not have: nothing ran there either.
 * Asking for something a switch of yours keeps off, such as an order with trading off, gets a card that names the switch and where it is, with a button to that settings page. The agent never turns a switch on itself.
@@ -270,14 +271,15 @@ Dictation uses the browser's own speech recognition. Chrome, Edge and Safari hav
 ## In This Section
 
 * [What the Agent Can Do](capabilities.md) covers every toolkit in detail: what the agent can read, draw, compute and write, and the order path in full.
+* [Charts and Data Cards](charts-and-data-cards.md) covers the charts and cards the agent draws: their look, Indian numbers and IST dates, which form for which data, small multiples and a period still in progress.
 * [Agent Configuration](configuration.md) covers Agent settings: registering a model, storing a key, the trading switch, thinking and web search.
-* [Engines](engines.md) covers Claude Code, Codex, OpenCode and Antigravity: installing one, signing it in, its safety test and switching it on for chats, and OpenAlgo's own OpenCode profile.
+* [Engines](engines.md) covers Claude Code, Codex, OpenCode and Antigravity: installing one, signing it in, its safety test and switching it on for chats, OpenCode on your own sign-ins with any plan, Antigravity, and Codex's command sandbox.
 * [Bots](bots.md) covers making a bot, the panel, the built-in bot, a new bot setting itself up, archive, export and import, and the Journal tab.
 * [Skills](skills.md) covers turning skills on per bot, uploading your own, and the switches for the skills a bot learned.
 * [Chat Apps](chat-apps.md) covers talking to your bots from Telegram and WhatsApp.
 * [Routines and Automations](routines.md) covers tasks on a schedule, from a webhook or on an order event, run as AI, as your own Python code, or as a free check that wakes the AI, the Automations page where you manage them, the daily limit on AI runs, where results go and how background runs take turns, and the Inbox of what needs you, with its alerts on Telegram, WhatsApp, Slack and Discord.
 * [Watches and Check-backs](watches.md) covers a bot coming back at a time, at a price or when an order ends.
-* [Connectors](connectors.md) covers the bundled NSE data and adding an MCP server of your own.
+* [Connectors](connectors.md) covers the bundled NSE data, adding an MCP server of your own and signing in to it, and [Connector Views (MCP Apps)](connector-views.md) covers a connector's own drawings in the chat.
 * [Voice Agent](voice.md) covers Vega: the microphone on `/agent`, what speaks and what thinks, spoken orders and what an open session costs.
 * [ChatGPT Subscription](chatgpt-subscription.md) covers running the agent on a ChatGPT Plus or Pro plan instead of an API key.
 * [Agent by Example](examples.md) is a set of worked prompts with what each one actually returns.

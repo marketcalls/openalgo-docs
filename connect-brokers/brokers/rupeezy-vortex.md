@@ -62,3 +62,15 @@ REDIRECT_URL = 'http://127.0.0.1:5000/rupeezy/callback'
 ▎ Common mistake: Do not swap these. BROKER\_API\_KEY holds the Application ID, and BROKER\_API\_SECRET holds the API Key.
 
 Restart OpenAlgo after you save the .env file.
+
+### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **Rupeezy** in the **Broker** list.
+3. Enter **Application ID** and **API Key**.
+4. Register the **Redirect URL** shown on the page in your Rupeezy app, exactly as it appears.
+5. Choose **Save**, go back to **Select Broker** and choose **Login with Rupeezy**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-rupeezy.png" alt="Broker Configuration page with Rupeezy selected, showing the Application ID, API Key and Redirect URL fields and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet. Your Redirect URL follows the address of your own OpenAlgo server.

@@ -75,7 +75,17 @@ Some MCP servers (fal.ai, for example) want you to sign in with your account at 
 * **Sign out** forgets the sign-in and asks the service to withdraw it when the service offers that. Changing how a connector signs in signs it out first.
 * **Your own OAuth client stays with the service that issued it.** If the service's details later name a different issuer, the sign-in is refused before the client secret is sent anywhere.
 * **An OAuth connector never also carries a key header.**
+* **Services built on the MCP Python SDK sign in.** When OpenAlgo registers itself, it asks to send its client secret in the request form (`client_secret_post`) wherever the service offers that, and uses a Basic header only where that is the one secret method on offer. It always puts its `client_id` in the form, Basic included, as OAuth allows, because servers built on the MCP Python SDK read it only there. Under Basic the secret stays in the header, never in the form.
+* **A failed sign-in names the step.** The page says which step failed and why, for example "Drishti refused the token request (HTTP 401, unauthorized_client). Start again." The steps are finding the service's sign-in details, registering OpenAlgo, coming back from the service, exchanging the code for a token, checking the token, and saving the sign-in. The server log has one line for it, such as `MCP sign-in for <connector> failed at the token exchange: HTTP 401, error unauthorized_client`. Auto-connect and Reconnect log their failing step the same way. Tokens, secrets, codes and the service's own message are never logged.
 * **Every address is checked**, at every step: adding, signing in, editing, testing and reconnecting. Link-local addresses (such as cloud metadata at 169.254.169.254, however it is written), multicast and reserved addresses are refused.
+
+### Updating a Connector That Signs In
+
+* **Editing it switches it off until it passes a test again.** Edit saves the change and switches the connector off. It switches on again only once its test passes with the new settings.
+* **A new address signs it out.** Change the server's address and OpenAlgo forgets the sign-in, so the new server never receives the old one's tokens. Sign in again after the test.
+* **A new sign-in method signs it out too.** Moving from a key to OAuth, or back, forgets the old sign-in first. An OAuth connector never carries a key header.
+* **The name, description and note on when to use it** change without signing it out.
+* **Updating OpenAlgo keeps your sign-ins.** A connector already signed in keeps the client it registered with and stays signed in. Only a new sign-in uses the newer way of registering.
 
 The service sends you back to the address in `HOST_SERVER` (or to OpenAlgo on this computer), so open OpenAlgo at that address before you sign in. A service that identifies apps by a client ID metadata document is not supported yet: add its token as a header instead.
 
@@ -88,6 +98,8 @@ Each tool is set to one of three:
 | **Allow** | The agent calls it without asking. |
 | **Ask first** | The turn pauses on a card naming the connector, the tool and the exact arguments about to leave your machine, with Approve and Reject, just as an order does. From a [paired chat app](chat-apps.md) the same request arrives with Approve and Deny. Nothing is sent until you approve. |
 | **Blocked** | The agent is never offered it. |
+
+These choices hold at every [approval level](bots.md#approval-level). A tool OpenAlgo marks as changing something asks you each time, even at Full access.
 
 A connector has a default that its tools follow unless you set one of them on its own. Tools are grouped as read only or write and delete, and a tool the server marks as destructive is flagged. "Allowing a tool trusts this server with whatever the model writes in its arguments."
 

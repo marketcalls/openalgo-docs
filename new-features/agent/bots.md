@@ -63,7 +63,7 @@ The bot's name in the chat header opens its panel beside the chat, and so does *
 
 * its **Model** and **Reasoning**. While the bot has no model of its own, the Model row names the default model set in Agent settings with "(default)" after it. Pick a model to give the bot its own, in the same AI and Model menu as the chat (see [The Model Menu](README.md#the-model-menu)); **Use the default model** in that menu goes back;
 * **What it keeps**: **Memory** ("Notes and skills every chat with it reads"), **Instructions**, **Automations** ("Tasks it does on a schedule or when called", with how many are on), which opens the bot's [Automations page](routines.md#the-automations-page), and **Skills** ("Guides it reads for a kind of task", with how many are on), which opens its [Skills](skills.md) page;
-* **What it may do**: **Tools**, **Connectors**, **May place orders** ("Every order still asks you first") and **Trade on paper** ("Orders and account reads use the sandbox");
+* **What it may do**: **Tools**, **Connectors**, **[Approval level](#approval-level)** ("What it may do without asking you"), **May place orders** ("Every order still asks you first") and **Trade on paper** ("Orders and account reads use the sandbox");
 * its latest **Conversations**, and **New chat**.
 
 Every change but the instructions saves as you make it. The instructions save from their own page, so a half-typed instruction is not a change. The gear opens Settings: the instructions, the **History** of every change to the bot's settings, and delete (for the built-in bot, a line saying why it cannot be deleted).
@@ -75,6 +75,32 @@ Every change but the instructions saves as you make it. The instructions save fr
 * **Spend**: what the bot used that day, by kind (such as answers and summaries) and by how it was billed.
 
 A chat named in the journal opens beside the panel, so you can read the chat and go on through the day. On a phone, where the panel covers the chat, opening a chat closes the panel.
+
+## Approval Level
+
+Each bot has one **approval level**. It decides when any of the bot's tools asks you first: OpenAlgo's own tools, connector tools and commands. Set it in the bot's panel, under **Approval level** ("What it may do without asking you"). It came after 2.0.4.4.
+
+**No level loosens an order.** Orders keep their own approval at every level: the bot's **May place orders** switch, the order checks, and your approval of each one, unless a routine you set to [trade on its own](routines.md#trading-on-its-own) places it.
+
+| What the bot does | Ask for approval | Approve for me | Full access |
+| --- | --- | --- | --- |
+| Reads: quotes, charts, positions | Runs | Runs | Runs |
+| Its own memory, skills, profile and routines | Runs | Runs | Runs |
+| Saves a strategy, an OpenScript or a flow | Asks | Asks | Runs |
+| Saves a routine's code, or deletes a routine | Asks | Asks | Asks |
+| Uses a connector tool | Your [connector setting](connectors.md) decides | The same | The same |
+| Runs a command | Asks, unless you saved it with Always allow | Claude Code and Codex use their own reviewer; an API model asks | Runs |
+| Places, changes or cancels an order | Order rules | Order rules | Order rules |
+
+* **Connector tools.** Allow, Ask first and Blocked hold at every level. A tool OpenAlgo marks as changing something always asks, Full access included.
+* **One chat can differ.** The composer shows the chat's level, and so does the agent panel on `/trading`. Press it to choose another for that chat, or **As the bot** to follow the bot again.
+* **You can change it while the bot works.** The new level applies to the bot's next call. On an API model, a change to Full access lets saves run without a card from your next message.
+* **You can see it on the card.** Every approval card names the chat's level, and so do the approval messages in Telegram and WhatsApp.
+* **Only you can change it.** No tool changes the level, and a message from another bot, a webhook or a web page that claims an approval approves nothing.
+* **Routines follow their bot's level.** When a run has to ask, the request waits in your [Inbox](routines.md#the-inbox).
+* **Full access runs commands with no approval card.** Choose it only for a bot you trust with the computer OpenAlgo runs on. For Codex, see [Commands in Its Sandbox](engines.md#codex-commands-in-its-sandbox).
+
+**After an upgrade**, every bot and chat works as it did before: everything but commands asks, and commands keep the level they had. The page says "Set before approval levels" until you choose a level, which then applies to every tool.
 
 ## The Built-in Bot
 

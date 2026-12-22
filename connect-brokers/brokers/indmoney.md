@@ -86,6 +86,17 @@ REDIRECT_URL = 'http://127.0.0.1:5000/indmoney/callback'
 
 Integrating OpenAlgo with Indmoney's API opens up possibilities for automated trading strategies, providing a powerful tool for traders and developers to exploit market opportunities efficiently. It's essential to follow best practices for API integration, including handling rate limits, managing API keys securely, and ensuring robust error handling and logging mechanisms are in place.
 
+### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **IndMoney** in the **Broker** list.
+3. Enter **Client ID** and **Access Token** (optional).
+4. Choose **Save**, go back to **Select Broker** and choose **Login with IndMoney**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-indmoney.png" alt="Broker Configuration page with IndMoney selected, showing the Client ID and Access Token fields and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet.
+
 ### Supported Exchanges
 
 OpenAlgo reads this plugin's exchange list from `broker/indmoney/plugin.json` and serves it to the app, so symbol search, the Strategy Builder and the tools pages only offer what the plugin actually handles.

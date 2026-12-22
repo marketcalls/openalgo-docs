@@ -74,6 +74,17 @@ Clicking Connect opens the AngelOne login form, which asks for three values:
 
 Integrating OpenAlgo with AngelOne's API opens up possibilities for automated trading strategies, providing a powerful tool for traders and developers to exploit market opportunities efficiently. It's essential to follow best practices for API integration, including handling rate limits, managing API keys securely, and ensuring robust error handling and logging mechanisms are in place.
 
+### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **Angel One** in the **Broker** list.
+3. Enter **SmartAPI Key**.
+4. Choose **Save**, go back to **Select Broker** and choose **Login with Angel One**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-angel.png" alt="Broker Configuration page with Angel One selected, showing the SmartAPI Key field and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet.
+
 ### Supported Exchanges
 
 OpenAlgo reads this plugin's exchange list from `broker/angel/plugin.json` and serves it to the app, so symbol search, the Strategy Builder and the tools pages only offer what the plugin actually handles.

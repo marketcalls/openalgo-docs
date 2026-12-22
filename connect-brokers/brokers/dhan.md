@@ -133,6 +133,18 @@ When used with **OpenAlgo**, you can self-host and run your entire algo trading 
 
 ***
 
+### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **Dhan** in the **Broker** list.
+3. Enter **Client ID**, **API Key** and **API Secret**.
+4. Register the **Redirect URL** shown on the page in your Dhan app, exactly as it appears.
+5. Choose **Save**, go back to **Select Broker** and choose **Login with Dhan**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-dhan.png" alt="Broker Configuration page with Dhan selected, showing the Client ID, API Key, API Secret and Redirect URL fields and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet. Your Redirect URL follows the address of your own OpenAlgo server.
+
 ### Supported Exchanges
 
 OpenAlgo reads this plugin's exchange list from `broker/dhan/plugin.json` and serves it to the app, so symbol search, the Strategy Builder and the tools pages only offer what the plugin actually handles.

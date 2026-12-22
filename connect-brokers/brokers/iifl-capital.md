@@ -92,6 +92,18 @@ Save and restart OpenAlgo.
 
 Integrating OpenAlgo with IIFL Capital's API opens up possibilities for automated trading strategies, providing a powerful tool for traders and developers to exploit market opportunities efficiently. It's essential to follow best practices for API integration, including handling rate limits, managing API keys securely, and ensuring robust error handling and logging mechanisms are in place.
 
+### Save the Keys in OpenAlgo
+
+1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.
+2. Choose **IIFL Capital** in the **Broker** list.
+3. Enter **App Key** and **App Secret**.
+4. Register the **Redirect URL** shown on the page in your IIFL Capital app, exactly as it appears.
+5. Choose **Save**, go back to **Select Broker** and choose **Login with IIFL Capital**.
+
+<figure><img src="../../.gitbook/assets/openalgo-ui-broker-config-iiflcapital.png" alt="Broker Configuration page with IIFL Capital selected, showing the App Key, App Secret and Redirect URL fields and the Save button"><figcaption></figcaption></figure>
+
+The screenshot is from a local installation with no keys saved yet. Your Redirect URL follows the address of your own OpenAlgo server.
+
 ### Supported Exchanges
 
 OpenAlgo reads this plugin's exchange list from `broker/iiflcapital/plugin.json` and serves it to the app, so symbol search, the Strategy Builder and the tools pages only offer what the plugin actually handles.

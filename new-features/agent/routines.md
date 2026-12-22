@@ -278,7 +278,7 @@ Pair it with a schedule such as `every 15m from 9:15 to 15:30 on trading days` a
 Code and checks that run code share these limits:
 
 * **Time:** 60 seconds unless you set another, from 5 to 900, in **Time limit, in seconds**.
-* **Memory:** the memory limit set for Python strategies, 1,024 MB unless you changed it.
+* **Memory:** the memory limit set for Python strategies, 1,024 MB unless you changed it. **On macOS there is no hard memory cap**: macOS does not hold the limit OpenAlgo asks for. OpenAlgo still checks the run's memory every half second and stops it once it is past the limit, but memory the code takes between two checks is not held back, so a run can briefly use more.
 * **Output:** a run that prints more than 1 MB is stopped as soon as it passes.
 * **At most 2 routines run their code at the same time**, across all your bots; the rest wait their turn (see [Background Runs Take Turns](#background-runs-take-turns)). A time that comes while the routine's previous run is still going is skipped.
 * **Code length:** at most 20,000 characters.
@@ -563,6 +563,7 @@ A results chat keeps machine traffic out of the chats you work in.
 Each routine can also send its results to **Telegram**, **WhatsApp**, **Slack** or **Discord**, any of the channels you have set up on the Alerts page (`/alerts`). Turn each on in the editor under **Where results go**. A routine set to send nowhere else keeps its results in its chat.
 
 * **Telegram** sends to the Telegram account linked to your OpenAlgo user on the Telegram page; **WhatsApp** to the paired WhatsApp device, when you are the user who linked it; **Slack** and **Discord** to the channel whose webhook you saved.
+* **Figures in cards go as text.** Positions, funds, holdings, quotes, the order book and market depth that a run showed as cards are added to the report as tables, with the time they were read and "Analyzer" when they came from analyzer mode. So are figures the bot typed into a card. A card that reads live prices is not: open **See run** for it.
 * **Keys and tokens are masked** before anything leaves OpenAlgo.
 * **A failed send is not a failed run.** Its reason shows under the run, such as "Not sent to Slack:" and why, and on the routine's card; it never counts toward the failures that make a routine read **Needs you**.
 * **A stopped Telegram or WhatsApp bot sends nothing**, and the run says so: "Telegram bot is stopped, so nothing was sent. Start it on its page in OpenAlgo." One slow channel never delays another.

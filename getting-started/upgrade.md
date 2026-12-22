@@ -327,25 +327,45 @@ Then in the browser: log in, confirm the dashboard loads, and confirm live data 
 
 ***
 
-### Option 3: Desktop / Local: Update Scripts (Recommended)
+### Option 3: Desktop / Local: One-Command Update (Recommended)
 
-OpenAlgo runs cross-platform, Windows, macOS and Linux desktops all have a one-command update path using the bundled scripts.
+If you installed OpenAlgo with the one-line installer from [openalgo.in](https://openalgo.in), update it by running the same command again. Stop OpenAlgo first (`Ctrl+C` in the window where it runs), then open a terminal in the folder that contains your `openalgo` folder, or inside the `openalgo` folder itself.
 
-#### Windows
+#### Windows (PowerShell)
+
+```powershell
+irm https://openalgo.in/install.ps1 | iex
+```
+
+#### macOS / Linux
+
+```bash
+curl -fsSL https://openalgo.in/install.sh | bash
+```
+
+On an existing install, the command performs the same safe sequence on every platform: it refuses to continue while OpenAlgo is running or its port is in use, **backs up your databases** to a timestamped `db/backup_<date>_<time>` folder, sets aside any changes to OpenAlgo's own files with `git stash`, downloads the latest code with `git pull --ff-only`, updates the Python packages with `uv sync`, and upgrades the databases with `uv run upgrade/migrate_all.py`. Your `.env` file and your databases are never replaced. It then starts OpenAlgo again.
+
+See [Windows Installation](windows-installation/README.md), [macOS Installation](mac-os-installation/README.md) and [Linux Installation](ubuntu-no-custom-domain.md) for details.
+
+#### Bundled update scripts
+
+The scripts bundled with OpenAlgo also update a local installation:
+
+Windows:
 
 ```bat
 cd openalgo
 install\update.bat
 ```
 
-#### macOS / Linux
+macOS / Linux:
 
 ```bash
 cd openalgo
 bash install/update.sh
 ```
 
-Both scripts detect a local (non-server) installation automatically and perform the same safe sequence: **back up all databases** (openalgo, logs, latency, sandbox, historify) to a timestamped `db\backup_<timestamp>\` folder → `git pull` → report any new `.env` variables → update dependencies via uv → run all database migrations. Your `.env` is never touched.
+Both scripts detect a local (non-server) installation automatically and perform the same safe sequence: **back up all databases** (openalgo, logs, latency, sandbox, historify) to a timestamped `db/backup_<timestamp>/` folder, `git pull`, report any new `.env` variables, update dependencies via uv, and run all database migrations. Your `.env` is never touched.
 
 After the script finishes, start OpenAlgo as usual:
 
@@ -427,6 +447,8 @@ The Strategy RMS migration is required on releases that include it. It creates t
 **Upgrading to 2.0.4.3 or later** adds `migrate_alert_openalgo_updates.py`, which is optional. It ticks the new **OpenAlgo updates** alert group once on every alert channel that is switched on and whose groups were saved on the **Alerts** page before the group existed, so an existing install hears about releases too. A channel that is off is left alone, a channel saved since keeps your choice, and a group you untick afterwards stays unticked: each channel offered the group is recorded in a new `alert_channel_offers` table, which OpenAlgo also creates at startup. A new install has nothing to change. To see what it would change first, run `uv run upgrade/migrate_alert_openalgo_updates.py --status`.
 
 **Upgrading to 2.0.4.3 or later** also adds two agent migrations, both optional, which `migrate_all.py` runs after `migrate_agent.py`. Skills per bot (`migrate_agent_skills_per_bot.py`) settles the change that makes every agent skill start off for every bot: an install that was in use (it has a chat or a bot) gets one Inbox item asking whether to turn OpenScript and Flow on for a bot, and a new install is asked nothing. The item is made once, whether this script or OpenAlgo's start gets there first. See [Skills](../new-features/agent/skills.md#after-an-upgrade). The built-in bot (`migrate_agent_builtin_bot.py`) gives the agent's built-in bot a row of its own, in a new `ag_builtin_bot` table, so its panel changes it like any bot. It carries over the bot's name, skills and Automations on switch, keeps the rest as the bot ran before (the default model, every tool and connector, May place orders on and Trade on paper off), and gives it the green hexagon look. A row already there is never changed, except that a row with no look gets the green hexagon; OpenAlgo also makes the row when it starts. See [The Built-in Bot](../new-features/agent/bots.md#the-built-in-bot). Both are safe to run again. To see what either would change first, run it with `--status`, for example `uv run upgrade/migrate_agent_builtin_bot.py --status`.
+
+**RMoney users upgrading to 2.0.4.3 or later:** the RMoney login now uses your Interactive API secret, which it did not need before. Save it as the **Interactive Secret Key** on the broker page, or set `BROKER_API_SECRET` in `.env`, before you log in. RMoney's redirect URL is no longer used. See [RMoney](../connect-brokers/brokers/rmoney.md).
 
 #### 5. Start OpenAlgo
 

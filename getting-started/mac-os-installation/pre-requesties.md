@@ -1,10 +1,5 @@
 # Pre-Requesties
 
-* **macOS 12 (Monterey)** or higher
-* Install **HomeBrew**
-* **Visual Studio Code (VS Code)** is installed.
-* **Python 3.12 or newer** installed (OpenAlgo requires `>=3.12`). Install with `brew install python@3.12` or from python.org.
-* **Git** for cloning the repository (install from terminal with `brew install git`).
-* **uv**, the package manager OpenAlgo uses to create the virtual environment and install dependencies. Install it once with `brew install uv` or `pip3 install uv`.
+OpenAlgo is now installed with one command. The earlier manual steps on this page have been replaced by the installer.
 
-Node.js is **not** required to run OpenAlgo. The repository ships the pre-built React frontend in `frontend/dist`. You only need Node.js (20.20+, 22.22+ or 24.13+) if you intend to rebuild the frontend yourself.
+Follow the [macOS Installation](README.md) guide for the current steps: create a project folder, run the install command, and open OpenAlgo in your browser. The same command updates OpenAlgo later.
