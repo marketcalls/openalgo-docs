@@ -64,9 +64,9 @@ this computer works as it is.
 On **Select Broker**, choose **Login with** on your broker's card. Depending on
 the broker this:
 
-* **takes you to the broker's login page and back**: Zerodha, Fyers, Upstox, Dhan, Arrow, Paytm Money, Pocketful, HDFC Sky, HDFC Securities, IIFL Capital, Alice Blue, CompositEdge, RMoney, Flattrade, Shoonya, Zebu, TradeSmart and Rupeezy. The redirect URL in your broker app must match the one on Broker Configuration exactly; Upstox refuses even `localhost` in place of `127.0.0.1`. Always start from **Login with** in OpenAlgo, and finish the broker's login within a few minutes;
+* **takes you to the broker's login page and back**: Zerodha, Fyers, Upstox, Dhan, Arrow, Paytm Money, Pocketful, HDFC Sky, HDFC Securities, IIFL Capital, Alice Blue, CompositEdge, Flattrade, Shoonya, Zebu, TradeSmart and Rupeezy. The redirect URL in your broker app must match the one on Broker Configuration exactly; Upstox refuses even `localhost` in place of `127.0.0.1`. Always start from **Login with** in OpenAlgo, and finish the broker's login within a few minutes;
 * **opens a small login card in the app** for the codes your broker asks each time (they are not saved): Angel One (client ID, PIN, TOTP), Kotak Securities (mobile number, TOTP, MPIN), 5 Paisa, Firstock, Motilal Oswal, mStock, Tradejini, Nubra (texted OTP), IndMoney (MPIN, TOTP), Definedge (OTP) and Groww; or
-* **signs you in with one click from the saved keys**: the Symphony XTS brokers (5 Paisa XTS, JainamXts, Ibulls, IIFL, Wisdom Capital), Delta Exchange and Dhan (Sandbox).
+* **signs you in with one click from the saved keys**: the Symphony XTS brokers (5 Paisa XTS, JainamXts, Ibulls, IIFL, Wisdom Capital, and from 1.0.14 RMoney, with its Interactive keys), Delta Exchange, CoinDCX (from 1.0.14) and Dhan (Sandbox).
 
 If a login fails, the reason shows on that broker's card.
 

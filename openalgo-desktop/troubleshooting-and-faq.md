@@ -68,8 +68,9 @@ Yes. It is open source under the AGPL-3.0 licence, like OpenAlgo web.
 
 ### Which brokers are supported?
 
-All 38 broker plugins of OpenAlgo web, Delta Exchange for crypto among them. Keys for
-many brokers can be saved; one is logged in at a time.
+All 40 broker plugins of OpenAlgo web, with Delta Exchange and CoinDCX (from
+1.0.14) for crypto. Keys for many brokers can be saved; one is logged in at a
+time.
 
 ### Do I need Python, a `.env` file or a server?
 

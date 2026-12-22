@@ -18,8 +18,8 @@ one trader on one computer.
 ## What you get
 
 OpenAlgo Desktop has the same screens, the same API and the same market data
-feed as OpenAlgo web, and connects to the same 38 broker plugins, Delta Exchange for
-crypto among them.
+feed as OpenAlgo web, and connects to the same 40 broker plugins, with Delta Exchange
+and CoinDCX (from 1.0.14) for crypto.
 
 * The dashboard, order book, trade book, positions and holdings
 * The `/trading` charting terminal with OpenScript and custom indicators

@@ -7,7 +7,7 @@ For Windows 10 and Windows 11 (64-bit), Windows 11 on ARM, and Windows Server
 
 From the [Releases page](https://github.com/marketcalls/openalgo-desktop/releases/latest),
 download the file ending in **`_x64-setup.exe`**, for example
-`OpenAlgo.Desktop_1.0.13_x64-setup.exe`.
+`OpenAlgo.Desktop_1.0.14_x64-setup.exe`.
 
 **On a Windows 11 on ARM PC** (such as a Snapdragon laptop), download the file
 ending in **`_arm64-setup.exe`** instead, from version 1.0.12. It runs
@@ -44,7 +44,7 @@ file is the one that was published, compare its checksum with
 `SHA256SUMS.txt` on the release page:
 
 ```powershell
-Get-FileHash .\OpenAlgo.Desktop_1.0.13_x64-setup.exe -Algorithm SHA256
+Get-FileHash .\OpenAlgo.Desktop_1.0.14_x64-setup.exe -Algorithm SHA256
 ```
 
 You only see the warning when you run a newly downloaded setup.
