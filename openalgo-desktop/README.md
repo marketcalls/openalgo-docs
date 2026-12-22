@@ -74,7 +74,7 @@ print(client.funds())
 | Runs when the computer sleeps or the app is closed | No; yes with the server build on a server that stays on (from 1.0.14) | Yes, on a server that stays on |
 | Flow and Agent | Included; Flow from 1.0.5 | Included |
 | Python Strategy Hosting and pandas backtesters | Not included | Included |
-| Headless Linux servers and Docker | The server build, from 1.0.14 (Ubuntu 22.04 and 24.04, Debian 12 and 13, x64 and ARM64) | Supported |
+| Headless Linux servers and Docker | The server build, from 1.0.14 (Ubuntu 22.04 or newer, Debian 12 or newer, x64 and ARM64) | Supported |
 | Raspberry Pi | Not supported | Supported |
 
 Choose OpenAlgo Desktop if you trade from your own computer during market

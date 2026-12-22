@@ -46,7 +46,7 @@ For the server build (from 1.0.14), installed with
 | Cloudflare shows error 521 | Cloudflare reached the server and nothing answered on HTTPS. Check nginx (`sudo systemctl status nginx`), that ports 80 and 443 are open at your cloud provider, and that the DNS record has the server's current address |
 | Error 502 | nginx answers but OpenAlgo does not: `sudo openalgo-ctl status` and `sudo openalgo-ctl logs` say why |
 | "Too many redirects" behind Cloudflare | Set Cloudflare's **SSL/TLS** mode to **Full (strict)**, not **Flexible** |
-| `update.sh` refuses: "It is 10:15 IST ... runs only between 00:30 and 08:00 IST" | An update restarts OpenAlgo, which then waits for you to sign in. Run it between 00:30 and 08:00 IST (after MCX closes, before the market opens), or add `--force` |
+| `update.sh` or `change-domain.sh` refuses: "It is 10:15 IST ... runs only between 00:30 and 08:00 IST" | Both restart OpenAlgo, which then waits for you to sign in. Run it between 00:30 and 08:00 IST (after MCX closes, before the market opens), or add `--force` |
 | `update.sh` refuses: "... is older, so nothing was changed" | `update.sh` only moves forward. To go back, follow "Going back to an earlier version" in the [install guide](https://github.com/marketcalls/openalgo-desktop/blob/master/server/README.md#going-back-to-an-earlier-version) |
 | An installer or `update.sh` refuses the package or the image ("is not signed by the OpenAlgo release workflow, or its signature could not be checked", "Could not download cosign", "cosign is missing or changed") | The signature could not be checked, so nothing was changed. The install log the message names has cosign's own reason. Check the server can reach github.com and Sigstore (`rekor.sigstore.dev`, `tuf-repo-cdn.sigstore.dev`) and run the installer again, which also puts cosign back. Never use a package or image that is really unsigned; `--skip-verify` is only for one you built yourself |
 | "... has no signature beside it (... .sigstore.json, from the same release), so it was not installed" | `--deb` was given a package without its signature. Download the `.deb.sigstore.json` of the same release into the same folder and run it again |
@@ -80,8 +80,8 @@ computer off ([Install on Your Own Server](install-on-your-own-server.md)).
 
 ### Can I run OpenAlgo Desktop on a VPS, in Docker or as a service?
 
-From 1.0.14, yes, with its server build: a `.deb` for Ubuntu 22.04 and 24.04
-and Debian 12 and 13 (x64 and ARM64) with an installer that sets up nginx,
+From 1.0.14, yes, with its server build: a `.deb` for Ubuntu 22.04 or newer
+and Debian 12 or newer (x64 and ARM64) with an installer that sets up nginx,
 HTTPS and the firewall, or a Docker image; both are signed, and the installers
 refuse one whose signature does not check out. You open it in a browser on
 your own domain. It stays locked after every restart until you sign in.

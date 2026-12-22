@@ -71,9 +71,9 @@ in a browser on your own domain over HTTPS.
 
 | System | Support | How |
 | --- | --- | --- |
-| Ubuntu 22.04 or 24.04, x64 or ARM64 | Supported | The `.deb` with `install.sh` ([Install on Your Own Server](install-on-your-own-server.md)), or Docker ([Install with Docker](install-with-docker.md)) |
-| Debian 12 or 13, x64 or ARM64 | Supported | The same |
-| Other Ubuntu and Debian releases | Not tested | Docker, with `install-docker.sh` (it warns and continues) |
+| Ubuntu 22.04 or newer, x64 or ARM64 | Supported | The `.deb` with `install.sh` ([Install on Your Own Server](install-on-your-own-server.md)), or Docker ([Install with Docker](install-with-docker.md)) |
+| Debian 12 or newer, x64 or ARM64 | Supported | The same |
+| Older Ubuntu and Debian releases | Not tested | Docker, with `install-docker.sh` (it warns and continues) |
 | Other Linux distributions with Docker | Not tested | The image with the reference `docker-compose.yaml`, and your own HTTPS in front |
 | Windows Server, macOS | No server package | Use the desktop app on your own computer |
 

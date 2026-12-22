@@ -5,14 +5,15 @@ Docker image for x64 and ARM64 servers:
 `ghcr.io/marketcalls/openalgo-server`. It is the same app as the
 [native install](install-on-your-own-server.md), with the same addresses,
 sign-in rules and `openalgo-ctl` commands; only the packaging differs. Use it
-if you prefer containers, or on an Ubuntu or Debian release the native
-package does not support.
+if you prefer containers, or on an Ubuntu or Debian release older than the
+native package supports.
 
 ## What you need
 
 The same as for the [native install](install-on-your-own-server.md#what-you-need):
-an Ubuntu or Debian server (Ubuntu 22.04 or 24.04 and Debian 12 or 13 are
-tested; other releases of the two continue with a warning), a domain whose
+an Ubuntu 22.04 or newer or Debian 12 or newer server (tested on Ubuntu 22.04
+and 24.04 and Debian 12 and 13; an older release of the two continues with a
+warning), a domain whose
 DNS points at it, and ports 22, 80 and 443 open at your cloud provider.
 Docker itself is installed for you if it is
 missing. If your domain is on Cloudflare, read
@@ -40,7 +41,7 @@ the same `--admin-*` options for an unattended install. Then it:
 3. Pulls the image of the latest release and uses it only if cosign confirms that OpenAlgo's release workflow signed it, and only if the image's version label is the version its tag names, so a tag moved to another build is caught. The image is then pinned by its digest, so it cannot change under you. The nginx files and the compose file come from the release's signed package, checked the same way.
 4. Writes the instance's proxy secret, the key nginx proves itself to OpenAlgo with: `/etc/openalgo/proxy/<instance>.secret` for nginx, readable by root only, and a copy for the container, `proxy-secret` beside the compose file, read-only (mode 0400) and owned by the container's user 1000.
 5. Writes the instance's `docker-compose.yaml` in `/opt/openalgo-server/<instance>/`, with the next free ports (5000 and 8765 for the first instance, published on `127.0.0.1` only) and its own Docker network (`172.30.0.0/24` for the first, `172.30.1.0/24` for the second, and so on). The instance is named after its domain with dashes for dots: `algo-example-com` for `algo.example.com`.
-6. Gets a Let's Encrypt certificate, writes the nginx site, lets in only SSH, HTTP and HTTPS, starts the container and waits until Docker reports it healthy.
+6. Lets in only SSH, HTTP and HTTPS, gets a Let's Encrypt certificate, writes the nginx site and hardens the server as the native installer does (daily security updates, kernel network settings, a size limit on the system journal). Then it starts the container and waits until Docker reports it healthy.
 
 It ends with the same addresses as the native install:
 `https://algo.example.com` for the app and the API,
@@ -86,9 +87,7 @@ The same commands as the native install, with the instance's name:
 instance `update.sh` pulls the new image by digest, uses it only if its
 signature and version label check out, copies the data first, deletes that
 copy once the instance is up (or rolled back), and rolls back an instance
-that does not come up; each Docker instance moves on its own. An instance
-installed before 1.0.14 gets its proxy secret and an updated compose file on
-the way. After a domain change a Docker instance keeps its first name.
+that does not come up; each Docker instance moves on its own. After a domain change a Docker instance keeps its first name.
 
 **Your own changes** (more memory, for example) go in
 `docker-compose.override.yaml` beside the instance's `docker-compose.yaml`;

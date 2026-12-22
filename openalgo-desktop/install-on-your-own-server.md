@@ -17,7 +17,7 @@ Docker image instead, see [Install with Docker](install-with-docker.md).
 
 | | |
 | --- | --- |
-| Server | Ubuntu 22.04 or 24.04, or Debian 12 or 13, on x64 (amd64) or ARM64, with an SSH login that can use `sudo` |
+| Server | Ubuntu 22.04 or newer, or Debian 12 or newer (tested on Ubuntu 22.04 and 24.04 and Debian 12 and 13), on x64 (amd64) or ARM64, with an SSH login that can use `sudo` |
 | Memory | Servers under 2 GB get a 3 GB swap file from the installer |
 | Domain | A domain or subdomain for OpenAlgo, for example `algo.example.com`, whose DNS points at the server **before** you install |
 | Ports | 22, 80 and 443 open in your cloud provider's firewall (often called a security group). The installer sets up the server's own firewall |
@@ -30,8 +30,10 @@ At your DNS provider, add an `A` record from `algo.example.com` to the
 server's public IPv4 address (and an `AAAA` record to its IPv6 address, if it
 has one). Check it from your own computer with `nslookup algo.example.com`;
 it must answer with the server's address. Let's Encrypt checks this when the
-installer asks for the certificate, and the installer stops (changing
-nothing else) if the domain does not point at the server yet.
+installer asks for the certificate. If the domain does not point at the
+server yet, the installer stops there, with OpenAlgo not started; what it did
+before that stays in place, and the same command carries on once the DNS is
+right.
 
 ### If your domain is on Cloudflare
 
@@ -95,7 +97,12 @@ your site and fill in the setup form.
    `--setup-link` or the `--admin-*` options.
 5. **Whether to turn on fail2ban** for SSH logins (5 failures in 10 minutes
    block the address for an hour; the address you run the installer from is
-   never blocked). The default is no.
+   never blocked). The default is no. If you say yes, it then asks whether
+   fail2ban should also watch OpenAlgo's sign-in (default no; not asked when
+   your domain is behind Cloudflare's proxy).
+6. **Only when root can sign in to SSH with a password and already has an SSH
+   key:** whether to turn off root's password sign-in, so root signs in with
+   its key only. The default is no. Not asked with `--yes`.
 
 Then it:
 
@@ -114,11 +121,17 @@ Then it:
    program uses them), its data in `/var/lib/openalgo/main`, and a secret
    of its own that nginx proves itself to OpenAlgo with (see
    [Security defaults](#security-defaults)).
-4. Gets a Let's Encrypt certificate and writes the nginx site: HTTP goes to
+4. Sets the server's firewall to let in only SSH (on the port it uses now),
+   HTTP and HTTPS, before the certificate, because Let's Encrypt checks your
+   domain over HTTP.
+5. Gets a Let's Encrypt certificate and writes the nginx site: HTTP goes to
    HTTPS, and a request for the server's IP address or any other name is
    closed without an answer.
-5. Lets in only SSH, HTTP and HTTPS.
-6. Starts OpenAlgo and waits until it answers.
+6. Hardens the server itself: security updates install by themselves every
+   day (security fixes only; the server never reboots by itself, and an
+   update never restarts OpenAlgo or Docker), the kernel's network settings
+   are tightened, and the system journal keeps at most 1 GB.
+7. Starts OpenAlgo and waits until it answers.
 
 It ends with your addresses:
 
@@ -313,7 +326,7 @@ are signed in. `sudo openalgo-ctl status` says whether it is locked.
 | `sudo openalgo-ctl restart` | Restart; sign in again afterwards |
 | `sudo openalgo-ctl backup` | Stop, copy the data folder to `/var/backups/openalgo/<instance>/<date>_<time>`, start again |
 | `sudo openalgo-ctl setup-link` | Lock the setup form behind a one-time link and print the link; a new one replaces the last. Only while there is no account |
-| `sudo openalgo-ctl setup` | Create the OpenAlgo account on the terminal instead of with the link; on an account without two-factor sign-in, offers to turn it on |
+| `sudo openalgo-ctl setup` | Create the OpenAlgo account here, over SSH, instead of on the site; on an account without two-factor sign-in, offers to turn it on |
 | `sudo openalgo-ctl two-factor off` | Turn two-factor sign-in off after the account's password, for a lost phone (`two-factor on` turns it on with a QR code in the terminal) |
 | `sudo openalgo-ctl reset` | Start fresh after a forgotten password: account, settings and history stay; it asks whether to turn on two-factor sign-in with a new authenticator (default no), and broker keys and the API key are added again after you sign in |
 
@@ -352,7 +365,7 @@ server's memory from the others.
 
 Run it again with only the new `--site` to add a trader later; the instances
 already there are left as they are. `--email`, `--version`, `--yes`, `--deb`,
-`--no-tls` and `--skip-verify` work as for `install.sh`. All native instances
+`--no-tls`, `--skip-verify` and `--setup-link` work as for `install.sh`. All native instances
 share the one `openalgo-server` package, so they move to a new version
 together.
 
@@ -370,7 +383,7 @@ sudo ./update.sh
 
 * It runs only between 00:30 and 08:00 IST, because an update restarts OpenAlgo, which then waits for you to sign in: after MCX's evening session (to 23:55) and before the morning's pre-open. `--force` runs it at any time. Crypto trades around the clock, so stop crypto strategies yourself before updating.
 * It only moves forward: a version older than the installed one is refused before anything stops.
-* It gives every instance its proxy secret and an nginx site that sends it (an install from before 1.0.14 gets one).
+* It gives every instance its proxy secret and an nginx site that sends it (one is made if it is missing).
 * It stops each instance and copies its data folder to `/var/backups/openalgo/<instance>/<date>_<time>_update`.
 * It installs the new package only if cosign confirms the OpenAlgo release workflow's signature, or, for Docker, pulls the new image by digest only if its signature checks out and it is the version asked for.
 * It starts each instance and waits until it answers, then deletes that copy: it holds your keys as they were, so it is kept only while the update needs it.
@@ -404,7 +417,9 @@ chmod +x change-domain.sh
 sudo ./change-domain.sh main --domain new.example.com
 ```
 
-It gets the new certificate first (nothing changes if that fails), keeps a
+It runs only between 00:30 and 08:00 IST, as `update.sh` does, because it
+restarts OpenAlgo; `--force` runs it at any time. It gets the new certificate
+first (nothing changes if that fails), keeps a
 copy of the old nginx site, moves the site and the instance to the new domain
 and restarts it. Sign in again, then change the redirect URL at your broker,
 the base URL in your scripts and tools, and your alert addresses. The old
@@ -442,7 +457,8 @@ explains how to copy one off the server and how to restore one.
 
 * OpenAlgo listens on `127.0.0.1` only; nginx is the only way in, and ports 5000 and 8765 are never open to the internet.
 * nginx proves itself to OpenAlgo with a secret of each instance's own, kept in a file only root can read (`/etc/openalgo/proxy/<instance>.secret`), which OpenAlgo receives from systemd at start, never in its settings, environment or command line. OpenAlgo takes a visitor's address only from a request that carries that secret. Any other request, even from a program on the server itself, is one anonymous remote caller, never treated as you.
-* The firewall lets in only SSH, HTTP and HTTPS.
+* The firewall lets in only SSH, HTTP and HTTPS. Rules you already had stay.
+* Security updates install by themselves every day, with no automatic reboot and no restart of OpenAlgo; when an update needs a reboot, reboot outside market hours and sign in again. The kernel's network settings are tightened, and the system journal keeps at most 1 GB.
 * nginx answers only your domain; a request for the server's IP address or another name gets no answer.
 * HTTPS with an automatically renewed Let's Encrypt certificate, HSTS and TLS 1.2 or 1.3 only.
 * Security headers on every answer, and request limits per visitor in front of OpenAlgo's own limits.
@@ -454,9 +470,9 @@ explains how to copy one off the server and how to restore one.
 * The package and the Docker image are signed, and the installers and `update.sh` refuse one whose signature does not check out.
 * The service runs as its own user with systemd's sandboxing; each instance sees only its own data folder and secret, and may use at most 3 GB of memory.
 
-What the installer leaves to you: sign in to SSH with a key, turn off SSH
-password logins once the key works, and keep the system updated (the
-`unattended-upgrades` package installs security updates by itself).
+What the installer leaves to you: sign in to SSH with a key, and turn off SSH
+password logins once the key works (it offers this for root only, and only
+when root already has a key).
 
 ### If you use your own reverse proxy
 
