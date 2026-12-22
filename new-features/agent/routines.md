@@ -563,6 +563,7 @@ A results chat keeps machine traffic out of the chats you work in.
 Each routine can also send its results to **Telegram**, **WhatsApp**, **Slack** or **Discord**, any of the channels you have set up on the Alerts page (`/alerts`). Turn each on in the editor under **Where results go**. A routine set to send nowhere else keeps its results in its chat.
 
 * **Telegram** sends to the Telegram account linked to your OpenAlgo user on the Telegram page; **WhatsApp** to the paired WhatsApp device, when you are the user who linked it; **Slack** and **Discord** to the channel whose webhook you saved.
+* **Figures in cards go as text.** Positions, funds, holdings, quotes, the order book and market depth that a run showed as cards are added to the report as tables, with the time they were read and "Analyzer" when they came from analyzer mode. So are figures the bot typed into a card. A card that reads live prices is not: open **See run** for it.
 * **Keys and tokens are masked** before anything leaves OpenAlgo.
 * **A failed send is not a failed run.** Its reason shows under the run, such as "Not sent to Slack:" and why, and on the routine's card; it never counts toward the failures that make a routine read **Needs you**.
 * **A stopped Telegram or WhatsApp bot sends nothing**, and the run says so: "Telegram bot is stopped, so nothing was sent. Start it on its page in OpenAlgo." One slow channel never delays another.
