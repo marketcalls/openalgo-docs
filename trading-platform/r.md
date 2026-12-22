@@ -2901,7 +2901,7 @@ tryCatch(
 
 The depth `data` carries `ltp`, `timestamp` and `depth`, where `depth$buy` and `depth$sell` are lists of levels with `price`, `quantity` and `orders`. Five levels are requested by default.
 
-#### Market Depth Levels (5, 20, 30 or 50)
+#### Market Depth Levels (5, 20, 30, 50 or 200)
 
 `subscribe_depth()` takes a `depth` argument to request a deeper order book:
 
@@ -2909,7 +2909,7 @@ The depth `data` carries `ltp`, `timestamp` and `depth`, where `depth$buy` and `
 client$subscribe_depth(instruments, on_data_received = on_depth, depth = 20)
 ```
 
-Which levels work (5, 20, 30 or 50) depends on your broker. With `verbose = 1` the subscription reply shows, per symbol, the level the broker actually serves, or the reason it refused:
+Which levels work (5, 20, 30, 50 or 200) depends on your broker and plan: see [Depth levels](../api-documentation/v1/websockets.md#depth-levels-5-20-30-50-and-200). On Fyers, ask for 50 levels in the symbol: `"TCS:50"`. With `verbose = 1` the subscription reply shows, per symbol, the level the broker actually serves, or the reason it refused:
 
 ```text
 [SUB]    NSE:RELIANCE | Mode: Depth | Status: success | Depth: 20

@@ -1138,7 +1138,7 @@ Shows subscription status and cached data keys.
 | ---- | ----- | --------------------------------------------- |
 | 1    | LTP   | Last traded price only, lightest              |
 | 2    | Quote | OHLC, volume, LTP, change                     |
-| 3    | Depth | Full order book, 5 to 50 levels by broker     |
+| 3    | Depth | Order book, 5 to 200 levels by broker and plan |
 
 ---
 

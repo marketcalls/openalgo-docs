@@ -2754,3 +2754,14 @@ finally:
     client.disconnect()
 
 ```
+
+#### Deeper Market Depth (20, 50 or 200 levels)
+
+`subscribe_depth()` asks for 5 levels. For more, put the level in the symbol, and unsubscribe with the same symbol:
+
+```python
+instruments = [{"exchange": "NSE", "symbol": "TCS:200"}]
+client.subscribe_depth(instruments, on_data_received=on_depth)
+```
+
+Use `:20` or `:200` on Dhan and `:50` on Fyers, for NSE and NFO symbols. 200 levels need Dhan's Data APIs Pro plan and came after 2.0.4.4. Dhan's 20 and 200-level ticks carry no last price, so subscribe the plain symbol with `subscribe_ltp()` as well. Upstox takes no suffix, so its 30 levels need a raw WebSocket client. For limits and what happens when a level is not available, see [Depth levels](../../api-documentation/v1/websockets.md#depth-levels-5-20-30-50-and-200).

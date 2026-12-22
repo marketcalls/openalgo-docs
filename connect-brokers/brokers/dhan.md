@@ -18,6 +18,7 @@ Dhan provides two main types of APIs:
 | ---------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------- |
 | **Trading APIs** | Order Placement, Position Management, Portfolio & Funds, Order Postbacks, Statement Reports                 | **Free of Cost**                       |
 | **Data APIs**    | Real-time Prices, Historical Data (5 years), 20-Level Market Depth, Option Chain APIs, Expired Options Data | ₹499/month or ₹399/month (₹4,788/year) |
+| **Data APIs Pro** | Everything in Data APIs, plus 200-Level Market Depth | ₹999/month |
 
 ***
 
@@ -115,6 +116,19 @@ REDIRECT_URL = 'http://127.0.0.1:5000/dhan/callback'
 | ---------------- | ----------------------------------------------------------------- | ------------------------------------------- |
 | **Trading APIs** | Order, Position, Portfolio, Funds & Report APIs                   | **Free of Cost**                          |
 | **Data APIs**    | Real-time + Historical Data (5 years), Market Depth, Option Chain | ₹499/month (or ₹399/month billed yearly) |
+| **Data APIs Pro** | Everything in Data APIs, plus 200-level Market Depth | ₹999/month |
+
+***
+
+### Market Depth Levels
+
+| Levels | Dhan plan | Exchanges | Symbols at once |
+| --- | --- | --- | --- |
+| 5 | Data APIs | All supported exchanges | Dhan's streaming limit |
+| 20 | Data APIs | NSE, NFO | 50 |
+| 200 | Data APIs Pro | NSE, NFO | 3 |
+
+200 levels came after 2.0.4.4. To see them, open `/websocket/test/200` on your OpenAlgo server. If a symbol cannot get 200 levels, because three already have them or the plan does not include them, it gets 20. For the request format, see [Depth levels](../../api-documentation/v1/websockets.md#depth-levels-5-20-30-50-and-200).
 
 ***
 
