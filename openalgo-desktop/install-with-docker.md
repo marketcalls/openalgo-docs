@@ -45,14 +45,17 @@ the same `--admin-*` options for an unattended install. Then it:
 It ends with the same addresses as the native install:
 `https://algo.example.com` for the app and the API,
 `wss://algo.example.com/ws` for the feed, and
-`https://algo.example.com/<broker>/callback` for your broker, and with the
-one-time setup link that creates your account in the browser (a new one:
-`sudo openalgo-ctl setup-link <instance>`). Continue with
-[First sign-in](install-on-your-own-server.md#first-sign-in).
+`https://algo.example.com/<broker>/callback` for your broker. Open your site
+at once and create your account on its setup form, as on OpenAlgo web: until
+you do, whoever opens the site first can. With `--setup-link` the site takes
+the form only with a one-time setup link, printed at the end (a new one:
+`sudo openalgo-ctl setup-link <instance>`); see
+[Create your account](install-on-your-own-server.md#create-your-account).
+Continue with [First sign-in](install-on-your-own-server.md#first-sign-in).
 
 **For a second trader** on the same server, run `install-docker.sh` again
 with their domain. Each gets its own container, ports, Docker network,
-proxy secret, certificate, setup link and account. `openalgo-ctl` is installed as
+proxy secret, certificate and account (and setup link, with `--setup-link`). `openalgo-ctl` is installed as
 `/usr/local/bin/openalgo-ctl` when the native package is not on the server.
 
 **Options:** `--domain`, `--email` (the Let's Encrypt address, asked when
@@ -75,7 +78,7 @@ The same commands as the native install, with the instance's name:
 | `sudo openalgo-ctl logs algo-example-com` | The container's log |
 | `sudo openalgo-ctl restart algo-example-com` | Restart; sign in again afterwards |
 | `sudo openalgo-ctl backup algo-example-com` | Copy the data to `/var/backups/openalgo/algo-example-com/`; the newest five are kept |
-| `sudo openalgo-ctl setup-link algo-example-com` | A new one-time link that creates the account in your browser, while there is none |
+| `sudo openalgo-ctl setup-link algo-example-com` | Lock the setup form behind a one-time link and print it (a new one replaces the last), while there is no account |
 | `sudo openalgo-ctl setup` / `two-factor off` / `reset` | Create the account on the terminal, turn two-factor sign-in off for a lost phone (after the account's password), or start fresh after a forgotten password; with the container stopped |
 
 `update.sh` and `change-domain.sh` work as described for the
