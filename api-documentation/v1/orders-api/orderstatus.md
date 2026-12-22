@@ -110,6 +110,9 @@ if status in WORKING:
     print("Order still working")
 ```
 
+The order-update stream over WebSocket reports an untriggered SL or SL-M order
+as `trigger pending`, in analyzer mode as well.
+
 ## Notes
 
 - Use this endpoint to track order execution status

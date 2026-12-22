@@ -206,6 +206,8 @@ This section is about a bot whose **Run commands** switch is on (the bot panel's
 
 At **Ask for approval** and **Approve for me**, a Codex command runs only inside that sandbox, and OpenAlgo checks the sandbox is really there rather than trusting what Codex reports. At **Full access** there is no sandbox at all.
 
+The level is the bot's [approval level](bots.md#approval-level), which covers its other tools too. A chat can choose its own.
+
 ### Codex on Windows
 
 On Windows, Codex turns its sandbox on only when it is told to. Before this release, Codex at Ask for approval and Approve for me stopped every command turn with a message saying Codex "did not switch its own tools off", unless your own Codex settings had turned its Windows sandbox on. No command ran without the sandbox, but no command ran at all.

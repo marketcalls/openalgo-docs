@@ -99,6 +99,8 @@ Each tool is set to one of three:
 | **Ask first** | The turn pauses on a card naming the connector, the tool and the exact arguments about to leave your machine, with Approve and Reject, just as an order does. From a [paired chat app](chat-apps.md) the same request arrives with Approve and Deny. Nothing is sent until you approve. |
 | **Blocked** | The agent is never offered it. |
 
+These choices hold at every [approval level](bots.md#approval-level). A tool OpenAlgo marks as changing something asks you each time, even at Full access.
+
 A connector has a default that its tools follow unless you set one of them on its own. Tools are grouped as read only or write and delete, and a tool the server marks as destructive is flagged. "Allowing a tool trusts this server with whatever the model writes in its arguments."
 
 * **New connectors start on Allow.** Set the default to Ask first for a server you do not fully trust.

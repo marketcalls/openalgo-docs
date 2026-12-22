@@ -41,6 +41,7 @@ The page is titled **Agent settings**. Its sections are listed on the left (a ro
 | **Models** | `models` | **Your models** (the registry), **Plans** with the **ChatGPT plan** row, and **Add a model**, the provider catalogue. See [ChatGPT Subscription](chatgpt-subscription.md) for the plan. |
 | **Engines** | `engines` | Claude Code, Codex, OpenCode and Antigravity: installing, signing in, the safety test and **Use for chats**; re-testing them after an update; and a backup model. See [Engines](engines.md) and [Engines and Their Safety Test](#engines-and-their-safety-test). |
 | **Behaviour and limits** | `behaviour` | Quick model, noticing facts, token usage, tool calls, your messages' colour, what Enter does while a bot works, and the monthly spend limit (below). |
+| **Usage** | `usage` | Tokens and spend by week, by who started the work and by bot. See [Usage](#usage). |
 | **Trading** | `trading` | The order switch. |
 | **Chat apps** | `chat-apps` | Telegram and WhatsApp. See [Chat Apps](chat-apps.md). |
 | **Connectors** | `connectors` | Tools from MCP servers. See [Connectors](connectors.md). |
@@ -213,6 +214,23 @@ Seven rows. **Your messages in the bot's colour** starts on and **Sending while 
 * **Your messages in the bot's colour.** "Shows your messages in a shade of the colour of the bot you are talking to, with text dark or white so it stays easy to read. Off, they use the theme's colour." On by default.
 * **Sending while a bot works.** What Enter does with a message you send while a bot is answering: **Steer into the running turn** (the default) or **Queue for after it**. Its status reads "Enter: Steer now" or "Enter: Queue". "Steer adds it to the answer being written, which changes what the bot does next; Queue sends it as its own turn once the answer ends." Ctrl+Enter (Cmd+Enter on a Mac) does the other, the menu beside Send also offers Stop and send, and a message never answers an approval or a question the bot is waiting on. See [Sending While the Bot Works](README.md#sending-while-the-bot-works).
 * **Monthly spend limit**, in US dollars. "API models billed per token stop taking new messages once this month's spend reaches the limit; an answer already running finishes. ChatGPT plan models and engines are not counted and keep answering." Months follow India time. Routine runs, watches and check-backs count like any other answer, and an answer on a model with no published price is not counted.
+
+## Usage
+
+The **Usage** section shows what the agent used in one week, Monday to Sunday, India time. It came after 2.0.4.4. Pick this week, last week or an earlier one, up to 12 weeks back. It shows:
+
+* the week's tokens, runs, API spend and tokens on your plan, with the month's API spend so far beside them;
+* **Tokens by source, per day**: who started the work. That is you (the Agent page and the panel on `/trading`), routines (with check-backs and watches), chat apps, or bots;
+* **Tokens by billing, per day**: tokens billed by an API provider against tokens on your plan;
+* a table of each bot's tokens, API spend and runs.
+
+Each chart can be switched to a table.
+
+* **On your plan** is ChatGPT plan and engine usage. Your plan pays for it, so it has no per-token cost here.
+* **Not recorded** is usage from before OpenAlgo kept who started the work.
+* Answers on a model with no published price are counted in tokens but not in the cost, and the page says how many there were.
+
+You can get the same figures as text. Send `/usage` in [Telegram or WhatsApp](chat-apps.md), ask any bot for its usage report, or have a [routine](routines.md) send it to you every week.
 
 ## Web Search
 

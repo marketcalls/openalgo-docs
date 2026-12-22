@@ -62,6 +62,7 @@ Write a message. Telegram shows the bot as typing while it works, and the answer
 | `/bots` | One button per bot, the built-in bot first. The bot you press answers your next message, in a new chat. Archived bots are not listed. |
 | `/new` | Your next message starts a new chat with the same bot. |
 | `/stop` | Stops the answer that is running. |
+| `/usage` | This week's [usage report](configuration.md#usage): tokens and spend, by who started the work and by bot. |
 | `/unpair` | Ends the pairing. The account no longer reaches your bots. **Manage**, then **Unpair**, on the Telegram row does the same from OpenAlgo. |
 
 Your first message after pairing goes to the built-in bot, in a new chat titled from your words.
@@ -107,6 +108,7 @@ WhatsApp shows no typing indicator for a linked device, so the answer itself is 
 | `/bot 2` | Talk to bot number 2 from the list. Your next message starts a new chat with it. |
 | `/new` | Your next message starts a new chat with the same bot. |
 | `/stop` | Stops the answer that is running. |
+| `/usage` | This week's [usage report](configuration.md#usage). |
 
 Any other slash command is left to OpenAlgo's WhatsApp bot, as before. If WhatsApp is linked but not turned on for the Agent, your notes to yourself are left alone, and only an Agent command answers, saying how to turn it on.
 

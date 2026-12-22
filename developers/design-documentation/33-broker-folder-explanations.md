@@ -66,7 +66,7 @@ def get_feed_token():
 
 ### 2. api/order_api.py
 
-Order management operations. All 37 plugins expose the same set.
+Order management operations. All 40 plugins expose the same set.
 
 ```python
 # Required functions
