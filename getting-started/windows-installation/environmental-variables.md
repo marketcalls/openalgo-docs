@@ -71,7 +71,7 @@ Historify is DuckDB rather than SQLite, so its value is a plain file path and no
 
 ## Broker Allowlist
 
-`VALID_BROKERS` is a comma-separated list of enabled plugin keys. The release template contains all 38 installed plugins:
+`VALID_BROKERS` is a comma-separated list of enabled plugin keys. The release template contains all 40 installed plugins:
 
 ```dotenv
 VALID_BROKERS = 'fivepaisa,fivepaisaxts,aliceblue,angel,arrow,coindcx,compositedge,dhan,dhan_sandbox,definedge,deltaexchange,firstock,flattrade,fyers,groww,hdfcsecurities,hdfcsky,ibulls,iifl,iiflcapital,indmoney,jainamxts,kotak,motilal,mstock,nubra,nuvama,paytm,pocketful,rmoney,rupeezy,sahi,samco,shoonya,tradejini,tradesmart,upstox,wisdom,zebu,zerodha'

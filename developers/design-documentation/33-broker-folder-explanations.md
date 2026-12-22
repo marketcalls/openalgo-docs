@@ -343,7 +343,7 @@ VALID_BROKERS = 'zerodha,dhan,angel,newbroker'
 | nubra | gRPC-based streaming, `protos` directory |
 | deltaexchange | Crypto derivatives, `broker_type: crypto`, leverage config |
 | coindcx | Crypto spot and perpetuals signed with a key and secret, per-host pacing with a cooldown after HTTP 429 |
-| dhan_sandbox | Paper trading against Dhan sandbox endpoints |
+| dhan_sandbox | Sandbox trading against Dhan sandbox endpoints |
 
 ### Code Reference
 

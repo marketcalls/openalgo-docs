@@ -412,7 +412,7 @@ sudo rm -rf /var/lib/docker
 
 #### Supported Brokers
 
-The release template enables all 38 installed plugins. See the [broker inventory](../../connect-brokers/brokers/README.md) and [Crypto](../../crypto/exchanges/delta-exchange.md). Add their keys in Broker Configuration after signing in; XTS adapters expose separate market-data fields where needed.
+The release template enables all 40 installed plugins. See the [broker inventory](../../connect-brokers/brokers/README.md) and [Crypto](../../crypto/exchanges/delta-exchange.md). Add their keys in Broker Configuration after signing in; XTS adapters expose separate market-data fields where needed.
 
 Crypto sessions are recognized by broker type. The installation-wide `DISABLE_SESSION_EXPIRY` override is not required merely to avoid an Indian-market rollover for a crypto broker.
 
