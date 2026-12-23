@@ -33,6 +33,7 @@ The Windows, macOS and Linux installers put OpenAlgo in an `openalgo` folder ins
 ### Servers and cloud
 
 * [Ubuntu Server with Custom Domain](ubuntu-server-installation.md)
+* [OpenAlgo Desktop on Your Own Server](../openalgo-desktop/install-on-your-own-server.md): the Rust build of OpenAlgo as one program, with no Python to install, on Ubuntu or Debian
 * [Windows Server](windows-server-installation.md)
 * [Windows with Caddy](../installation-guidelines/getting-started/windows-with-caddy.md)
 * [Amazon Elastic Beanstalk](amazon-elastic-beanstalk.md)
@@ -44,6 +45,7 @@ The Windows, macOS and Linux installers put OpenAlgo in an `openalgo` folder ins
 
 * [Docker + Custom Domain](../installation-guidelines/getting-started/docker-+-custom-domain.md)
 * [Docker Development](docker-development.md)
+* [OpenAlgo Desktop with Docker](../openalgo-desktop/install-with-docker.md): the signed image of the Rust build
 
 ### Tunnels and remote access
 
@@ -68,7 +70,7 @@ For live order placement with an Indian broker, SEBI rules require a registered 
 {% endhint %}
 
 {% hint style="success" %}
-Want OpenAlgo as an app, with nothing else to install? [OpenAlgo Desktop](../openalgo-desktop/README.md) installs with one file on Windows, macOS and Linux: no Python, no `.env` file, no server. The guides below install OpenAlgo web.
+Want OpenAlgo as an app, with nothing else to install? [OpenAlgo Desktop](../openalgo-desktop/README.md) installs with one file on Windows, macOS and Linux: no Python, no `.env` file, no server. It can also run [on your own Linux server](../openalgo-desktop/install-on-your-own-server.md) under your own domain. The other guides on this page install OpenAlgo web.
 {% endhint %}
 
 ### Connect your broker after installation

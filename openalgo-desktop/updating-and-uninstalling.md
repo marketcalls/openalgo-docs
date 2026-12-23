@@ -35,6 +35,12 @@ data are kept either way.
 step as the first install on Apple Silicon (see
 [Install on macOS](install-on-macos.md#apple-silicon-mac-openalgo-desktop-is-damaged-and-cant-be-opened)).
 
+**On your own server** (from 1.0.14) nothing updates by itself and there is no
+notice in the app: run `update.sh`, as in
+[Updating](install-on-your-own-server.md#updating). To remove it, see
+[Removing it](install-on-your-own-server.md#removing-it), or for Docker,
+[Removing it](install-with-docker.md#removing-it).
+
 ## Your data during an update
 
 The first time the new version starts, it backs up every database inside the

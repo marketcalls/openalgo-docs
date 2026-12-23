@@ -26,6 +26,22 @@ Python Strategy Host and pandas backtesters remain on OpenAlgo web.
 | AI clients | **MCP server** (rmcp) | Claude Desktop and other AI assistants can use OpenAlgo's tools, with a token you create on the API Key page. |
 | Alerts from the internet | **ngrok**, built in (version 1.0.3 and later) | TradingView, Chartink and GoCharting alerts reach your computer without installing anything else. |
 
+## On your own server
+
+The server build (from 1.0.14), `openalgo-server`, is the same Rust engine and
+the same screens, compiled without the window. Around it are standard Linux
+parts:
+
+| Part | Built with | What it means for you |
+| --- | --- | --- |
+| The app | **Rust**, one program with the screens built in | Nothing else to install: no Python, no Node.js, no database server. |
+| The way in | **nginx** with a **Let's Encrypt** certificate | Your own domain over HTTPS, renewed by itself. The app's own ports stay closed to the internet. |
+| Keeping it running | **systemd**, or **Docker** | It starts at boot and again after a crash, as its own user with few rights. |
+| OpenScript live runs | An **embedded JavaScript engine** (QuickJS) | The same script engine as the chart, with memory and time limits for each run. |
+| Trusting the download | **cosign** signatures | The installer refuses a package or image that OpenAlgo's release workflow did not sign. |
+
+To set it up, see [Install on Your Own Server](install-on-your-own-server.md).
+
 ## Same API as OpenAlgo web
 
 The engine answers the REST API (`/api/v1`) and the market data WebSocket

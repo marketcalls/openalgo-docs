@@ -19,7 +19,8 @@ Docker itself is installed for you if it is
 missing. If your domain is on Cloudflare, read
 [If your domain is on Cloudflare](install-on-your-own-server.md#if-your-domain-is-on-cloudflare)
 first: it applies to Docker installs unchanged, since nginx runs on the
-server itself.
+server itself. Not sure which install to use? See
+[The package or Docker?](install-on-your-own-server.md#the-package-or-docker)
 
 ## Install
 
@@ -46,9 +47,9 @@ the same `--admin-*` options for an unattended install. Then it:
 It ends with the same addresses as the native install:
 `https://algo.example.com` for the app and the API,
 `wss://algo.example.com/ws` for the feed, and
-`https://algo.example.com/<broker>/callback` for your broker. Open your site
-at once and create your account on its setup form, as on OpenAlgo web: until
-you do, whoever opens the site first can. With `--setup-link` the site takes
+`https://algo.example.com/<broker>/callback` for your broker. Open
+`https://algo.example.com/setup` at once and create your account, as on
+OpenAlgo web: until you do, whoever opens the site first can. With `--setup-link` the site takes
 the form only with a one-time setup link, printed at the end (a new one:
 `sudo openalgo-ctl setup-link <instance>`); see
 [Create your account](install-on-your-own-server.md#create-your-account).

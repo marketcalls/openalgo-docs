@@ -62,6 +62,21 @@ client = api(
 print(client.funds())
 ```
 
+## On your own server
+
+From 1.0.14 the same app also runs on a Linux server, without a window and
+under your own domain with HTTPS. It keeps trading with your computer off, and
+alerts reach it without a tunnel. On the server:
+
+```bash
+wget https://raw.githubusercontent.com/marketcalls/openalgo-desktop/master/server/install/install.sh
+chmod +x install.sh
+sudo ./install.sh
+```
+
+Follow the [quick start](install-on-your-own-server.md#quick-start), or use the
+[Docker image](install-with-docker.md).
+
 ## OpenAlgo Desktop or OpenAlgo web?
 
 | | OpenAlgo Desktop | OpenAlgo web |
@@ -95,6 +110,9 @@ workflow migration. These updates are documented against the
 [Desktop 1.0.5 release](https://github.com/marketcalls/openalgo-desktop/releases/tag/v1.0.5).
 
 ## Things to know before you start
+
+These are about the app on your computer. For a server, see
+[Sign in after every restart](install-on-your-own-server.md#sign-in-after-every-restart).
 
 * **It trades only while it is open.** Closing the window stops the API, the market data feed, strategies, OpenScript runs and stop and target tracking. Orders already placed stay with your broker.
 * **Sleep pauses it too.** Keep the computer awake for as long as automation should run, and check your positions after a long sleep.

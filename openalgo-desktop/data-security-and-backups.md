@@ -10,6 +10,10 @@ Everything OpenAlgo Desktop stores is in one folder for your user account:
 | macOS | `~/Library/Application Support/com.openalgo.desktop` |
 | Linux (x64 or ARM64) | `~/.local/share/com.openalgo.desktop` |
 
+On your own server (from 1.0.14) the folder is `/var/lib/openalgo/<instance>`,
+or a Docker volume, and `sudo openalgo-ctl backup` copies it: see
+[Backups](install-on-your-own-server.md#backups).
+
 To open it: on Windows, paste `%APPDATA%\com.openalgo.desktop` into the
 File Explorer address bar; on macOS, Finder, **Go**, **Go to Folder**, and
 paste the path; on Linux, your file manager (show hidden files for

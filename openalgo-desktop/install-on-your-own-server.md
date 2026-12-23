@@ -13,11 +13,73 @@ trader, each with its own domain, login and data.
 This page installs the `.deb` package with the installer scripts. To run the
 Docker image instead, see [Install with Docker](install-with-docker.md).
 
+## Quick start
+
+For a fresh Ubuntu or Debian server and a domain you control. Each step is
+explained in full further down.
+
+1. **Point your domain at the server.** Add an `A` record from
+   `algo.example.com` to the server's public IP address (on Cloudflare, set it
+   to **DNS only**), and open ports 22, 80 and 443 at your cloud provider.
+2. **Run the installer** over SSH:
+
+   ```bash
+   wget https://raw.githubusercontent.com/marketcalls/openalgo-desktop/master/server/install/install.sh
+   chmod +x install.sh
+   sudo ./install.sh
+   ```
+
+   It asks for the domain and a few choices first, then sets up the firewall,
+   nginx, the HTTPS certificate and OpenAlgo by itself.
+3. **Create your account at once** at `https://algo.example.com/setup`. Until
+   you do, anyone who opens the site can create it.
+4. **Add your broker.** Set the redirect URL in your broker's developer
+   console to `https://algo.example.com/<broker>/callback`, enter your keys on
+   **Broker Configuration**, and log in from **Select Broker**.
+5. **Point your tools at it**: `https://algo.example.com` for the API and
+   `wss://algo.example.com/ws` for market data, with the key from the
+   **API Key** page.
+
+After every restart of the server, sign in again: until you do, the API,
+webhooks and bots wait.
+
+{% hint style="info" %}
+For live orders through an Indian broker's API you need a static public IP
+address registered with the broker. Orders leave from the server's own
+address, so choose a server that keeps its IP. See
+[Static IP](../static-ip.md).
+{% endhint %}
+
+### What runs on the server
+
+| Part | Where | What it does |
+| --- | --- | --- |
+| nginx | Ports 80 and 443, open to the internet | The only way in: HTTPS, request limits and security headers |
+| `openalgo-server`, one program written in Rust | `127.0.0.1:5000`, not reachable from outside | The screens, the REST API, webhooks, broker connections, strategies and the sandbox |
+| The market data feed, in the same program | `127.0.0.1:8765`, reached as `wss://<your domain>/ws` | Live prices for the charts, the SDK and your tools |
+| Your data | `/var/lib/openalgo/<instance>` | Databases in one folder; keys encrypted with your password |
+| systemd | Service `openalgo@<instance>` | Starts OpenAlgo at boot and again after a crash |
+
+There is no Python, Node.js or separate database server to install, and no
+`.env` file.
+
+### The package or Docker?
+
+Both run the same program, with the same addresses, sign-in rules and
+`openalgo-ctl` commands.
+
+| | The `.deb` package (this page) | [Docker](install-with-docker.md) |
+| --- | --- | --- |
+| Choose it when | You want the simplest server, with nothing else to maintain | You already run containers, or your Ubuntu or Debian is older than the package supports |
+| Systems | Ubuntu 22.04 or newer, Debian 12 or newer | The same; older releases continue with a warning |
+| Several traders | One package, one service each | One container each |
+| Memory limit for each instance | 3 GB | 2 GB, which you can raise |
+
 ## What you need
 
 | | |
 | --- | --- |
-| Server | Ubuntu 22.04 or newer, or Debian 12 or newer (tested on Ubuntu 22.04 and 24.04 and Debian 12 and 13), on x64 (amd64) or ARM64, with an SSH login that can use `sudo` |
+| Server | Ubuntu 22.04 or newer, or Debian 12 or newer (every release is tested on Ubuntu 22.04 and 24.04 and Debian 12 and 13; 1.0.14 has also been installed on Ubuntu 26.10), on x64 (amd64) or ARM64, with an SSH login that can use `sudo` |
 | Memory | Servers under 2 GB get a 3 GB swap file from the installer |
 | Domain | A domain or subdomain for OpenAlgo, for example `algo.example.com`, whose DNS points at the server **before** you install |
 | Ports | 22, 80 and 443 open in your cloud provider's firewall (often called a security group). The installer sets up the server's own firewall |
@@ -146,10 +208,13 @@ After every restart of the server, sign in again: until then the API, webhooks a
 Open https://algo.example.com/ now and create your OpenAlgo account. Until you do, anyone who opens the site can create it.
 ```
 
+In 1.0.14 that last address opens the home page. The form itself is at
+`https://algo.example.com/setup`.
+
 ### Create your account
 
-**Open your site as soon as the installer ends** and fill in the setup
-form: user name, email and password. Then sign in. It is the same
+**Open `https://algo.example.com/setup` as soon as the installer ends** and
+fill in the setup form: user name, email and password. Then sign in. It is the same
 first-run form as OpenAlgo web, with the same rule: until the account
 exists, **whoever opens the site first can create it**, so do not leave a
 fresh site without its account. Once the account exists the form is closed
@@ -231,6 +296,19 @@ It prints `Verified OK` for a good signature; anything else is an error, and
 the package should not be used. For an ARM64 server, use the `_arm64` file
 names. Checking the Docker image is in
 [Install with Docker](install-with-docker.md#checking-the-image-yourself).
+
+### Check that it works
+
+| Check | What you should see |
+| --- | --- |
+| `sudo openalgo-ctl status` | `Service: openalgo@main active` and `answering on 127.0.0.1:5000`, with "signed in" after you sign in |
+| `https://algo.example.com` in a browser | The OpenAlgo home page, with a valid certificate |
+| `curl -I http://algo.example.com` | `301 Moved Permanently`, to HTTPS |
+| `sudo ufw status` | Only SSH, 80 and 443 allowed, plus any rules you already had |
+
+If something differs, `sudo openalgo-ctl logs` shows OpenAlgo's own log, and
+[On your own server](troubleshooting-and-faq.md#on-your-own-server) lists the
+common causes.
 
 ## First sign-in
 
