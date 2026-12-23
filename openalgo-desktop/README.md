@@ -11,14 +11,15 @@ one trader on one computer.
 * Download: [GitHub Releases](https://github.com/marketcalls/openalgo-desktop/releases/latest) or the [OpenAlgo download page](https://www.openalgo.in/download)
 * Source code: [github.com/marketcalls/openalgo-desktop](https://github.com/marketcalls/openalgo-desktop)
 * Runs on Windows 10 and 11 (x64, and Windows 11 on ARM from 1.0.12), macOS (Apple Silicon and Intel) and Linux (x64 and ARM64)
+* From 1.0.14, also on your own Linux server (Ubuntu or Debian, x64 or ARM64, natively or in Docker), opened in a browser on your own domain: see [Install on Your Own Server](install-on-your-own-server.md)
 
 {% embed url="https://www.youtube.com/watch?v=omI1fUCH2Ng" %}
 
 ## What you get
 
 OpenAlgo Desktop has the same screens, the same API and the same market data
-feed as OpenAlgo web, and connects to the same 40 broker plugins, Delta Exchange and CoinDCX for
-crypto among them.
+feed as OpenAlgo web, and connects to the same 40 broker plugins, with Delta Exchange
+and CoinDCX (from 1.0.14) for crypto.
 
 * The dashboard, order book, trade book, positions and holdings
 * The `/trading` charting terminal with OpenScript and custom indicators
@@ -66,18 +67,21 @@ print(client.funds())
 | | OpenAlgo Desktop | OpenAlgo web |
 | --- | --- | --- |
 | Install | One installer, nothing else | Python, `uv`, a `.env` file, optionally a server and a domain |
-| Where it runs | Your Windows, Mac or Linux computer, with its window open | Your computer, a VPS or a Raspberry Pi, as a server |
+| Where it runs | Your Windows, Mac or Linux computer, with its window open; or, from 1.0.14, your own Ubuntu or Debian server or Docker | Your computer, a VPS or a Raspberry Pi, as a server |
 | Settings and credentials | Entered in the app, stored encrypted | Broker keys can be saved in the app; `.env` holds installation settings and optional legacy broker keys |
 | Users | One trader per installation | One trader per installation |
 | Brokers | Many saved, one logged in at a time | Many saved, one logged in at a time |
-| Runs when the computer sleeps or the app is closed | No | Yes, on a server that stays on |
+| Runs when the computer sleeps or the app is closed | No; yes with the server build on a server that stays on (from 1.0.14) | Yes, on a server that stays on |
 | Flow and Agent | Included; Flow from 1.0.5 | Included |
 | Python Strategy Hosting and pandas backtesters | Not included | Included |
-| Raspberry Pi, headless servers, Docker | Not supported | Supported |
+| Headless Linux servers and Docker | The server build, from 1.0.14 (Ubuntu 22.04 or newer, Debian 12 or newer, x64 and ARM64) | Supported |
+| Raspberry Pi | Not supported | Supported |
 
 Choose OpenAlgo Desktop if you trade from your own computer during market
-hours and want the simplest setup. Choose OpenAlgo web if you need automation
-to run around the clock on a server, or need the Python Strategy Host or portfolio/SIP backtesters.
+hours and want the simplest setup. For automation that runs all day with your
+computer off, install its server build on your own Linux server (from 1.0.14).
+Choose OpenAlgo web if you need the Python Strategy Host, the portfolio/SIP
+backtesters or a Raspberry Pi.
 
 ## What is not included
 
@@ -103,6 +107,8 @@ workflow migration. These updates are documented against the
 * [Install on Windows](install-on-windows.md)
 * [Install on macOS](install-on-macos.md), including the "damaged" message on Apple Silicon Macs
 * [Install on Linux](install-on-linux.md)
+* [Install on Your Own Server](install-on-your-own-server.md), the `.deb` on Ubuntu or Debian with the installers (from 1.0.14)
+* [Install with Docker](install-with-docker.md), the signed server image (from 1.0.14)
 * [First Run and Broker Login](first-run-and-broker-login.md)
 * [Ports and Server Settings](ports-and-server-settings.md)
 * [Network Access and OpenAlgo Mobile](network-access-and-openalgo-mobile.md), to use it from a phone, a tablet or another computer

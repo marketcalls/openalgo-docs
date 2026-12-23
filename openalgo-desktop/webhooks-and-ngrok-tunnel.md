@@ -7,6 +7,10 @@ Desktop needs a public `https://` address for them. A tunnel gives it one.
 Your own scripts, Amibroker and Excel on the same computer do not need a
 tunnel: they use `http://127.0.0.1:5000` directly.
 
+OpenAlgo installed on your own server (from 1.0.14) needs no tunnel either:
+alerts reach `https://<your domain>` directly. See
+[Install on Your Own Server](install-on-your-own-server.md#your-addresses).
+
 ## The built-in ngrok tunnel (version 1.0.3 and later)
 
 OpenAlgo Desktop has ngrok built in. Nothing else to install, and no separate

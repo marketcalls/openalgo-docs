@@ -14,6 +14,7 @@ to the same files). Pick the file for your computer:
 | Mac with an Intel processor | `_x64.dmg` |
 | Linux, 64-bit PC (Ubuntu, Debian, Mint) | `_amd64.deb` or `_amd64.AppImage` |
 | Linux, 64-bit ARM (ARM64) | `_arm64.deb` or `_aarch64.AppImage` |
+| Your own Linux server (from 1.0.14) | `openalgo-server_<version>_amd64.deb` or `_arm64.deb` (each signed, with its `.deb.sigstore.json` beside it), installed and checked by the installer script, or the signed Docker image: see [Install on Your Own Server](install-on-your-own-server.md) |
 
 **Not sure which Windows PC you have?** Open **Settings**, **System**, **About**
 and read **System type**. "ARM-based processor" takes the `_arm64-setup.exe`;
@@ -57,11 +58,30 @@ desktop, and it trades only while its window is open.
 | Ubuntu 22.04+, Debian 12+, 64-bit ARM (ARM64) laptops and virtual machines | Supported | As for x64 Linux. |
 | Other 64-bit Linux distributions | Not tested | The AppImage may run where WebKitGTK 4.1, GTK 3 and glibc 2.35 or newer are installed. |
 | Raspberry Pi (any model) | Not supported | Use [OpenAlgo web on a Raspberry Pi](../installation-guidelines/getting-started/raspberry-pi.md). |
-| Headless Linux servers, SSH-only machines, Docker | Not supported | The app opens a window and cannot run without a desktop. Use OpenAlgo web for a server. |
-| Running as a background service (Windows service, systemd, launchd) | Not supported | The app runs as the signed-in user, and its keys stay locked until that user signs in to OpenAlgo. |
+| Headless Linux servers, SSH-only machines, Docker | Not supported by the desktop app | The app opens a window and cannot run without a desktop. Use the server build below (from 1.0.14). |
+| Running as a background service (Windows service, systemd, launchd) | Not supported by the desktop app | The app runs as the signed-in user, and its keys stay locked until that user signs in to OpenAlgo. The server build runs as a systemd service. |
 
 "Supported" means an installer is built for that system and a problem on it is
 a bug to report.
+
+## Your own server (from 1.0.14)
+
+The server build, `openalgo-server`, is the same app without a window, opened
+in a browser on your own domain over HTTPS.
+
+| System | Support | How |
+| --- | --- | --- |
+| Ubuntu 22.04 or newer, x64 or ARM64 | Supported | The `.deb` with `install.sh` ([Install on Your Own Server](install-on-your-own-server.md)), or Docker ([Install with Docker](install-with-docker.md)) |
+| Debian 12 or newer, x64 or ARM64 | Supported | The same |
+| Older Ubuntu and Debian releases | Not tested | Docker, with `install-docker.sh` (it warns and continues) |
+| Other Linux distributions with Docker | Not tested | The image with the reference `docker-compose.yaml`, and your own HTTPS in front |
+| Windows Server, macOS | No server package | Use the desktop app on your own computer |
+
+It needs a domain whose DNS points at the server, ports 22, 80 and 443
+open. Two-factor sign-in with an authenticator app is optional and off by
+default, and recommended for a server on the internet. Servers under 2 GB of memory get a swap file
+from the installer. Each native instance may use at most 3 GB of memory, and
+a Docker instance 2 GB unless you raise it.
 
 ## How each release is tested
 
@@ -75,8 +95,11 @@ would on first use, with the account created and signed in:
 * the `.dmg` on Apple Silicon macOS
 
 On Ubuntu the installed app is also driven through its window, and a sandbox
-order is placed through the app window on Linux and Windows. A release is
-built only from a change that passed all of them.
+order is placed through the app window on Linux and Windows. The server build
+is installed by its installer on Ubuntu 22.04 and 24.04 (x64) and 24.04
+(ARM64) and checked in Debian 12 and 13, and its Docker image is scanned for
+vulnerabilities and checked for its security settings and its HTTPS site. A
+release is built only from a change that passed all of them.
 
 ## Disk space
 
@@ -95,6 +118,6 @@ runs and stop and target tracking; orders already at your broker stay there.
 Sleep and network loss pause it: when the computer wakes, OpenAlgo reconnects
 market data, checks your orders with your broker and catches up. If automation
 must run all day, turn off sleep in your power settings for trading hours, or
-run OpenAlgo web on a server.
+run the [server build](install-on-your-own-server.md) on your own server.
 
-Next: [Install on Windows](install-on-windows.md), [Install on macOS](install-on-macos.md) or [Install on Linux](install-on-linux.md).
+Next: [Install on Windows](install-on-windows.md), [Install on macOS](install-on-macos.md), [Install on Linux](install-on-linux.md) or [Install on Your Own Server](install-on-your-own-server.md).
