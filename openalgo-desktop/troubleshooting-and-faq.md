@@ -17,7 +17,7 @@
 | **System**, **Server Settings**: "Live market data is not running" | Port 8765 is taken. Close the other program, or choose another **Market data port** and **Save** |
 | "OpenAlgo could not open your data" after installing an older version | A newer version has used the data folder. Install the newer version again |
 | "OpenAlgo could not open your data" at another time | The window names the file and what to check. OpenAlgo changed and deleted nothing. A full disk, a read-only data folder and another program that has the file open are the usual causes. If it says that `openalgo.db` is damaged, put back that file from your own copy of the [data folder](data-security-and-backups.md#where-your-data-lives). Without a copy, ask for help before you change anything: that file holds your account and settings |
-| "OpenAlgo Desktop is already running" | Another OpenAlgo window has the data open. Close it, then start OpenAlgo again |
+| "OpenAlgo Desktop is already running and has your data open" | Another OpenAlgo window has the data open. Close it, then start OpenAlgo again |
 
 ## Signing in and the API
 
@@ -39,7 +39,7 @@
 | --- | --- |
 | Scalping: an order went out while you were choosing a strike with the arrow keys | In version 1.0.14 and earlier, with **One-Click** on, an arrow key also places an order while a Strike, Product or Segment list is open, on a tab, or in the stop dialog. Turn **One-Click** off before you change any of these with the keyboard, or use the mouse. Fixed in 1.0.15 |
 | The chart still shows a sandbox position after you switch to Live | In version 1.0.14 and earlier the other mode's position can stay on the chart for a few seconds, and closing it there sends a real order. Wait about 10 seconds after a switch before you close a position from the chart. Fixed in 1.0.15 |
-| Which keys send an order on the scalping page | From 1.0.15 an arrow key is an order only with **One-Click** on, pressed alone, and with nothing open that uses it: not in a list, a dialog, a tab or a field you type in. **F6** (close all positions) and **F7** (cancel all orders) work everywhere, even while you type and with One-Click off |
+| Which keys send an order on the scalping page | From 1.0.15 an arrow key is an order only with **One-Click** on, pressed alone, and with nothing open that uses it: not in a list, a dialog, a tab or a field you type in. **F6** closes the positions in the scalping list, and **F7** cancels **every** open order in the account, not only the scalping ones. Both work even while you type and with One-Click off. On a Mac, hold Fn for them, or use the buttons |
 | After a close, a message says "A stop order is still open on ..." (from 1.0.15) | Closing a position does not cancel the SL and SL-M orders you placed on that symbol. If one triggers while you hold nothing, it opens a new position the other way. **Nothing is cancelled for you**: cancel it in **Books**, **Orderbook** if you do not want it. "Open stop orders could not be checked" means OpenAlgo could not read your orders, so look at the order book yourself |
 | No such message, but a stop order is still there | The message comes only after a close you make on the Positions page, the chart, the terminal's dock or the scalping page. A close by a strategy, a workflow, the Agent, a bot or an API client shows nothing, and GTT triggers are never named. Look at the order book and its **GTT** tab |
 | A price or a figure reads `--` | OpenAlgo does not have that figure. It is not zero. Wait or choose **Refresh** before you act on it |

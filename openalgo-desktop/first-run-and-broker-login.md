@@ -134,6 +134,10 @@ in, OpenAlgo asks first: "Signing in to Y ends your X session. Open positions
 and orders stay with X." X's session ends only when the sign-in to Y
 completes; if it fails, X stays connected.
 
+After the switch OpenAlgo no longer places stop-loss and target exits for X,
+and your trading platforms and API clients can no longer trade through it.
+Close or protect open positions at X first if you need to.
+
 A switch is refused while Live strategies, OpenScript runs or scalping
 protection still run on X, or while orders there are not yet settled. The
 keys of the broker you leave stay saved, so switching back needs only a
