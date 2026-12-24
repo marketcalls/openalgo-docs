@@ -191,8 +191,10 @@ your site and fill in the setup form.
    never blocked). The default is no. If you say yes, it then asks whether
    fail2ban should also watch OpenAlgo's sign-in: 10 wrong passwords or codes
    in 10 minutes block the address from your site for an hour. The default is
-   no, and it is not asked while your domain is behind Cloudflare's proxy
-   without `sudo openalgo-ctl cloudflare on`. It never blocks Cloudflare's own
+   no. While your domain is behind Cloudflare's proxy without
+   `sudo openalgo-ctl cloudflare on`, a yes is not applied: later in the run the
+   installer says "fail2ban does not watch OpenAlgo's sign-in" and why, and SSH
+   logins are still watched. It never blocks Cloudflare's own
    addresses, so guesses sent through Cloudflare's network are held only by
    OpenAlgo's own sign-in limits. Answer no if any other proxy or CDN is in
    front of the server.
@@ -379,9 +381,19 @@ turns two-factor sign-in off; sign in with the password, then turn it on
 again with the new phone.
 
 **Forgot your password?** It cannot be reset in the browser on a server. Over
-SSH, run `sudo openalgo-ctl reset`. Your account, settings and history stay;
-you enter your broker keys again (and your Telegram, WhatsApp and AI model
-keys, if you used them) and copy the new API key into your tools.
+SSH, run `sudo openalgo-ctl reset`. Your account, settings and history stay.
+After it, sign in and:
+
+* enter your broker keys again and log in to your broker,
+* copy the new API key into your tools.
+
+Then, for each of these you used:
+
+* **Flow webhooks:** each one is switched off and its alerts are refused until you open **Webhook** in the menu on the workflow's row, turn on **Enable Webhook**, and put the new secret into TradingView or Chartink.
+* **Telegram and WhatsApp:** save your Telegram bot's token again, choose **Start Bot**, and send the bot `/link` again with the new API key. Pair WhatsApp again.
+* **Slack and Discord:** save each webhook again in **Automate**, **Alerts**.
+* **The Agent:** enter its keys again, or connect your ChatGPT plan again, in **System**, **Admin**, **Agent Config**. Then test the model and make it the default again.
+* **Phones and TVs** signed in with a code: approve each one again.
 
 ## Your addresses
 

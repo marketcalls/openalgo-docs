@@ -40,7 +40,8 @@ changed from inside the app.
 * **The encryption key is locked with your OpenAlgo password** (Argon2id) and kept in `openalgo.db`.
 * **OpenAlgo Desktop does not use your operating system's keychain** on any platform: not the macOS Keychain, not the Windows Credential Manager, not the Linux Secret Service.
 * **A copy of the folder is useless to anyone without your password.**
-* No screen or API ever shows a saved broker secret, password or API key in full after it is saved.
+* No screen or API ever shows a saved broker key or secret, or a password, in full after it is saved.
+* **Your OpenAlgo API key is different: it can be shown.** The **API Key** page shows it in full when you choose the eye button, and the TradingView and GoCharting pages put it in the message under **Generated JSON**. Do not share your screen or a screenshot of those pages.
 * Logs never contain API keys, broker tokens, OAuth codes, passwords or TOTP secrets.
 
 What this means day to day:
@@ -70,9 +71,19 @@ Under **Set a new password**, type the new one twice and choose **Set new
 password**. Your account, settings, strategies and history stay. Then:
 
 * enter your broker keys again on **Broker Configuration** and log in to your broker,
-* copy the new API key from **System**, **API Key** into every tool that uses it,
-* set up two-factor sign-in again, add your Telegram bot again and pair WhatsApp again, if you used them,
-* open **Webhook** for each Flow workflow that alerts start: it needs a new secret, its webhook switched on again, and the secret put into TradingView or Chartink.
+* copy the new API key from **System**, **API Key** into every tool that uses it.
+
+Then, for each of these you used. The first two matter most: until you do them, alerts do not reach you.
+
+* **Built-in ngrok tunnel:** paste your ngrok authtoken again in **System**, **Profile**, **Broker** tab, **Server Configuration**, and choose **Save authtoken and domain**. Your domain is kept.
+* **Flow webhooks:** each one lost its secret and is switched off. On the Flow page open **Webhook** in the menu at the end of the workflow's row, turn on **Enable Webhook**, and put the new secret into TradingView or Chartink.
+* **Two-factor sign-in:** set it up again on the **TOTP** tab.
+* **Telegram and WhatsApp:** save your Telegram bot's token again, choose **Start Bot**, and send the bot `/link` again with the new API key. Pair WhatsApp again.
+* **Slack and Discord:** save each webhook again in **Automate**, **Alerts**.
+* **The Agent:** enter its keys again, or connect your ChatGPT plan again, in **System**, **Admin**, **Agent Config**. Then test the model and make it the default again.
+* **Phones and TVs** signed in with a code: approve each one again.
+
+The addresses of your webhooks and your AI client tokens stay the same.
 
 **Reset account** on the same page starts over with a new account: it removes
 your sign-in, API key and saved broker keys. Your trade and strategy history

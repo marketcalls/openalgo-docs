@@ -89,7 +89,7 @@ For the server build (from 1.0.14), installed with
 | Lost the phone with your authenticator app | Over SSH, run `sudo openalgo-ctl two-factor off`. It asks for the account's password and turns two-factor sign-in off. Sign in with the password, then turn it on again in **System**, **Profile**, **TOTP** tab, with the new phone |
 | Behind Cloudflare's proxy, sign-in attempts or limits run out for no reason | nginx is counting Cloudflare's addresses, not your visitors'. While the record is **Proxied**, run `sudo openalgo-ctl cloudflare on` (from 1.0.15), or set the record to **DNS only**. See [If your domain is on Cloudflare](install-on-your-own-server.md#if-your-domain-is-on-cloudflare) |
 | Opening the server's IP address shows nothing | By design: nginx answers only your domain |
-| Forgot your OpenAlgo password | On a server a forgotten password is not replaced in the browser. Run `sudo openalgo-ctl reset` over SSH: it sets a new password and asks whether to turn on two-factor sign-in with a new authenticator (remove the old OpenAlgo entry from your authenticator app). Then sign in, enter your broker keys again and copy the new API key into your tools |
+| Forgot your OpenAlgo password | On a server a forgotten password is not replaced in the browser. Run `sudo openalgo-ctl reset` over SSH: it sets a new password and asks whether to turn on two-factor sign-in with a new authenticator (remove the old OpenAlgo entry from your authenticator app). Then sign in, enter your broker keys again and copy the new API key into your tools. Flow webhooks are switched off and their alerts refused until you give each one a new secret; the other steps are in [Install on Your Own Server](install-on-your-own-server.md#two-factor-sign-in) |
 
 ## Frequently asked questions
 
@@ -237,9 +237,11 @@ See [Data, Security and Backups](data-security-and-backups.md).
 ### I forgot my password. Can it be recovered?
 
 No. **Forgot password?** on the sign-in page, in the OpenAlgo Desktop window,
-sets a new one. You then enter your broker keys again, copy the new API key into
-your tools, and set up two-factor sign-in, Telegram, WhatsApp and the secrets of
-your Flow webhooks again. See
+sets a new one. You then enter your broker keys again and copy the new API key
+into your tools. If you used the built-in ngrok tunnel or Flow webhooks, their
+alerts stop until you paste the ngrok authtoken again and give each Flow webhook
+a new secret. Two-factor sign-in, Telegram, WhatsApp, Slack, Discord, the
+Agent's model keys and your phones and TVs are set up again too. See
 [If you forget your password](data-security-and-backups.md#if-you-forget-your-password).
 
 ### I am moving from OpenAlgo web. What carries over?
