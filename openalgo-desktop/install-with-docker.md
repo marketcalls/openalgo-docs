@@ -81,6 +81,7 @@ The same commands as the native install, with the instance's name:
 | `sudo openalgo-ctl restart algo-example-com` | Restart; sign in again afterwards |
 | `sudo openalgo-ctl backup algo-example-com` | Copy the data to `/var/backups/openalgo/algo-example-com/`; the newest five are kept |
 | `sudo openalgo-ctl setup-link algo-example-com` | Lock the setup form behind a one-time link and print it (a new one replaces the last), while there is no account |
+| `sudo openalgo-ctl cloudflare on algo-example-com` | For a domain behind Cloudflare's proxy, from 1.0.15: limits and bans count your visitors, not Cloudflare. `cloudflare off` when the domain no longer goes through the proxy ([more](install-on-your-own-server.md#if-your-domain-is-on-cloudflare)) |
 | `sudo openalgo-ctl setup` / `two-factor off` / `reset` | Create the account on the terminal, turn two-factor sign-in off for a lost phone (after the account's password), or start fresh after a forgotten password; with the container stopped |
 
 `update.sh` and `change-domain.sh` work as described for the
@@ -88,7 +89,13 @@ The same commands as the native install, with the instance's name:
 instance `update.sh` pulls the new image by digest, uses it only if its
 signature and version label check out, copies the data first, deletes that
 copy once the instance is up (or rolled back), and rolls back an instance
-that does not come up; each Docker instance moves on its own. After a domain change a Docker instance keeps its first name.
+that does not come up; each Docker instance moves on its own. From 1.0.15 it
+also brings `openalgo-ctl` and the nginx files to the new version, and removes
+the images of earlier releases, which would otherwise fill the disk: it keeps
+each instance's image, the one it ran before, and any image you built or tagged
+yourself. Download `update.sh` again for each update, with `wget -O update.sh`
+as that page shows. After a domain change a Docker instance keeps its first
+name.
 
 **Your own changes** (more memory, for example) go in
 `docker-compose.override.yaml` beside the instance's `docker-compose.yaml`;
@@ -126,7 +133,7 @@ with [cosign](https://github.com/sigstore/cosign):
 cosign verify \
   --certificate-identity-regexp '^https://github\.com/marketcalls/openalgo-desktop/\.github/workflows/server\.yml@refs/heads/master$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  ghcr.io/marketcalls/openalgo-server:1.0.14
+  ghcr.io/marketcalls/openalgo-server:1.0.15
 ```
 
 A good signature prints the verified claims; anything else is an error. The
@@ -136,9 +143,9 @@ files come from is checked as in
 
 | Tag | What |
 | --- | --- |
-| `1.0.14` | A release |
-| `1.0` | The newest 1.0.x release |
-| `latest` | The newest release |
+| `1.0.15` | A release |
+| `1.0` | The newest 1.0.x release; moves when a release is published |
+| `latest` | The newest release; moves when a release is published |
 | `edge` | The newest build of the main branch, for testing only |
 
 When a check fails, the installer and `update.sh` change nothing and say
@@ -210,10 +217,13 @@ must:
   over https.
 
 Behind Cloudflare's proxy (orange cloud), your proxy must take the visitor's
-address from `CF-Connecting-IP` for Cloudflare's published addresses only,
-as the nginx file in
-[If your domain is on Cloudflare](install-on-your-own-server.md#if-your-domain-is-on-cloudflare)
-does, or every visitor counts as one of Cloudflare's addresses.
+address from `CF-Connecting-IP` for Cloudflare's
+[published addresses](https://www.cloudflare.com/ips/) only, or every visitor
+counts as one of Cloudflare's addresses. Do that only while the record is
+**Proxied**: with **DNS only**, anyone with a Cloudflare account could name any
+visitor address. On the installers' own nginx site,
+`sudo openalgo-ctl cloudflare on` does this for you
+([If your domain is on Cloudflare](install-on-your-own-server.md#if-your-domain-is-on-cloudflare)).
 
 ## Removing it
 
