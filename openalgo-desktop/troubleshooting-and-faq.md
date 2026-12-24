@@ -26,6 +26,13 @@
 | TradingView alerts do not arrive | The app must be open, signed in, with a broker logged in, and reachable through a tunnel. See [Webhooks and the Built-in ngrok Tunnel](webhooks-and-ngrok-tunnel.md) |
 | The ngrok tunnel shows **Error** | The message says why: the authtoken, a domain not on your ngrok account, another ngrok agent already using your domain, or no internet |
 
+## Trading
+
+| What you see | Why, and what to do |
+| --- | --- |
+| Scalping: an order went out while you were choosing a strike with the arrow keys | In version 1.0.14 and earlier, with **One-Click** on, an arrow key also places an order while a Strike, Product or Segment list is open, on a tab, or in the stop dialog. Turn **One-Click** off before you change any of these with the keyboard, or use the mouse. Fixed in 1.0.15 |
+| The chart still shows a sandbox position after you switch to Live | In version 1.0.14 and earlier the other mode's position can stay on the chart for a few seconds, and closing it there sends a real order. Wait about 10 seconds after a switch before you close a position from the chart. Fixed in 1.0.15 |
+
 ## On your own server
 
 For the server build (from 1.0.14), installed with
