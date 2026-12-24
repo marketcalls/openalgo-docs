@@ -1,8 +1,8 @@
 # Network Access and OpenAlgo Mobile
 
 Out of the box, OpenAlgo Desktop accepts connections only from the computer it
-runs on. One switch in Server Settings lets other devices on your home or
-office network in. A phone, a tablet or another computer can then open the
+runs on. One switch in **System**, **Server Settings** lets other devices on
+your home or office network in. A phone, a tablet or another computer can then open the
 same dashboard, and scripts on another computer can use the API and the
 market data feed.
 
@@ -13,15 +13,15 @@ market data feed.
 | The dashboard in a browser (phone, tablet, laptop) | Yes, at `http://<this computer's IP address>:5000`, with live prices |
 | The REST API (`/api/v1`): Python SDK, Amibroker, Excel, your own code | Yes, with your API key |
 | The market data WebSocket | Yes, at `ws://<this computer's IP address>:8765`, with your API key |
-| AI clients through MCP (`/mcp`) | Yes, with an MCP token and **Admin**, **Remote MCP** turned on. From 1.0.13 they can read quotes, holdings, positions and funds, but place, change or cancel orders only once you turn on **Allow order placement through Remote MCP** there (an install that had Remote MCP on with order placement allowed before 1.0.13 keeps it on). AI clients on this computer follow **Allow order placement**, as before |
+| AI clients through MCP (`/mcp`) | Yes, with an MCP token, and **Remote MCP enabled** turned on in **System**, **Admin**, **Remote MCP**. From 1.0.13 they can read quotes, holdings, positions and funds, but place, change or cancel orders only once you turn on **Allow order placement through Remote MCP** there (an install that had Remote MCP on with order placement allowed before 1.0.13 keeps it on). AI clients on this computer follow **Allow order placement**, as before |
 | Broker login | Do it on the computer. A broker that sends you back after its login page returns you to `127.0.0.1`, and on another device that is the device itself |
 | Creating the OpenAlgo account | Only on the computer where OpenAlgo Desktop is installed |
 | **Start fresh**, a forgotten password, resetting the account, restarting into an update | Only in the OpenAlgo Desktop window on the computer |
-| The OpenAlgo Mobile app | Not yet: it cannot sign in to OpenAlgo Desktop. See [OpenAlgo Mobile](#openalgo-mobile) |
+| The OpenAlgo mobile and TV apps | From 1.0.11, once you turn on device sign-in. See [OpenAlgo Mobile](#openalgo-mobile) |
 
 ## 1. Turn on access from other devices
 
-1. Open the profile menu (top right), then **Server Settings**.
+1. Open **System**, **Server Settings** in the side menu.
 2. Turn on **Allow access from other devices**. **App address** and **Market data address** change from `127.0.0.1` to `0.0.0.0`, which means every network this computer is connected to.
 3. Choose **Save**. The market data feed moves within a few seconds; the app address changes when OpenAlgo restarts.
 4. Quit OpenAlgo Desktop and open it again.
@@ -68,18 +68,20 @@ numbers such as `192.168.1.20`.
 2. In the device's browser, open `http://192.168.1.20:5000`, with your computer's address and your **App port** if you changed it.
 3. Sign in with your OpenAlgo username and password, plus the code from your authenticator app if two-factor sign-in is on.
 
-You get the same dashboard, account and data as in the desktop window. Live
-prices on the pages connect to the market data feed at the same address by
-themselves.
+You get the same dashboard, account and data as in the desktop window. On a
+phone the pages are listed under **Menu** in the bar at the bottom, in the same
+groups as the side menu, and the switch between Live and analyzer mode is the
+first row there. Live prices on the pages connect to the market data feed at
+the same address by themselves.
 
 * **OpenAlgo Desktop must be running, and the computer awake.** While the computer sleeps, other devices lose the connection. When it wakes, OpenAlgo reconnects to your broker's feeds.
-* **Logout on any device logs out everywhere.** **Logout** on the phone ends every OpenAlgo session, the desktop window's included. It also ends your broker session and locks the API until you sign in again. Log in to your broker again on the computer afterwards.
-* **A saved WebSocket URL is used by every device.** If you set **WebSocket URL** under **Profile**, **Broker** tab, **Server Configuration** (for example `ws://127.0.0.1:8765`), the phone uses that address too, and on a phone `127.0.0.1` is the phone itself. Prices then refresh every 5 seconds instead of streaming. To fix it, choose **Use automatic address** there, then **Save Ngrok Settings**.
+* **Logout on any device logs out everywhere.** **Logout** (in the account menu, your initial at the top right) on the phone ends every OpenAlgo session, the desktop window's included. It also ends your broker session and locks the API until you sign in again. Log in to your broker again on the computer afterwards.
+* **A saved WebSocket URL is used by every device.** If you set **WebSocket URL** under **System**, **Profile**, **Broker** tab, **Server Configuration** (for example `ws://127.0.0.1:8765`), the phone uses that address too, and on a phone `127.0.0.1` is the phone itself. Prices then refresh every 5 seconds instead of streaming. To fix it, choose **Use automatic address** there, then **Save Ngrok Settings**.
 
 ## 5. Tools on another computer
 
 Point the tool at this computer's address instead of `127.0.0.1`, and use the
-API key from the **API Key** page:
+API key from **System**, **API Key**:
 
 | Tool | Setting (computer at 192.168.1.20, default ports) |
 | --- | --- |
@@ -103,30 +105,54 @@ client = api(
 
 ## OpenAlgo Mobile
 
-[OpenAlgo Mobile](../trading-platform/mobile-app.md) is the OpenAlgo app for
-Android. Since version 0.2.0 it signs in with device sign-in, a short code you
-approve on the OpenAlgo web, and holds no API key.
+The [OpenAlgo mobile app](../trading-platform/mobile-app.md) and the
+[OpenAlgo TV app](../trading-platform/tv-app.md) sign in with **device
+sign-in**: the app shows a short code, you approve it in OpenAlgo and tick what
+the device may do. The device never learns your API key. OpenAlgo Desktop has
+device sign-in **from version 1.0.11**, and it is off until you turn it on.
 
-**It cannot sign in to OpenAlgo Desktop yet.** The app recognises OpenAlgo
-Desktop, by the `product` field of the server's device sign-in discovery or by
-its 1.0.x version, and OpenAlgo Desktop has no device sign-in yet. After you
-enter its address the app shows its own **OpenAlgo Desktop** screen: "OpenAlgo
-Desktop does not offer device sign-in yet. This server runs OpenAlgo Desktop
-1.0.x. OpenAlgo Mobile signs in only with device sign-in, which is coming in an
-OpenAlgo Desktop update." Below that it says "Until then, open the address you
-typed in this phone's browser for the full OpenAlgo screens." The screen's
-**Open in browser** button opens that address in the phone's browser, and
-**Check again** and **Change address** let you try again or enter another
-address.
+Device sign-in is covered by automated tests that follow the apps' documented
+requests. We have not yet tried the released mobile and TV apps with OpenAlgo
+Desktop by hand. If yours does not sign in, the dashboard in the device's
+browser (step 4) is the full OpenAlgo interface.
 
-Until device sign-in comes to OpenAlgo Desktop, open the dashboard in your
-phone's browser as in step 4. It is the full OpenAlgo interface.
+### Turn it on
+
+1. Open **System**, **Admin**, **Device sign-in**, turn on the switch **Device sign-in** and choose **Save changes**. It applies at once.
+2. Check that your account has an API key (**System**, **API Key**). It was created with your account. Devices use it inside OpenAlgo and never see it.
+3. Let the device reach this computer: do steps 1 to 3 above and give the app this computer's address, for example `http://192.168.1.20:5000`. Use the IP address, not the computer's name.
+
+Through the [built-in ngrok tunnel](webhooks-and-ngrok-tunnel.md) an app can
+also sign in and use the API, at your ngrok `https` address, but the live feed
+does not go through the tunnel. Live prices on the device need your own
+network.
+
+### Sign a device in
+
+1. In the app, enter the address and start the sign-in. It shows a code such as `BDKF-QRTW` and a QR code.
+2. Tap **Approve in browser** on a phone, or scan the QR code of a TV with your phone. The approval page opens with the code filled in. On the computer you can also open **System**, **Connected devices** and type the code under **Approve a sign-in with a code**.
+3. Sign in to OpenAlgo if the page asks, and check the app, the device's name and the permissions: **Market data**, **Account**, **Trading** and **Charts**.
+4. Choose **Approve**. The device signs in within a few seconds.
+
+* **Trading is never ticked for you.** Tick it only if this device should place orders.
+* **Only approve a sign-in you started yourself, just now,** on a device in front of you. Otherwise choose **Deny**.
+* Codes last 10 minutes and work once.
+
+### Signed-in devices
+
+**System**, **Connected devices** lists every device. **Sign out** ends one at
+once, and **Sign out all devices** ends them all.
+
+* A device not used for 30 days must be approved again. A device with **Trading** must be approved again 90 days after its approval.
+* Changing or resetting your OpenAlgo password signs every device out. The daily broker logout and a new API key do not.
+* **After OpenAlgo Desktop starts, and after a logout, devices wait** until you sign in to OpenAlgo again. Nobody is signed out.
+* To let devices read but never trade, turn off **Allow devices to trade** in **System**, **Admin**, **Device sign-in**.
 
 ## Keeping it safe
 
 * **The connection is not encrypted.** Pages, your password and the API key travel over your network as plain `http`. Turn this on only on a network you trust, never on public or shared Wi-Fi.
 * **Never forward these ports on your router to the internet.** For TradingView, Chartink and other internet services, use a tunnel with https: see [Webhooks and the Built-in ngrok Tunnel](webhooks-and-ngrok-tunnel.md). The built-in tunnel carries the API, webhooks and AI clients only, never the dashboard.
-* **Use a strong password and two-factor sign-in.** Anyone on the network can reach the sign-in page. On **Profile**, **TOTP** tab, turn on **Enable 2FA** and, under **Apply 2FA to**, **Dashboard sign-in**, then confirm with the code from your authenticator app. **Enable 2FA** alone does not ask for a code at sign-in.
+* **Use a strong password and two-factor sign-in.** Anyone on the network can reach the sign-in page. In **System**, **Profile**, on the **TOTP** tab, turn on **Enable 2FA** and, under **Apply 2FA to**, **Dashboard sign-in**. Enter the code from your authenticator app under **Confirm with TOTP code** and choose **Save 2FA settings**. **Enable 2FA** alone does not ask for a code at sign-in.
 * **Wrong passwords slow down only the device that sends them.** Five wrong attempts are free. After each further one the device waits, 30 seconds at first, doubling up to 5 minutes. This computer has its own count, so a device on the network cannot lock you out of the desktop window.
 * **Turn it off when you no longer need it:** turn off **Allow access from other devices**, choose **Save**, and restart OpenAlgo.
 
@@ -138,10 +164,14 @@ phone's browser as in step 4. It is the full OpenAlgo interface.
 | "Request blocked." | Use the computer's IP address, not its name |
 | Prices refresh every few seconds instead of streaming | Clear a saved **WebSocket URL** (step 4), and check that the firewall allows the **Market data port** (8765 by default) |
 | "Sign in to OpenAlgo to use the API" | Sign in to OpenAlgo. The API is off after every start and after a logout |
-| "Invalid openalgo apikey" | Copy the key again from the **API Key** page, and log in to your broker on the computer |
+| "Invalid openalgo apikey" | Copy the key again from **System**, **API Key**, and log in to your broker on the computer |
 | "Create your account on the computer where OpenAlgo Desktop is installed." | Create the first account on that computer. After that you can sign in from any device |
 | "Sign in once in the OpenAlgo Desktop window on the computer where it is installed" | OpenAlgo is moving keys saved by an older build. Sign in once in the OpenAlgo Desktop window itself (a browser does not count, even on that computer). Other devices work after that |
-| OpenAlgo Mobile shows **OpenAlgo Desktop does not offer device sign-in yet** | OpenAlgo Desktop has no device sign-in yet, so the app cannot sign in. Use **Open in browser** or open the dashboard in your phone's browser: see [OpenAlgo Mobile](#openalgo-mobile) |
+| The mobile or TV app says "OpenAlgo Desktop does not offer device sign-in yet" | This OpenAlgo Desktop is older than 1.0.11. Update it, then [turn device sign-in on](#turn-it-on) |
+| The app says device sign-in is turned off | Turn it on in **System**, **Admin**, **Device sign-in** and choose **Save changes** |
+| The app says OpenAlgo is not ready or is locked | Sign in to OpenAlgo on the computer |
+| Approve is disabled: "Create your API key on the API Key page first." | Create the key in **System**, **API Key**, then approve |
+| The app signs in through ngrok but shows no live prices | The live feed works on your own network only |
 
 More in [Ports and Server Settings](ports-and-server-settings.md) and
 [Troubleshooting and FAQ](troubleshooting-and-faq.md).

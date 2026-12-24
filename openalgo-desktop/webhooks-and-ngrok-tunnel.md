@@ -33,7 +33,7 @@ account.
 ### Step 2: Enter them in OpenAlgo Desktop
 
 1. Sign in to OpenAlgo Desktop.
-2. Open the profile menu (top right), **Profile**, then the **Broker** tab.
+2. Open **System**, **Profile** in the side menu, then the **Broker** tab.
 3. In the **Server Configuration** card, find **Built-in ngrok tunnel**.
 4. Paste the token into **ngrok authtoken** and the domain into **ngrok domain** (just the name, such as `yourname.ngrok-free.app`; a pasted `https://` in front is removed when it is saved).
 5. Choose **Save authtoken and domain**. The field then says **An authtoken is saved.** The authtoken is stored encrypted and is never shown again; to change it, paste a new one and save.
@@ -56,11 +56,12 @@ Copy each webhook address from its page in OpenAlgo, so it is always exact:
 
 | Service | Where to copy the address | It looks like |
 | --- | --- | --- |
-| TradingView, strategy alerts | **Platforms**, **TradingView** | `https://<your domain>/api/v1/placesmartorder` |
-| TradingView, line alerts | **Platforms**, **TradingView** | `https://<your domain>/api/v1/placeorder` |
-| GoCharting | **Platforms**, **GoCharting** | `https://<your domain>/api/v1/placeorder` |
-| Chartink | **Platforms**, **Chartink**, the Chartink strategy | `https://<your domain>/chartink/webhook/<secret>` |
-| A strategy on the Strategies page | **Strategies**, the strategy's page | `https://<your domain>/strategy/webhook/<secret>` |
+| TradingView, strategy alerts | **Automate**, **Platforms**, **TradingView** | `https://<your domain>/api/v1/placesmartorder` |
+| TradingView, line alerts | **Automate**, **Platforms**, **TradingView** | `https://<your domain>/api/v1/placeorder` |
+| GoCharting | **Automate**, **Platforms**, **GoCharting** | `https://<your domain>/api/v1/placeorder` |
+| Chartink | **Automate**, **Platforms**, **Chartink**, the Chartink strategy | `https://<your domain>/chartink/webhook/<secret>` |
+| A strategy on the Strategies page | Shown in full once, when you create the strategy: copy it then. If you lost it, open the strategy in **Automate**, **Strategies**, then its **Webhook** tab, and choose **Rotate token**. The old address stops working at once and the new one is shown once | `https://<your domain>/strategy/webhook/<secret>` |
+| A Flow workflow | **Automate**, **Flow Editor**, the three dots at the end of the workflow's row, **Webhook** | `https://<your domain>/flow/webhook/<token>`, and the secret that page shows |
 
 Test new alerts with analyzer mode on first, so they go to the sandbox.
 
@@ -111,7 +112,11 @@ Only what an internet service needs to reach:
 | --- | --- |
 | The REST API (`/api/v1`) | Your API key |
 | Strategy webhooks and Chartink webhooks | The secret in the webhook address |
-| MCP for AI clients | An MCP token, and only with **Admin**, **Remote MCP** turned on. From 1.0.13 such a client can read but not place, change or cancel orders until you also turn on **Allow order placement through Remote MCP** there |
+| Flow webhooks | The token in the address and the workflow's own secret |
+| MCP for AI clients | An MCP token, and only with **Remote MCP enabled** turned on in **System**, **Admin**, **Remote MCP**. From 1.0.13 such a client can read but not place, change or cancel orders until you also turn on **Allow order placement through Remote MCP** there |
+| Sign-in for the OpenAlgo mobile and TV apps, from 1.0.11 | Your approval of the code, and only with device sign-in turned on ([OpenAlgo Mobile](network-access-and-openalgo-mobile.md#openalgo-mobile)) |
+
+The market data feed (port 8765) does not go through the tunnel.
 
 The OpenAlgo pages and the sign-in page stay on your computer: opening the
 tunnel's address in a browser shows a short notice instead of the app.
@@ -136,11 +141,11 @@ address** under the field (or clear it) and save.
 
 A tunnel you run yourself makes the OpenAlgo sign-in page reachable from the
 internet (the built-in one does not). Use a strong password and turn on
-two-factor sign-in (**Profile**, **TOTP** tab).
+two-factor sign-in (**System**, **Profile**, **TOTP** tab).
 
 ## Good practice
 
-* Your API key travels inside each TradingView alert. Keep your alerts private, and regenerate the key on the **API Key** page if it leaks.
+* Your API key travels inside each TradingView alert. Keep your alerts private, and regenerate the key in **System**, **API Key** if it leaks.
 * Test new alerts with analyzer mode on, so they go to the sandbox first.
-* Keep the app open and the computer awake while alerts should be traded.
+* Keep the app open, signed in, and the computer awake while alerts should be traded. An alert that arrives while you are signed out is refused and is not placed later.
 * Wrong API keys arriving through the tunnel are counted per key tried, so a stranger's attempts never block your correct key.
