@@ -22,7 +22,7 @@ Not sure which one you have? Run `uname -m` in a terminal: `x86_64` is x64,
 
 ```bash
 cd ~/Downloads
-sudo apt install ./OpenAlgo.Desktop_1.0.3_amd64.deb
+sudo apt install ./OpenAlgo.Desktop_1.0.15_amd64.deb
 ```
 
 (Use the exact name of the file you downloaded; the `./` matters.) This also
@@ -86,7 +86,7 @@ password inside the data folder. See
 
 | Installed as | Update | Uninstall |
 | --- | --- | --- |
-| `.deb` | The app tells you a new version is out and links to the release page; download the new `.deb` and install it over the old one with `sudo apt install ./<new file>.deb` | `sudo apt remove open-algo-desktop` (the package name), or your software manager |
+| `.deb` | A button with an upward arrow, beside your initial at the top right, tells you a new version is out. Choose **Open the release page**, download the new `.deb` and install it over the old one with `sudo apt install ./<new file>.deb` | `sudo apt remove open-algo-desktop` (the package name), or your software manager |
 | AppImage | In the app: **Update** replaces the `.AppImage` file | Delete the `.AppImage` file |
 
 Your data is kept either way. See

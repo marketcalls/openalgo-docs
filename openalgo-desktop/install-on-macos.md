@@ -1,7 +1,33 @@
 # Install on macOS
 
-For macOS 10.15 (Catalina) or later, on Apple Silicon (M1 and later) or Intel
+For macOS 13.3 (Ventura) or later, on Apple Silicon (M1 and later) or Intel
 Macs.
+
+## Before you install or update: your macOS version
+
+Open the Apple menu, then **About This Mac**. It shows the macOS version.
+
+| Your macOS | What to do |
+| --- | --- |
+| 13.3 or later | Install or update as described below |
+| 13.0 to 13.2 | First install macOS's own free updates: **System Settings**, **General**, **Software Update** |
+| 12 (Monterey) or older | **Do not install 1.0.15.** macOS does not open it. See below |
+
+The app's window is drawn by the web engine that is part of macOS, and an older
+engine cannot read OpenAlgo's pages.
+
+On macOS 12 or older you have three choices:
+
+* **Update the Mac** to macOS 13.3 or later, if it can run it.
+* **Use [OpenAlgo web](../getting-started/README.md)** instead.
+* **Stay on version 1.0.14 if you already use it.** It opens there with a blank window. Leave that window open and open `http://127.0.0.1:5000` in Chrome on the same Mac: OpenAlgo itself runs without its window. A trader on macOS 12.7.6 reported that this works. We have not tested it ourselves, and 1.0.14 gets no more fixes.
+
+Version 1.0.14 still tells you about newer versions, because its check does not
+look at your macOS version. Choose **Later**. If you have installed 1.0.15 over
+it, download 1.0.14 from its
+[release page](https://github.com/marketcalls/openalgo-desktop/releases/tag/v1.0.14)
+and install it over the new one. Your data is as 1.0.14 left it, as long as
+1.0.15 never opened it.
 
 ## 1. Download the right file
 
@@ -74,9 +100,11 @@ command to where the app is.
 
 On an Intel Mac, macOS says the app "cannot be opened because Apple cannot
 check it for malicious software", or that it is from an unidentified
-developer. Either:
+developer. On macOS 15 (Sequoia) and later it says "Apple could not verify"
+that the app is free of malware. Choose **Done**, not **Move to Trash** (or
+**Move to Bin**). Then either:
 
-* In Finder, open **Applications**, right-click (or Control-click) **OpenAlgo Desktop**, choose **Open**, then **Open** again; or
+* On macOS 13 or 14: in Finder, open **Applications**, right-click (or Control-click) **OpenAlgo Desktop**, choose **Open**, then **Open** again; or
 * Try to open the app once, then open **System Settings**, **Privacy & Security**, scroll down to the message about OpenAlgo Desktop, choose **Open Anyway** and confirm with your password or Touch ID. On macOS 15 (Sequoia) and later this is the way that works.
 
 You only do this once. If an Intel Mac also says the app "is damaged", use
@@ -91,7 +119,7 @@ To confirm your download is exactly the published file, compare its checksum
 with the line for it in the release's `SHA256SUMS.txt`:
 
 ```bash
-shasum -a 256 ~/Downloads/OpenAlgo.Desktop_1.0.3_aarch64.dmg
+shasum -a 256 ~/Downloads/OpenAlgo.Desktop_1.0.15_aarch64.dmg
 ```
 
 The source code of every release is public on GitHub, and every installer is
@@ -131,8 +159,11 @@ folder. See [Data, Security and Backups](data-security-and-backups.md).
 
 ## Updating and uninstalling
 
-The app tells you when a new version is out and replaces itself when you
-choose **Update**. To uninstall, quit the app and drag **OpenAlgo Desktop**
+When a new version is out, a button with an upward arrow appears at the top of
+every page, beside your initial. It opens the update window, and the app
+replaces itself when you choose **Update**. On a Mac older than macOS 13.3,
+choose **Later** (see [above](#before-you-install-or-update-your-macos-version)).
+To uninstall, quit the app and drag **OpenAlgo Desktop**
 from **Applications** to the Trash. See
 [Updating and Uninstalling](updating-and-uninstalling.md).
 
@@ -141,7 +172,8 @@ from **Applications** to the Trash. See
 | What you see | What to do |
 | --- | --- |
 | "OpenAlgo Desktop is damaged and can't be opened" | Run `xattr -dr com.apple.quarantine "/Applications/OpenAlgo Desktop.app"` in Terminal, then open the app again |
-| "cannot be opened because Apple cannot check it" or "unidentified developer" | Right-click, **Open**, or **System Settings**, **Privacy & Security**, **Open Anyway** |
+| "cannot be opened because Apple cannot check it", "unidentified developer" or "Apple could not verify" | **System Settings**, **Privacy & Security**, **Open Anyway**; on macOS 13 and 14 also right-click, **Open** |
+| The window stays blank, or macOS does not open the app at all | Your macOS is older than 13.3: see [Before you install or update](#before-you-install-or-update-your-macos-version) |
 | "port 5000 is already used by another program" | Turn off **AirPlay Receiver**, or choose another port |
 | The app opened the Intel version on an Apple Silicon Mac | Download the `_aarch64.dmg` instead; the Intel version runs through Rosetta and is slower |
 

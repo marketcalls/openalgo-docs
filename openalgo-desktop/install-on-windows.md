@@ -7,7 +7,7 @@ For Windows 10 and Windows 11 (64-bit), Windows 11 on ARM, and Windows Server
 
 From the [Releases page](https://github.com/marketcalls/openalgo-desktop/releases/latest),
 download the file ending in **`_x64-setup.exe`**, for example
-`OpenAlgo.Desktop_1.0.14_x64-setup.exe`.
+`OpenAlgo.Desktop_1.0.15_x64-setup.exe`.
 
 **On a Windows 11 on ARM PC** (such as a Snapdragon laptop), download the file
 ending in **`_arm64-setup.exe`** instead, from version 1.0.12. It runs
@@ -16,6 +16,10 @@ is slower. To check which PC you have, open **Settings**, **System**,
 **About** and read **System type**: "ARM-based processor" or "x64-based
 processor". The ARM64 app does not run on an x64 PC: if Windows says "This
 app can't run on your PC", run the `_x64-setup.exe`.
+
+To change from one to the other later, quit OpenAlgo Desktop and run the other
+setup. If it offers to uninstall the old copy first, leave **Delete the
+application data** unticked: your account and data then stay.
 
 ## 2. Run the setup
 
@@ -44,7 +48,7 @@ file is the one that was published, compare its checksum with
 `SHA256SUMS.txt` on the release page:
 
 ```powershell
-Get-FileHash .\OpenAlgo.Desktop_1.0.14_x64-setup.exe -Algorithm SHA256
+Get-FileHash .\OpenAlgo.Desktop_1.0.15_x64-setup.exe -Algorithm SHA256
 ```
 
 You only see the warning when you run a newly downloaded setup.
@@ -82,10 +86,11 @@ signing out keeps the app running.
 
 ## Updating and uninstalling
 
-The app tells you when a new version is out and installs it for you when you
-choose **Update**. To uninstall: **Settings**, **Apps** (**Installed apps** on
-Windows 11, **Apps & features** on Windows 10), **OpenAlgo Desktop**,
-**Uninstall**. See [Updating and Uninstalling](updating-and-uninstalling.md).
+When a new version is out, a button with an upward arrow appears at the top of
+every page, beside your initial. It opens the update window, and the app
+installs the new version when you choose **Update**. To uninstall:
+**Settings**, **Apps** (**Installed apps** on Windows 11, **Apps & features**
+on Windows 10), **OpenAlgo Desktop**, **Uninstall**. See [Updating and Uninstalling](updating-and-uninstalling.md).
 
 ## Problems
 
@@ -93,7 +98,9 @@ Windows 11, **Apps & features** on Windows 10), **OpenAlgo Desktop**,
 | --- | --- |
 | "Windows protected your PC" | **More info**, then **Run anyway** |
 | The setup cannot download WebView2 | Install the WebView2 Evergreen Standalone Installer first |
+| "This app can't run on your PC" | This is the ARM64 app on an x64 PC. Install the `_x64-setup.exe`; your data stays |
 | "OpenAlgo could not start because port 5000 is already used" | Close the other program (often OpenAlgo web or a second copy of the app), or type another port and choose **Try again**. See [Ports and Server Settings](ports-and-server-settings.md) |
+| "OpenAlgo could not start because Windows has reserved port 5000" | Hyper-V, WSL or Docker reserve ranges of ports. Enter another port, choose **Try again**, then change the redirect URL in your broker's app to the new port. See [Ports and Server Settings](ports-and-server-settings.md) |
 | "MSVCP140.dll was not found" (version 1.0.0 only) | Install the current version; from 1.0.1 the app needs no Visual C++ runtime |
 
 More in [Troubleshooting and FAQ](troubleshooting-and-faq.md).

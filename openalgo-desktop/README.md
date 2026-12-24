@@ -10,7 +10,8 @@ one trader on one computer.
 
 * Download: [GitHub Releases](https://github.com/marketcalls/openalgo-desktop/releases/latest) or the [OpenAlgo download page](https://www.openalgo.in/download)
 * Source code: [github.com/marketcalls/openalgo-desktop](https://github.com/marketcalls/openalgo-desktop)
-* Runs on Windows 10 and 11 (x64, and Windows 11 on ARM from 1.0.12), macOS (Apple Silicon and Intel) and Linux (x64 and ARM64)
+* Runs on Windows 10 and 11 (x64, and Windows 11 on ARM from 1.0.12), macOS 13.3 or later (Apple Silicon and Intel) and Linux (x64 and ARM64)
+* Current version: 1.0.15. **On a Mac it needs macOS 13.3 or later. Do not install it on an older one**: see [Before you install or update](install-on-macos.md#before-you-install-or-update-your-macos-version)
 * From 1.0.14, also on your own Linux server (Ubuntu or Debian, x64 or ARM64, natively or in Docker), opened in a browser on your own domain: see [Install on Your Own Server](install-on-your-own-server.md)
 
 {% embed url="https://www.youtube.com/watch?v=omI1fUCH2Ng" %}
@@ -19,9 +20,11 @@ one trader on one computer.
 
 OpenAlgo Desktop has the same screens, the same API and the same market data
 feed as OpenAlgo web, and connects to the same 40 broker plugins, with Delta Exchange
-and CoinDCX (from 1.0.14) for crypto.
+and CoinDCX (from 1.0.14) for crypto. From 1.0.15 it also has OpenAlgo web's new
+design, with the side menu; the steps on these pages name the places as that
+menu does, for example **System**, **Server Settings**.
 
-* The dashboard, order book, trade book, positions and holdings
+* The dashboard, order book, trade book, positions, holdings and the PnL Tracker
 * The `/trading` charting terminal with OpenScript and custom indicators
 * The scalping terminal, with stop-loss, target and trailing protection
 * The strategy module and its risk management (RMS) engine
@@ -31,7 +34,8 @@ and CoinDCX (from 1.0.14) for crypto.
 * Sandbox mode (analyzer mode), with 1 crore of simulated capital and real market prices
 * TradingView, GoCharting, Amibroker and Chartink alerts, and Action Center for semi-automatic orders
 * Historify, the Playground, API key management, logs, latency and traffic monitoring
-* Telegram and WhatsApp alerts and bots
+* Telegram and WhatsApp alerts and bots, and Slack and Discord alerts (from 1.0.8)
+* Sign-in for the OpenAlgo mobile and TV apps, off until you turn it on (from 1.0.11)
 * An MCP server for AI clients such as Claude Desktop
 * A built-in ngrok tunnel for alerts from the internet (from version 1.0.3)
 
@@ -49,7 +53,7 @@ The REST API accepts the same requests and sends the same responses as the
 web, and the WebSocket speaks the same protocol. The OpenAlgo Python SDK,
 TradingView, Amibroker, Chartink, GoCharting, Excel and MCP clients work
 unchanged: point them at the desktop and use the API key from the desktop's
-**API Key** page.
+**System**, **API Key** page.
 
 ```python
 from openalgo import api
@@ -105,9 +109,11 @@ backtesters or a Raspberry Pi.
 
 The app has no pages or menu entries for them.
 
-See [Flow and the Agent](flow-and-agent.md) for the native desktop features and
-workflow migration. These updates are documented against the
-[Desktop 1.0.5 release](https://github.com/marketcalls/openalgo-desktop/releases/tag/v1.0.5).
+See [Flow and the Agent](flow-and-agent.md) for how both work in the desktop app
+and how to bring workflows over from OpenAlgo web. The pages in this section
+describe [version 1.0.15](https://github.com/marketcalls/openalgo-desktop/releases/tag/v1.0.15);
+a feature that came with a later version than the first says so, for example
+"from 1.0.14".
 
 ## Things to know before you start
 

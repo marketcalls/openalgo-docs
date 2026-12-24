@@ -5,15 +5,18 @@ Amibroker, Excel, MCP clients and webhooks reach it through two ports:
 
 | What | Default | Changed in |
 | --- | --- | --- |
-| App, REST API (`/api/v1`), broker redirects, MCP | `127.0.0.1:5000` | Profile menu, **Server Settings**, **App port** |
-| Market data WebSocket | `127.0.0.1:8765` | Profile menu, **Server Settings**, **Market data port** |
+| App, REST API (`/api/v1`), broker redirects, MCP | `127.0.0.1:5000` | **System**, **Server Settings**, **App port** |
+| Market data WebSocket | `127.0.0.1:8765` | **System**, **Server Settings**, **Market data port** |
 
 These are the same defaults as OpenAlgo web, so tools and broker redirect URLs
 carry over unchanged.
 
 ## Changing the ports
 
-Open the profile menu, then **Server Settings**:
+Choose **System** in the side menu, then **Server Settings**, change a field and
+choose **Save**. (Before your first broker login the app shows no side menu:
+open `http://127.0.0.1:5000/settings/server` in a browser on the same computer,
+with the port you use.)
 
 | Field | Default | Takes effect |
 | --- | --- | --- |
@@ -40,11 +43,30 @@ the desktop:
 
 If another program holds port 5000 when OpenAlgo starts, the app opens on a
 page that says "OpenAlgo could not start because port 5000 is already used by
-another program", with a **Port** box and a **Try again** button.
+another program", with a **Port** box and a **Try again** button. If it says
+that **Windows has reserved** the port, see [below](#windows-has-reserved-the-port).
 
 * **On a Mac this is usually AirPlay Receiver.** Open **System Settings**, **General**, **AirDrop & Handoff**, turn off **AirPlay Receiver**, then choose **Try again**.
 * **OpenAlgo web, or a second copy of OpenAlgo Desktop**, may be running. Close it and choose **Try again**.
 * **Or use another port.** Type a free port (for example `5001`) in the **Port** box and choose **Try again**. OpenAlgo remembers it. Then update your broker's redirect URL and your tools as in the table above.
+
+### Windows has reserved the port
+
+On Windows the page can say "OpenAlgo could not start because Windows has
+reserved port 5000 for its own use". No other program is using it: Hyper-V, WSL
+and Docker reserve ranges of ports, and the ranges can change after an update
+or a restart, so a port that worked yesterday can be refused today. To see the
+ranges, open **Command Prompt** and run:
+
+```
+netsh interface ipv4 show excludedportrange protocol=tcp
+```
+
+Type a port outside every range listed (for example `5001`) in the **Port** box
+and choose **Try again**. Then update your broker's redirect URL and your tools
+as in the table above.
+
+### The market data port
 
 If port 8765 (market data) is taken, the app still opens, but live market data
 for your SDK and trading platforms does not start. **Server Settings** shows
@@ -62,7 +84,7 @@ scripts then work with both unchanged.
 **Side by side:** give OpenAlgo Desktop its own ports.
 
 1. Open OpenAlgo Desktop while OpenAlgo web runs. It opens on the port page. Type a free port, for example `5001`, and choose **Try again**.
-2. Sign in, open the profile menu, then **Server Settings**. Change **Market data port** to a free port, for example `8766`, and choose **Save**.
+2. Sign in, then open **System**, **Server Settings**. Change **Market data port** to a free port, for example `8766`, and choose **Save**.
 3. Use the desktop's ports wherever a tool talks to the desktop (table above).
 4. A broker app usually has one redirect URL. If OpenAlgo web uses the same broker app on port 5000, create a second app at your broker for the desktop, or run one at a time.
 
@@ -74,7 +96,7 @@ By default OpenAlgo Desktop accepts connections only from the same computer.
 To use the dashboard or the API from another device on your home or office
 network:
 
-1. Turn on **Allow access from other devices** in Server Settings and save.
+1. Turn on **Allow access from other devices** in **System**, **Server Settings** and choose **Save**.
 2. Restart OpenAlgo Desktop.
 3. From the other device, open `http://<this computer's IP address>:5000`.
 

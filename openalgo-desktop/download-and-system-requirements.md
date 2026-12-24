@@ -21,7 +21,10 @@ and read **System type**. "ARM-based processor" takes the `_arm64-setup.exe`;
 "x64-based processor" takes the `_x64-setup.exe`.
 
 **Not sure which Mac you have?** Open the Apple menu, then **About This Mac**.
-"Chip: Apple M..." means Apple Silicon; "Processor: Intel" means Intel.
+"Chip: Apple M..." means Apple Silicon; "Processor: Intel" means Intel. The same
+window shows the macOS version, which must be **13.3 or later**. On an older
+Mac, do not install 1.0.15: see
+[Before you install or update](install-on-macos.md#before-you-install-or-update-your-macos-version).
 
 Only download from the official Releases page. Other files on the release
 (`.app.tar.gz`, `.sig`, `latest.json`) are used by the in-app updater; you do
@@ -52,10 +55,12 @@ desktop, and it trades only while its window is open.
 | Windows Server 2019 with Desktop Experience | Not tested | May work as on 2022. |
 | Windows Server Core, Nano Server | Not supported | No desktop to show the app in. |
 | Windows 11 on ARM | Supported (from 1.0.12) | The `_arm64-setup.exe`, which runs natively, without Windows' x64 emulation. |
+| Windows 10 on ARM | Not tested | Only the `_arm64-setup.exe` can run there (Windows 10 on ARM does not run x64 apps), and it needs WebView2 installed. |
 | 32-bit Windows, Windows 8.1 and older | Not supported | No installer is built for them. |
-| macOS 10.15 (Catalina) or later, Apple Silicon or Intel | Supported | Pick the `.dmg` for your chip. |
-| Ubuntu 22.04+, Debian 12+, Linux Mint 21+, 64-bit (x64) | Supported | WebKitGTK 4.1 and GTK 3 (the `.deb` installs them). The AppImage also needs FUSE 2. |
-| Ubuntu 22.04+, Debian 12+, 64-bit ARM (ARM64) laptops and virtual machines | Supported | As for x64 Linux. |
+| macOS 13.3 (Ventura) or later, Apple Silicon or Intel | Supported | Pick the `.dmg` for your chip. On macOS 13.0 to 13.2, first install macOS's own updates: the app's window needs the web engine that came with 13.3. |
+| macOS 12 (Monterey) and older | Not supported from 1.0.15 | macOS does not open the app: see [what you can do](install-on-macos.md#before-you-install-or-update-your-macos-version). |
+| Ubuntu 22.04 or later, Debian 12 or later, Linux Mint 21 or later, 64-bit (x64) | Supported | WebKitGTK 4.1 and GTK 3 (the `.deb` installs them). The AppImage also needs FUSE 2. |
+| Ubuntu 22.04 or later, Debian 12 or later, 64-bit ARM (ARM64) laptops and virtual machines | Supported | As for x64 Linux. |
 | Other 64-bit Linux distributions | Not tested | The AppImage may run where WebKitGTK 4.1, GTK 3 and glibc 2.35 or newer are installed. |
 | Raspberry Pi (any model) | Not supported | Use [OpenAlgo web on a Raspberry Pi](../installation-guidelines/getting-started/raspberry-pi.md). |
 | Headless Linux servers, SSH-only machines, Docker | Not supported by the desktop app | The app opens a window and cannot run without a desktop. Use the server build below (from 1.0.14). |
@@ -63,6 +68,11 @@ desktop, and it trades only while its window is open.
 
 "Supported" means an installer is built for that system and a problem on it is
 a bug to report.
+
+A computer with no internet connection and no WebView2 (some Windows 10 and
+Windows Server installations) cannot install the app from the setup program.
+Install Microsoft's WebView2 "Evergreen Standalone Installer" first, then run
+the OpenAlgo setup.
 
 ## Your own server (from 1.0.14)
 
@@ -88,7 +98,8 @@ a Docker instance 2 GB unless you raise it.
 Every change is tested automatically on Ubuntu 22.04 (x64 and ARM64), macOS on
 Apple Silicon, Windows Server 2025 and Windows 11 on ARM before it is accepted. The installers of
 every change are also installed on fresh machines and started as a trader
-would on first use, with the account created and signed in:
+would on first use, with the account created and signed in and the app's own
+window checked to have opened its page:
 
 * the `.deb` and the AppImage on Ubuntu 22.04 (x64 and ARM64)
 * the setup program on Windows Server 2022 and 2025, and the ARM64 setup on Windows 11 on ARM
@@ -100,6 +111,10 @@ is installed by its installer on Ubuntu 22.04 and 24.04 (x64) and 24.04
 (ARM64) and checked in Debian 12 and 13, and its Docker image is scanned for
 vulnerabilities and checked for its security settings and its HTTPS site. A
 release is built only from a change that passed all of them.
+
+Windows 10 and 11 PCs, Intel Macs, ARM64 Linux computers and the other systems
+in the table have not yet been installed and used by hand. The Intel Mac
+installer is built by the same machines but not run by them.
 
 ## Disk space
 
