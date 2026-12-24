@@ -150,8 +150,10 @@ approval steps, see
 * **A local network address (http)**, such as `http://192.168.1.20:5000`, for a server at home. On the server, set `FLASK_HOST_IP='0.0.0.0'` and `WEBSOCKET_HOST='0.0.0.0'` in `.env` and restart OpenAlgo. Reserve that address for the PC in your router (a DHCP reservation): the TV keeps the address it signed in with.
 * **Behind nginx, Cloudflare or another proxy**, let `/.well-known/openalgo-device` and `/oauth/device/` through to OpenAlgo.
 
-The TV recognises **OpenAlgo Desktop** but cannot sign in to it yet: OpenAlgo
-Desktop has no device sign-in.
+**OpenAlgo Desktop** has device sign-in from version 1.0.11, off until you turn
+it on: see
+[Network Access and OpenAlgo Mobile](../openalgo-desktop/network-access-and-openalgo-mobile.md).
+We have not yet tried the released TV app with it.
 
 ***
 

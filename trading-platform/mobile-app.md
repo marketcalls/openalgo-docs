@@ -9,7 +9,7 @@ its own, stores no data centrally, and talks only to your server.
 * Repository: [marketcalls/openalgo-mobile](https://github.com/marketcalls/openalgo-mobile)
 * Latest release: [0.5.1](https://github.com/marketcalls/openalgo-mobile/releases/tag/v0.5.1) (8 December 2026), on [Google Play](https://play.google.com/store/apps/details?id=in.openalgo.mobile) and as an Android APK. Both are signed with the same key, so either one updates the other.
 * Built with React Native and Expo for Android and iPhone. The iPhone build is not distributed yet.
-* Works with OpenAlgo 2.0.3.7 or later, with device sign-in turned on. OpenAlgo Desktop is recognised but cannot sign in yet: see [OpenAlgo Desktop](#openalgo-desktop).
+* Works with OpenAlgo 2.0.3.7 or later, with device sign-in turned on. For OpenAlgo Desktop, 1.0.11 or later: see [OpenAlgo Desktop](#openalgo-desktop).
 * Licence: AGPL-3.0
 
 Version 0.5.1 keeps a zoom on a Tools chart while live prices redraw it,
@@ -195,7 +195,7 @@ page), then tap **Check again**. For the approval steps, see
 | **Docker started with `install/docker-run.sh`** | The app works; for the live feed set `WEBSOCKET_HOST='0.0.0.0'` in `.env` and restart the container |
 | **OpenAlgo web installed natively on a computer at home** | It listens only on `127.0.0.1` with the default `.env`. Set `FLASK_HOST_IP='0.0.0.0'` and `WEBSOCKET_HOST='0.0.0.0'`, restart OpenAlgo, and use `http://<the computer's IP address>:5000` in the app |
 | **Through the built-in ngrok, a cloudflared quick tunnel or Dev Tunnels** | Works, but prices refresh every few seconds instead of streaming. A named cloudflared tunnel that routes `/ws` to port 8765 streams live: the app's **Setup help** shows the rule |
-| **OpenAlgo Desktop** | Recognised, but it cannot sign in yet: see [OpenAlgo Desktop](#openalgo-desktop) |
+| **OpenAlgo Desktop** | From 1.0.11, once you turn on device sign-in and network access: see [OpenAlgo Desktop](#openalgo-desktop) |
 
 {% hint style="warning" %}
 Over plain http, anyone on the same Wi-Fi can see the traffic between the app
@@ -207,21 +207,16 @@ Anything you expose to the internet needs https.
 
 ## OpenAlgo Desktop
 
-The app recognises **OpenAlgo Desktop** (the Rust/Tauri engine, versions
-1.0.x), from the `product` field of the server's device sign-in discovery or
-from a three-part 1.x version. OpenAlgo Desktop has no device sign-in yet, so
-the app cannot sign in to it. After you enter its address the app shows its own
-**OpenAlgo Desktop** screen:
+OpenAlgo Desktop has had device sign-in since version 1.0.11. It is off until
+you turn it on: follow
+[Network Access and OpenAlgo Mobile](../openalgo-desktop/network-access-and-openalgo-mobile.md),
+then sign in here the same way as with OpenAlgo web. We have not yet tried the
+released mobile app with OpenAlgo Desktop, so start by checking prices and your
+order book before you place an order from the phone.
 
-* "OpenAlgo Desktop does not offer device sign-in yet"
-* "This server runs OpenAlgo Desktop 1.0.11. OpenAlgo Mobile signs in only with device sign-in, which is coming in an OpenAlgo Desktop update." (the version shown is the one your server reports)
-* "Until then, open `<the address you typed>` in this phone's browser for the full OpenAlgo screens."
-
-Its buttons are **Open in browser**, which opens that address in the phone's
-browser, **Check again**, **Change address** and **Setup help**. Signing in
-comes with an OpenAlgo Desktop update. To use OpenAlgo Desktop from a phone
-meanwhile, see
-[Network Access and OpenAlgo Mobile](../openalgo-desktop/network-access-and-openalgo-mobile.md).
+If the app says "OpenAlgo Desktop does not offer device sign-in yet", that copy
+of OpenAlgo Desktop is older than 1.0.11. Update it, turn device sign-in on, and
+tap **Check again**.
 
 ***
 
