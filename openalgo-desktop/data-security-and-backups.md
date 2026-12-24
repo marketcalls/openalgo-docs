@@ -27,6 +27,7 @@ Inside it:
 | `sandbox.db` | Sandbox mode (analyzer mode), kept apart from live trading |
 | `logs.db` | Order, API, traffic, latency and health logs |
 | `historify.duckdb` | Historify market data (the largest file if you download a lot) |
+| `historify.duckdb.damaged-<date and time>` | Only after a disk fault or another program damaged the Historify file (from 1.0.15): the damaged file, kept and never deleted for you. OpenAlgo then opens with an empty Historify. See [Troubleshooting](troubleshooting-and-faq.md#historify) |
 | OpenScript and indicator files | Your OpenScript studies and custom chart indicators |
 | `data-version.json` | The version of OpenAlgo that last opened this folder |
 
@@ -46,21 +47,39 @@ What this means day to day:
 
 * **Sign in after OpenAlgo starts.** Until you do, the API, the market data feed, TradingView and Chartink webhooks, MCP clients and your broker connection stay off; programs are told "Sign in to OpenAlgo to use the API". Telegram and WhatsApp bots you had switched on start when you sign in.
 * **Logging out or quitting locks everything again** and wipes the unlocked key from memory.
-* **By default only this computer can connect.** Access from other devices on your network is an explicit switch in Server Settings. See [Network Access and OpenAlgo Mobile](network-access-and-openalgo-mobile.md).
+* **By default only this computer can connect.** Access from other devices on your network is an explicit switch in **System**, **Server Settings**. See [Network Access and OpenAlgo Mobile](network-access-and-openalgo-mobile.md).
 
 ### Two-factor sign-in
 
-Turn on two-factor sign-in under **Profile**, **TOTP** tab, with any
-authenticator app. Recommended if you use a tunnel you run yourself or allow
-access from other devices.
+Two-factor sign-in asks for a 6-digit code from your phone after your password.
+Turn it on if you use a tunnel you run yourself or allow access from other
+devices.
+
+1. Open **System**, **Profile**, then the **TOTP** tab, and scan the QR code with any authenticator app.
+2. In the **2FA Enforcement** card, turn on **Enable 2FA**, then **Dashboard sign-in** under **Apply 2FA to**. **Enable 2FA** alone asks for no code.
+3. Enter the current code under **Confirm with TOTP code** and choose **Save 2FA settings**.
+
+There are no backup codes. If you lose the phone, see below: setting a new
+password also turns two-factor sign-in off.
 
 ### If you forget your password
 
-The password cannot be recovered. On the sign-in page, **Forgot password**
-sets a new one: your account, settings, strategies and history stay, but you
-enter your broker keys again, copy the new API key into your tools, and set
-up two-factor sign-in again. **Reset account** on the same page removes the
-account and its keys entirely.
+The password cannot be recovered. In the OpenAlgo Desktop window on this
+computer (not in a browser), choose **Forgot password?** on the sign-in page.
+Under **Set a new password**, type the new one twice and choose **Set new
+password**. Your account, settings, strategies and history stay. Then:
+
+* enter your broker keys again on **Broker Configuration** and log in to your broker,
+* copy the new API key from **System**, **API Key** into every tool that uses it,
+* set up two-factor sign-in again, add your Telegram bot again and pair WhatsApp again, if you used them,
+* open **Webhook** for each Flow workflow that alerts start: it needs a new secret, its webhook switched on again, and the secret put into TradingView or Chartink.
+
+**Reset account** on the same page starts over with a new account: it removes
+your sign-in, API key and saved broker keys. Your trade and strategy history
+stays.
+
+On your own server this is done over SSH: see
+[Troubleshooting](troubleshooting-and-faq.md#on-your-own-server).
 
 ## Backing up
 
