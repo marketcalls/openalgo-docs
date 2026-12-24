@@ -37,8 +37,8 @@ explained in full further down.
    console to `https://algo.example.com/<broker>/callback`, enter your keys on
    **Broker Configuration**, and log in from **Select Broker**.
 5. **Point your tools at it**: `https://algo.example.com` for the API and
-   `wss://algo.example.com/ws` for market data, with the key from the
-   **API Key** page.
+   `wss://algo.example.com/ws` for market data, with the key from
+   **System**, **API Key**.
 
 After every restart of the server, sign in again: until you do, the API,
 webhooks and bots wait.
@@ -99,28 +99,54 @@ right.
 
 ### If your domain is on Cloudflare
 
-Set the record to **DNS only** (grey cloud), at least for the install. With
-**Proxied** (orange cloud), every visitor reaches your server from one of
-Cloudflare's addresses, and the installed nginx site does not read the
-visitor's own address from Cloudflare's headers. OpenAlgo counts request
-limits, sign-in attempts and bans per visitor address, so until you add the
-file below, all your visitors share Cloudflare's addresses: one bad client
-behind the same Cloudflare address can use up the attempts you need.
+Set the record to **DNS only** (grey cloud), at least for the install, and
+leave it there unless you want Cloudflare in front. With **Proxied** (orange
+cloud), every visitor reaches your server from one of Cloudflare's addresses.
+OpenAlgo counts request limits, sign-in attempts and bans per visitor address,
+so until you run the command below, all your visitors share Cloudflare's
+addresses: one bad client behind the same Cloudflare address can use up the
+attempts you need.
 
 If you turn the proxy on:
 
-- Tell nginx to take the visitor's address from Cloudflare, and only from
-  Cloudflare's own published addresses. On the server:
+- Right after you set the record to **Proxied**, tell OpenAlgo's nginx site to
+  take the visitor's address from Cloudflare (from version 1.0.15; a server on
+  1.0.14 gets the command with [update.sh](#updating)):
 
   ```bash
-  sudo sh -c '{ for r in $(curl -fsS https://www.cloudflare.com/ips-v4) $(curl -fsS https://www.cloudflare.com/ips-v6); do echo "set_real_ip_from $r;"; done; echo "real_ip_header CF-Connecting-IP;"; } > /etc/nginx/conf.d/cloudflare-real-ip.conf'
+  sudo openalgo-ctl cloudflare on
+  ```
+
+  Add the instance's name when the server has more than one. It reads the list
+  of its own addresses that Cloudflare publishes, and believes only a request
+  from one of them about who the visitor is. `update.sh` brings the list up to
+  date, and so does running the command again. The command refuses while the
+  record is **DNS only**; after a change in Cloudflare, give DNS about five
+  minutes.
+- **Keep it on only while the record is Proxied.** Anyone with a Cloudflare
+  account can send requests from Cloudflare's addresses. To a record that is
+  **DNS only**, such a request can name any visitor, so a stranger could get
+  around your request limits and use up the sign-in attempts of your own
+  address. If you stop using the proxy, set the record to **DNS only** and at
+  once run:
+
+  ```bash
+  sudo openalgo-ctl cloudflare off
+  ```
+
+  `sudo openalgo-ctl status` and `update.sh` tell you when it is on without the
+  proxy.
+- **Did you make `/etc/nginx/conf.d/cloudflare-real-ip.conf` from an earlier
+  version of this page?** The same danger goes for that file, and it counts for
+  every site on the server: delete it if any of them is **DNS only**. To change
+  over, run `sudo openalgo-ctl cloudflare on` for each OpenAlgo domain that is
+  **Proxied**, then delete the file:
+
+  ```bash
+  sudo rm /etc/nginx/conf.d/cloudflare-real-ip.conf
   sudo nginx -t && sudo systemctl reload nginx
   ```
 
-  Check that the file lists about twenty `set_real_ip_from` lines before
-  you reload. A request that does not come from Cloudflare cannot choose
-  its address this way. Run the commands again when Cloudflare announces
-  new addresses, and delete the file if you turn the proxy off.
 - Set **SSL/TLS** to **Full (strict)**. **Flexible** loops with "too many
   redirects".
 - Leave **Always Use HTTPS** off, so that certificate renewals still reach
@@ -138,6 +164,9 @@ wget https://raw.githubusercontent.com/marketcalls/openalgo-desktop/master/serve
 chmod +x install.sh
 sudo ./install.sh
 ```
+
+What the script downloads besides itself comes from the release it installs,
+never from newer, unreleased code.
 
 It asks all its questions first, then runs on its own. Your OpenAlgo
 account is created as on OpenAlgo web: when the installer ends, you open
@@ -160,8 +189,13 @@ your site and fill in the setup form.
 5. **Whether to turn on fail2ban** for SSH logins (5 failures in 10 minutes
    block the address for an hour; the address you run the installer from is
    never blocked). The default is no. If you say yes, it then asks whether
-   fail2ban should also watch OpenAlgo's sign-in (default no; not asked when
-   your domain is behind Cloudflare's proxy).
+   fail2ban should also watch OpenAlgo's sign-in: 10 wrong passwords or codes
+   in 10 minutes block the address from your site for an hour. The default is
+   no, and it is not asked while your domain is behind Cloudflare's proxy
+   without `sudo openalgo-ctl cloudflare on`. It never blocks Cloudflare's own
+   addresses, so guesses sent through Cloudflare's network are held only by
+   OpenAlgo's own sign-in limits. Answer no if any other proxy or CDN is in
+   front of the server.
 6. **Only when root can sign in to SSH with a password and already has an SSH
    key:** whether to turn off root's password sign-in, so root signs in with
    its key only. The default is no. Not asked with `--yes`.
@@ -205,11 +239,8 @@ OpenAlgo for algo.example.com is running.
   Manage it:             sudo openalgo-ctl status|logs|restart|backup|setup-link|two-factor|reset main
 After every restart of the server, sign in again: until then the API, webhooks and bots wait.
 
-Open https://algo.example.com/ now and create your OpenAlgo account. Until you do, anyone who opens the site can create it.
+Open https://algo.example.com/setup now and create your OpenAlgo account. Until you do, anyone who opens the site can create it.
 ```
-
-In 1.0.14 that last address opens the home page. The form itself is at
-`https://algo.example.com/setup`.
 
 ### Create your account
 
@@ -283,13 +314,13 @@ leak (keyless signing). Its signature is the release's
 and refuse a package that does not pass. To check one by hand, download the
 `.deb` and its `.deb.sigstore.json` from the
 [release page](https://github.com/marketcalls/openalgo-desktop/releases/latest)
-into one folder, install cosign, and run in that folder (for the 1.0.14 x64
+into one folder, install cosign, and run in that folder (for the 1.0.15 x64
 package):
 
 ```bash
-cosign verify-blob --bundle openalgo-server_1.0.14_amd64.deb.sigstore.json \
+cosign verify-blob --bundle openalgo-server_1.0.15_amd64.deb.sigstore.json \
   --certificate-identity-regexp '^https://github\.com/marketcalls/openalgo-desktop/\.github/workflows/release\.yml@refs/(tags/v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?|heads/master)$' \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com openalgo-server_1.0.14_amd64.deb
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com openalgo-server_1.0.15_amd64.deb
 ```
 
 It prints `Verified OK` for a good signature; anything else is an error, and
@@ -326,15 +357,15 @@ common causes.
 Two-factor sign-in (TOTP) is off until you turn it on, as on OpenAlgo web and
 the desktop app. On a server that anyone on the internet can reach it is
 recommended: with it, a leaked password alone does not open your broker
-account. On **Profile**, **TOTP** tab:
+account. Open **System**, **Profile**, the **TOTP** tab:
 
 1. Enter your current password and choose **Turn on two-factor sign-in**.
 2. Scan the QR code with an authenticator app (Google Authenticator,
    Microsoft Authenticator, Authy or similar), or type in the key under it.
    The key is shown this once; if you leave the page, start again for a new
    one.
-3. Enter the 6-digit code the app shows and confirm. Nothing changes until
-   that code is right.
+3. Enter the 6-digit code the app shows and choose **Confirm and turn on**.
+   Nothing changes until that code is right.
 
 From then on every sign-in asks for the password and a fresh code, and each
 code works once. To turn it off on Profile, enter your password and a current
@@ -347,6 +378,11 @@ browser cannot copy it.
 turns two-factor sign-in off; sign in with the password, then turn it on
 again with the new phone.
 
+**Forgot your password?** It cannot be reset in the browser on a server. Over
+SSH, run `sudo openalgo-ctl reset`. Your account, settings and history stay;
+you enter your broker keys again (and your Telegram, WhatsApp and AI model
+keys, if you used them) and copy the new API key into your tools.
+
 ## Your addresses
 
 | What | Address |
@@ -354,7 +390,7 @@ again with the new phone.
 | Dashboard and REST API (`/api/v1`) | `https://algo.example.com` |
 | Market data WebSocket | `wss://algo.example.com/ws` |
 | Broker redirect URL | `https://algo.example.com/<broker>/callback` |
-| AI clients (MCP), once **Remote MCP** is on under **Admin** | `https://algo.example.com/mcp` |
+| AI clients (MCP), once **Remote MCP enabled** is on in **System**, **Admin**, **Remote MCP** | `https://algo.example.com/mcp` |
 
 These are the same addresses as OpenAlgo web's server install, so tools set
 up for a web server on this domain only need the new API key.
@@ -370,10 +406,17 @@ client = api(
 print(client.funds())
 ```
 
-Copy webhook addresses for TradingView, GoCharting, Chartink, strategies and
-Flow from their pages in OpenAlgo; they start with
-`https://algo.example.com`. No tunnel is needed. Ports 5000 and 8765 are not
-reachable from the internet: nginx is the only way in.
+Copy each webhook address from its page in OpenAlgo, so that it is exact; they
+all start with `https://algo.example.com`, and no tunnel is needed:
+
+| Alerts from | Where to copy the address |
+| --- | --- |
+| TradingView, GoCharting, Chartink | **Automate**, **Platforms**, then the platform |
+| A strategy | Shown once when you create the strategy, or after **Rotate token** on its **Webhook** tab (**Automate**, **Strategies**). The old address stops working |
+| A Flow workflow | **Automate**, **Flow Editor**, the menu at the end of the workflow's row, **Webhook** |
+
+Ports 5000 and 8765 are not reachable from the internet: nginx is the only way
+in.
 
 ## Sign in after every restart
 
@@ -406,6 +449,7 @@ are signed in. `sudo openalgo-ctl status` says whether it is locked.
 | `sudo openalgo-ctl setup-link` | Lock the setup form behind a one-time link and print the link; a new one replaces the last. Only while there is no account |
 | `sudo openalgo-ctl setup` | Create the OpenAlgo account here, over SSH, instead of on the site; on an account without two-factor sign-in, offers to turn it on |
 | `sudo openalgo-ctl two-factor off` | Turn two-factor sign-in off after the account's password, for a lost phone (`two-factor on` turns it on with a QR code in the terminal) |
+| `sudo openalgo-ctl cloudflare on` | For a domain behind Cloudflare's proxy, from 1.0.15: limits and bans count your visitors, not Cloudflare. `cloudflare off` turns it off; do that at once when the domain no longer goes through the proxy ([more](#if-your-domain-is-on-cloudflare)) |
 | `sudo openalgo-ctl reset` | Start fresh after a forgotten password: account, settings and history stay; it asks whether to turn on two-factor sign-in with a new authenticator (default no), and broker keys and the API key are added again after you sign in |
 
 Add the instance name (for example `main`) when the server has more than one.
@@ -454,10 +498,13 @@ with `apt` does not restart running instances. Use `update.sh`, which updates
 every instance on the server, native and Docker:
 
 ```bash
-wget https://raw.githubusercontent.com/marketcalls/openalgo-desktop/master/server/install/update.sh
+wget -O update.sh https://raw.githubusercontent.com/marketcalls/openalgo-desktop/master/server/install/update.sh
 chmod +x update.sh
 sudo ./update.sh
 ```
+
+Download it again for each update, with `-O`: without it `wget` keeps your
+earlier `update.sh` and saves the new one as `update.sh.1`.
 
 * It runs only between 00:30 and 08:00 IST, because an update restarts OpenAlgo, which then waits for you to sign in: after MCX's evening session (to 23:55) and before the morning's pre-open. `--force` runs it at any time. Crypto trades around the clock, so stop crypto strategies yourself before updating.
 * It only moves forward: a version older than the installed one is refused before anything stops.
@@ -466,6 +513,8 @@ sudo ./update.sh
 * It installs the new package only if cosign confirms the OpenAlgo release workflow's signature, or, for Docker, pulls the new image by digest only if its signature checks out and it is the version asked for.
 * It starts each instance and waits until it answers, then deletes that copy: it holds your keys as they were, so it is kept only while the update needs it.
 * If an instance does not come up on the new version, it puts back the previous version and the copied data, starts it again and says so. The copy is deleted once the old version answers; only when neither version comes up is it kept, and the message names it. Native instances share the package, so they go back together; each Docker instance moves on its own.
+* Once an instance runs the new version, it brings the server's own files to that version too: the settings OpenAlgo's nginx sites share and, on a Docker host, `openalgo-ctl`. They come from the release's signed package.
+* On a Docker host it removes the images of earlier releases, which would otherwise fill the disk. Each instance's image and the one it ran before are kept.
 * Then sign in again on each instance.
 
 | Option | What it does |
@@ -473,7 +522,7 @@ sudo ./update.sh
 | `--version <x.y.z>` | A given release instead of the latest; not older than the installed one |
 | `--force` | Run outside the update window (00:30 to 08:00 IST) |
 | `--deb <file>` | Install this package file (its signature, `<file>.sigstore.json` from the same release, beside it) |
-| `--image <ref>` | Use this image, already on the server |
+| `--image <ref>` | Use this image, already on the server; not older than the running one. `openalgo-ctl` and the nginx files come from the release it is of, or from `--version` |
 | `--skip-verify` | Do not check the signatures of the package and the image (warns, and the log records it) |
 
 `update.sh` does not go back: an older version never opens data a newer one
@@ -490,7 +539,7 @@ has the steps.
 Point the new domain at the server, then:
 
 ```bash
-wget https://raw.githubusercontent.com/marketcalls/openalgo-desktop/master/server/install/change-domain.sh
+wget -O change-domain.sh https://raw.githubusercontent.com/marketcalls/openalgo-desktop/master/server/install/change-domain.sh
 chmod +x change-domain.sh
 sudo ./change-domain.sh main --domain new.example.com
 ```
@@ -499,7 +548,12 @@ It runs only between 00:30 and 08:00 IST, as `update.sh` does, because it
 restarts OpenAlgo; `--force` runs it at any time. It gets the new certificate
 first (nothing changes if that fails), keeps a
 copy of the old nginx site, moves the site and the instance to the new domain
-and restarts it. Sign in again, then change the redirect URL at your broker,
+and restarts it. If a step fails, or you press Ctrl+C or lose the SSH session,
+it puts the old domain back and says so. After a power failure in the middle,
+run the same command again; that also repairs a server on which the 1.0.14
+script moved nginx and then stopped.
+
+Sign in again, then change the redirect URL at your broker,
 the base URL in your scripts and tools, and your alert addresses. The old
 certificate stays on the server until you remove it with
 `sudo certbot delete --cert-name old.example.com`.
@@ -527,8 +581,8 @@ explains how to copy one off the server and how to restore one.
 * **The restart notice is a log line**, not a Telegram, Slack or Discord message (see above).
 * **Server Settings is read-only.** Ports come from the installer, and the domain changes with `change-domain.sh`.
 * **The account is created on the site's setup form, as on OpenAlgo web**, by whoever opens it first while none exists (only with the one-time setup link on a server installed with `--setup-link`; or on the server's terminal), and a forgotten password is reset only on the terminal. Two-factor sign-in is optional, as on the desktop, but Profile shows its key only after your password, once.
-* **Remote MCP is off** until you turn it on under **Admin**, **Remote MCP**, with a token from the **API Key** page. On a server every AI client counts as remote, even one on the server itself: `openalgo-server mcp` (the MCP client over stdio) is refused unless Remote MCP is on. Orders through MCP need **Allow order placement through Remote MCP** as well.
-* **No update notice in the app.** Update with `update.sh`.
+* **Remote MCP is off** until you turn on **Remote MCP enabled** in **System**, **Admin**, **Remote MCP**, and create a token in **System**, **API Key**. On a server every AI client counts as remote, even one on the server itself: `openalgo-server mcp` (the MCP client over stdio) is refused unless Remote MCP is on. Orders through MCP need **Allow order placement through Remote MCP** as well.
+* **No update notice in the app.** Update with `update.sh`. **Check for Updates** in the account menu (your initial, top right) shows you the commands and installs nothing.
 * **OpenScript live runs** use the same engine as the chart, inside the server, with limits per run: a run that needs more than 256 MB of memory, more than 120 seconds to load its history, or more than 5 seconds for one bar is stopped with a message saying which, and the others carry on. At most five runs at once per instance: a sixth start is refused until you stop one.
 
 ## Security defaults
