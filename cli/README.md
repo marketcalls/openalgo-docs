@@ -1,127 +1,104 @@
 ---
-description: OpenAlgo CLI - a command-line client for the OpenAlgo API, built for AI agents, scripts, and automation
+description: OpenAlgo CLI - a trading terminal, a keyboard scalper and commands for scripts and AI agents, in one program for your terminal window
 ---
 
 # OpenAlgo CLI
 
-OpenAlgo CLI is a single Go binary that talks to your own OpenAlgo server over its REST and WebSocket APIs. It places and manages orders, reads positions, funds and holdings, pulls quotes, depth and historical candles, works with option chains and Greeks, operates Strategy Module runs, and streams live market data, with any broker OpenAlgo supports.
+OpenAlgo CLI is one program, `openalgo`, for Windows, macOS and Linux. You use it in a terminal window, the text window of your computer. It connects to your own OpenAlgo server, and the server connects to your broker. Your broker login stays on the server.
 
-The CLI never connects to a broker directly. It sends requests to your OpenAlgo server, and the server's API key resolves the broker session.
+<figure><img src="../.gitbook/assets/openalgo-cli-08-tui-market.png" alt="The trading terminal: a watchlist on the left, a candle chart with volume and a moving average on the right, and market depth below it"><figcaption></figcaption></figure>
 
-The CLI is open source under the Apache-2.0 license: [github.com/marketcalls/openalgo-cli](https://github.com/marketcalls/openalgo-cli).
+## Choose Your Program
 
-For a step-by-step walkthrough with screenshots, read the tutorial [OpenAlgo CLI: Trade, Stream and Automate Your Broker from the Terminal](https://blog.openalgo.in/openalgo-cli-trade-stream-and-automate-your-broker-from-the-terminal-39b780228004).
+| You want to | Use | How an order goes out |
+|---|---|---|
+| Watch the market and your account, and place orders of every kind | [`openalgo tui`](terminal.md), the trading terminal | After a review, with Enter |
+| Trade fast in one contract, with stops | [`openalgo scalp`](scalper.md), the keyboard scalper | At once: one key is one market order |
+| Run one command, or let a script or an [AI agent](ai-agents.md) work | [Commands](command-reference.md) such as `openalgo order place` | At once, when the command runs |
 
-{% hint style="warning" %}
-The CLI is an alpha preview. Commands, flags, and output formats may change between releases. The installed binary is the source of truth: run `openalgo --help-all` to see what your version supports.
-{% endhint %}
-
-## Built for Agents
-
-The CLI is designed for AI agents, scripts, and automation pipelines first:
-
-- Every parameter is an explicit `--flag`. Flag names are the API field names in kebab-case (`trigger_price` becomes `--trigger-price`).
-- Every API command returns the OpenAlgo JSON response on stdout.
-- Errors are JSON on stderr with meaningful exit codes.
-- `--help-all` and `--schema` let an agent discover commands and response shapes at runtime without calling the API.
-- `--dry-run` previews any state-changing request without sending it.
-
-It is not an interactive trading terminal. There are no confirmation prompts, and every command executes immediately against whatever your OpenAlgo server is connected to. Whether an order is simulated or live depends on the server's analyzer mode (sandbox mode), not on the CLI.
-
-## Use Cases
-
-| Use case | How the CLI helps |
-|---|---|
-| AI agent harnesses | Give Claude Code, Codex, the Claude Agent SDK, or any tool-calling harness a shell tool and the CLI. The agent reads positions, funds and quotes, reasons about them, and places or manages orders. See [AI Agents](ai-agents.md). |
-| Human-in-the-loop execution | An agent or script proposes an order with `--dry-run`, a human or policy layer approves the exact request body, and the same command is sent without `--dry-run`. |
-| Scheduled automation | Cron jobs, CI, or task schedulers square off positions, snapshot P&L, or alert on rejected orders with a few lines of shell. |
-| Multiple brokers and instances | One profile per OpenAlgo instance (`-p zerodha`, `-p dhan`) lets a single script or agent report on or act across every account. |
-| Research and data pipelines | Historical candles, the instrument master, option chains, and Greeks go straight into pandas, DuckDB, or spreadsheets with `--csv`. |
-| Live monitoring | `openalgo stream ltp`, `quote`, `depth`, and `orders` emit NDJSON for alerting scripts, dashboards, or an agent watching order updates. |
-| Strategy Module operations | Start, stop, and audit strategies (runs, orders, risk events) from scripts or chat-ops. |
-| Ops and debugging | `openalgo doctor` checks connectivity, the broker session, and analyzer mode. `--debug` and `--trace` show the exact request with the API key redacted, which helps reproduce a TradingView or Amibroker integration issue. |
-| Universal adapter | Anything that can run a process (Excel VBA, Node, Rust, n8n, Make) can drive OpenAlgo without an SDK. |
-
-### When Not to Use It
-
-- **Latency-sensitive, tick-by-tick strategies.** Each command starts a new process and makes a fresh HTTP request. Use the Python SDK or the WebSocket API directly.
-- **Long conversational sessions.** When an assistant is exploring an account interactively over many turns, the [MCP](../mcp/README.md) server fits better.
-
-## CLI Compared to MCP
-
-Both let an AI agent work with a running OpenAlgo instance.
-
-| | OpenAlgo CLI | [MCP](../mcp/README.md) |
-| --- | --- | --- |
-| Interface | Shell commands with flags | Tool calls over the Model Context Protocol |
-| Runs as | A single binary, one process per command | A long-running MCP server process |
-| Works with | Any agent or script that can run a shell command, plus cron, CI, and other languages | MCP clients such as Claude Desktop, Cursor, and Windsurf |
-| Output | JSON by default, CSV with `--csv`, filtered with `--jq` | Tool results returned to the model |
-| Previewing writes | `--dry-run` prints the exact request body | Depends on the client's approval flow |
-| Live data | `stream` commands emit NDJSON over WebSocket | Request and response only |
-| Multiple instances | Profiles, selected per command with `-p` | One server entry per instance |
-| Good for | Automation, scheduled jobs, pipelines, and agents with a shell tool | Conversational exploration of the account |
-
-They compose. An agent can use MCP for conversation and the CLI for scripted, repeatable, or scheduled work.
+New to the CLI? Begin with `openalgo tui`. You see every order in full before it is sent.
 
 ## Quick Start
 
-1. Install the CLI. See [Installation](installation.md).
+You need a running OpenAlgo server that is logged in to your broker, and an API key from its **API Key** page.
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/marketcalls/openalgo-cli/main/install.sh | sh
-```
-
-2. Save the server address and API key in a profile. See [Authentication and Profiles](authentication.md).
+1. [Install the program](installation.md#install). It is one line to copy, and the page shows how to open a terminal window.
+2. Save the address of your server and the API key:
 
 ```bash
 openalgo profile login
 ```
 
-3. Check connectivity and the trading mode.
+3. Check that everything works:
 
 ```bash
-openalgo ping
-openalgo analyzer status
+openalgo doctor
 ```
 
-4. Read the account and market data.
+4. Open the trading terminal:
+
+```bash
+openalgo tui
+```
+
+5. Look at the first line. If it says `LIVE`, press `M` (Shift+M) and then Enter to switch the server to sandbox mode. Then send [your first order](terminal.md#your-first-order).
+
+Commands work in the same window. These two only read:
 
 ```bash
 openalgo account funds
-openalgo position list
-openalgo data quote --symbol RELIANCE --exchange NSE
-openalgo data history --symbol SBIN --exchange NSE --interval 5m --start-date 2026-09-01 --end-date 2026-09-25
+openalgo data quote --symbol SBIN --exchange NSE
 ```
 
-<figure><img src="../.gitbook/assets/openalgo-cli-03-funds-quote.png" alt="openalgo account funds and data quote output"><figcaption></figcaption></figure>
+<figure><img src="../.gitbook/assets/openalgo-cli-03-funds-quote.png" alt="openalgo account funds with only the chosen fields, and openalgo data quote, first in full and then with only the chosen fields"><figcaption></figcaption></figure>
 
-5. Preview an order, then place it.
+## The Same Task in the Terminal and as a Command
 
-```bash
-openalgo order place --symbol SBIN --exchange NSE --action BUY --quantity 1 --pricetype LIMIT --price 800 --product CNC --dry-run
-openalgo order place --symbol SBIN --exchange NSE --action BUY --quantity 1 --pricetype LIMIT --price 800 --product CNC
-openalgo order list
-```
+| Task | In `openalgo tui` | As a command |
+|---|---|---|
+| See a price | `1`, then `/` to find the symbol | `openalgo data quote` |
+| See the option chain | `2` | `openalgo option chain` |
+| Place an order | `b` to buy, `s` to sell | `openalgo order place` |
+| Change or cancel an order | `4`, then `m` or `x` | `openalgo order modify`, `openalgo order cancel` |
+| See positions | `3` | `openalgo position list` |
+| Close one position | `3`, then `c` | `openalgo order smart` with `--quantity 0 --position-size 0` ([example](command-reference.md#positions)) |
+| Close every position | One at a time | `openalgo position close-all`, at once and without a question |
+| Good-till-triggered orders | `6` | `openalgo gtt place` |
+| Set a price alert | `a` | Not available |
+| Switch between live and sandbox | `M` | `openalgo analyzer toggle` |
 
-## Safety
+## The Keyboard Scalper
 
-Destructive commands act immediately and without confirmation:
+`openalgo scalp` is for fast trading by hand. The arrow keys buy and sell at the market, and stops, targets and trailing stops run while the program is open. Read [Stops, Targets and Alarms](scalper-stops.md) before you use it in live mode.
 
-- `openalgo position close-all` squares off every open position in the account. `--strategy` is a tag, not a filter.
-- `openalgo order cancel-all` cancels every open order in the account.
-- `openalgo strategy close-all` exits every open leg of a strategy run.
-- `openalgo analyzer toggle --mode=false` switches the server out of analyzer mode, so every later order goes to the broker as a live order.
+<figure><img src="../.gitbook/assets/openalgo-cli-12-scalp-options.png" alt="The keyboard scalper in sandbox mode: a call and a put with bid and ask, a chart with lines for stop, entry and target, and one open position"><figcaption></figcaption></figure>
 
-Run `openalgo analyzer status` before placing orders when you are not sure which mode the server is in. See [Responsibilities](../responsibilities.md).
+## Before You Trade
+
+- **The mode belongs to the server.** In sandbox mode, also called analyzer mode, the server only simulates orders. In live mode they are real. See [Live and Sandbox](terminal.md#live-and-sandbox).
+- **Commands ask nothing.** Add `--dry-run` to see an order without sending it.
+- **In Semi-Auto mode orders wait** in the [Action Center](../new-features/action-center.md) until you approve them.
+- **You are responsible for every order.** See [Responsibilities](../responsibilities.md).
+
+## One Server, One Broker
+
+OpenAlgo is for one user and one broker at a time, and the CLI works with one OpenAlgo server at a time. If you have more than one server, save each as a [profile](authentication.md#more-than-one-openalgo-server).
 
 ## Pages in This Section
 
 | Page | Covers |
 |---|---|
-| [Installation](installation.md) | Install scripts, Go, source builds, verification, and updates |
-| [Authentication and Profiles](authentication.md) | Profiles, environment variables, and multiple OpenAlgo instances |
-| [Command Reference](command-reference.md) | Every command, its API endpoint, and an example |
-| [Output, Errors and Automation](output-and-automation.md) | JSON, CSV, jq, schemas, dry runs, errors, exit codes, and retries |
-| [Streaming](streaming.md) | Live LTP, quote, depth, and order updates over WebSocket |
-| [AI Agents](ai-agents.md) | Using the CLI and its agent skill inside agent harnesses |
+| [Installation](installation.md) | Install step by step, update, remove |
+| [Authentication and Profiles](authentication.md) | API key, saved servers, environment variables |
+| [Trading Terminal](terminal.md) | `openalgo tui`: workspaces, orders, alerts |
+| [Keyboard Scalper](scalper.md) | `openalgo scalp`: arrow keys, lots, options and single symbols |
+| [Stops, Targets and Alarms](scalper-stops.md) | What the stops of the scalper do and what they cannot do |
+| [Color Themes](themes.md) | 19 themes for both programs, and your own |
+| [Keyboard Shortcuts](keyboard-shortcuts.md) | Every key of both programs on one page |
+| [Command Reference](command-reference.md) | Every command with an example |
+| [Output, Errors and Automation](output-and-automation.md) | JSON, CSV, dry runs, exit codes, retries, scheduled jobs |
+| [Streaming](streaming.md) | Live prices and order updates for scripts |
+| [AI Agents](ai-agents.md) | The agent skill, safe use, and CLI or MCP |
+| [Troubleshooting](troubleshooting.md) | What a message means and what to do |
+
+The CLI is open source under the Apache-2.0 license: [github.com/marketcalls/openalgo-cli](https://github.com/marketcalls/openalgo-cli). It is a 0.x version, so commands and output can change between releases; the [changelog](https://github.com/marketcalls/openalgo-cli/blob/main/CHANGELOG.md) names each change. A [tutorial](https://blog.openalgo.in/openalgo-cli-trade-stream-and-automate-your-broker-from-the-terminal-39b780228004) shows the commands step by step.

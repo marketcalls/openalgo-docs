@@ -254,10 +254,16 @@
 * [OpenAlgo CLI](cli/README.md)
   * [Installation](cli/installation.md)
   * [Authentication and Profiles](cli/authentication.md)
+  * [Trading Terminal (tui)](cli/terminal.md)
+  * [Keyboard Scalper (scalp)](cli/scalper.md)
+  * [Stops, Targets and Alarms](cli/scalper-stops.md)
+  * [Color Themes](cli/themes.md)
+  * [Keyboard Shortcuts](cli/keyboard-shortcuts.md)
   * [Command Reference](cli/command-reference.md)
   * [Output, Errors and Automation](cli/output-and-automation.md)
   * [Streaming](cli/streaming.md)
   * [AI Agents](cli/ai-agents.md)
+  * [Troubleshooting](cli/troubleshooting.md)
 
 ## Flow Editor
 

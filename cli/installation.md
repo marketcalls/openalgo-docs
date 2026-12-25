@@ -1,112 +1,195 @@
 ---
-description: Install, verify, and update the OpenAlgo CLI on macOS, Linux, and Windows
+description: Install the OpenAlgo CLI on Windows, macOS and Linux step by step, check it, update it and remove it
 ---
 
 # Installation
 
-## Prerequisites
+You install the CLI with one line in a terminal window. A terminal is a window in which you type a command and press Enter. You do not need to have used one before.
 
-1. **A running OpenAlgo server**, logged in to your broker. The default address is `http://127.0.0.1:5000`. See the OpenAlgo installation guides in this documentation.
-2. **An OpenAlgo API key**, generated on the server's **API Key** page.
+## What You Need
 
-Your broker credentials never touch the CLI. The API key resolves the broker session on the server.
+- A running OpenAlgo server that is logged in to your broker. It can be on this computer or on another one.
+- An API key from that server. In OpenAlgo in the browser, open the profile menu and choose **API Key**.
+- Windows 10 or newer, macOS 12 or newer, or Linux, on a 64-bit Intel, AMD or ARM processor.
 
-Go is **not** required for the install scripts. They install a prebuilt single binary for macOS, Linux, or Windows on amd64 or arm64. Go 1.24 or newer is needed only for `go install` or to build from source.
+## Install
 
-## Install Script
+Follow the steps for your system. Copy each line as a whole.
 
-**macOS and Linux:**
+### Windows
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/marketcalls/openalgo-cli/main/install.sh | sh
-```
-
-**Windows (PowerShell):**
+1. Press the Windows key, type `terminal` and press Enter. This opens **Windows Terminal**, which is part of Windows 11. On Windows 10, install it for free from the Microsoft Store.
+2. Look at the line where you type. It begins with `PS`, which means PowerShell. If it does not, type `powershell` and press Enter.
+3. Copy this line, paste it with Ctrl+V or a right click, and press Enter:
 
 ```powershell
 irm https://raw.githubusercontent.com/marketcalls/openalgo-cli/main/install.ps1 | iex
 ```
 
-The install scripts verify the release checksum and accept two environment variables:
+4. Wait for `Installed openalgo` and the folder it was put into. This is `Programs\openalgo` in your local application data, so you need no administrator rights.
 
-| Variable | Purpose |
-|---|---|
-| `OPENALGO_CLI_VERSION` | Release tag to install, for example `v0.0.1`. Defaults to the latest release. |
-| `OPENALGO_INSTALL_DIR` | Install directory. Defaults to `/usr/local/bin`, or `~/.local/bin` when that is not writable, on macOS and Linux, and `%LOCALAPPDATA%\Programs\openalgo` on Windows. |
+You can go on in this window. Other terminal windows that were open before do not know the program yet: close them and open new ones.
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/marketcalls/openalgo-cli/main/install.sh \
-  | OPENALGO_CLI_VERSION=v0.0.1 OPENALGO_INSTALL_DIR="$HOME/.local/bin" sh
-```
+{% hint style="info" %}
+On Windows 10 the old PowerShell window can also install the CLI and run commands. For `openalgo tui` and `openalgo scalp` use Windows Terminal, because the old window can draw their frames and colors wrongly.
+{% endhint %}
 
-## Go
+### macOS
 
-With Go 1.24 or newer:
+1. Press Cmd+Space, type `terminal` and press Enter.
+2. Copy this line, paste it with Cmd+V, and press Enter:
 
 ```bash
-go install github.com/marketcalls/openalgo-cli/cmd/openalgo@latest
+curl -fsSL https://raw.githubusercontent.com/marketcalls/openalgo-cli/main/install.sh | sh
 ```
 
-Make sure `$(go env GOPATH)/bin` (usually `~/go/bin`) is on your `PATH`.
+3. Wait for `Installed openalgo` and the folder it was put into.
+4. If it also says that the folder `is not on your PATH yet`, copy the line that it prints below, paste it and press Enter. Then open a new terminal window. You do this only once.
 
-## From Source
+### Linux
+
+1. Open the terminal of your desktop. On many systems this is Ctrl+Alt+T.
+2. Copy the same line as for macOS, paste it with Ctrl+Shift+V, and press Enter:
 
 ```bash
-git clone https://github.com/marketcalls/openalgo-cli.git
-cd openalgo-cli
-make build            # binary at bin/openalgo
-make install          # or install into $GOPATH/bin
+curl -fsSL https://raw.githubusercontent.com/marketcalls/openalgo-cli/main/install.sh | sh
 ```
 
-Without `make`, build directly with `go build -o bin/openalgo ./cmd/openalgo`.
+3. Go on with steps 3 and 4 of [macOS](#macos).
 
-## Homebrew
+The script needs `tar`, and `curl` or `wget`. If you have only `wget`, use `wget -qO- https://raw.githubusercontent.com/marketcalls/openalgo-cli/main/install.sh | sh`.
 
-Coming soon. Once the tap is published the command will be `brew install marketcalls/tap/openalgo-cli`.
+## Log In
 
-## Verify
+Type this and press Enter:
+
+```bash
+openalgo profile login
+```
+
+It asks two things:
+
+1. **OpenAlgo host.** Press Enter when OpenAlgo runs on this computer at `http://127.0.0.1:5000`. Otherwise type the address, for example `https://algo.example.com`.
+2. **API key.** Paste the key and press Enter. The key is not shown while you paste it.
+
+The program tests the key with your server and then says `Logged in to default` with the address. You do this once. [Authentication and Profiles](authentication.md) has the details.
+
+## Check
 
 ```bash
 openalgo version
 openalgo doctor
 ```
 
-`openalgo doctor` checks the config directory, the active profile, where the API key comes from, server reachability, the broker session, and whether the server is in analyzer (sandbox) mode. Run it after [logging in](authentication.md).
+`version` prints the number of the version. `doctor` checks your settings, the server, the API key, the broker login and the mode, and says whether there is an update. A check that is fine starts with `[ok]`. If it starts with `[FAIL]`, that line, or the one below it, says what to do.
 
-<figure><img src="../.gitbook/assets/openalgo-cli-02-login-doctor.png" alt="openalgo profile login followed by openalgo doctor"><figcaption></figcaption></figure>
+<figure><img src="../.gitbook/assets/openalgo-cli-35-doctor.png" alt="openalgo version prints 0.1.0, and the first checks of openalgo doctor start with ok: settings, connection, broker login and mode"><figcaption></figcaption></figure>
 
-## Shell Completion
+If a check fails, see [Troubleshooting](troubleshooting.md). If all is well, open the [trading terminal](terminal.md#your-first-order):
 
 ```bash
-openalgo completion bash
-openalgo completion zsh
-openalgo completion fish
-openalgo completion powershell
+openalgo tui
 ```
 
-Save the generated script where your shell expects completions, then open a new shell. Enum flags such as `--exchange`, `--product`, `--pricetype`, and `--action` complete with their allowed values.
+The window needs at least 80 columns by 24 rows.
 
 ## Update
 
 ```bash
-openalgo update          # check for updates and prompt to install
-openalgo update --yes    # check and install without prompting
-openalgo update --check  # machine-readable JSON update check
+openalgo update
 ```
 
-`openalgo update` upgrades the CLI using the method it was installed with:
+It shows the new version and asks before it installs. Type `y` and press Enter. `openalgo update --yes` does not ask, and `openalgo update --check` only looks.
 
-| Install method | Upgrade command |
+Close `openalgo tui` and `openalgo scalp` first: an open window goes on with the old version. The stops of the scalper do not run while it is closed.
+
+If you come from a version before v0.1.0: it needs macOS 12 or newer, and `LIMIT` and `SL` orders without a price above 0 are now refused before they are sent. The [changelog](https://github.com/marketcalls/openalgo-cli/blob/main/CHANGELOG.md) names every change.
+
+If `openalgo update` in v0.0.1 or v0.0.2 stops with `GitHub API returned 403`, install again with the command from the top of this page. That replaces the old version and keeps your profiles.
+
+## Remove
+
+1. Close your open windows. If a position has a stop in `openalgo scalp`, first close the position or [leave a stop order at the broker](scalper-stops.md#when-you-quit). Without the program nothing watches it.
+2. Remove the [agent skill](#agent-skill). A skill that you edited stays:
+
+```bash
+openalgo skill uninstall
+```
+
+3. Delete the program:
+   - **Windows:** delete the folder `%LOCALAPPDATA%\Programs\openalgo`. Then open Settings, search for "Edit environment variables for your account", and remove this folder from `Path`.
+   - **macOS and Linux:** `command -v openalgo` prints where the program is. Delete that file.
+4. Your settings stay, with the **API key** and the saved stops. To delete them too:
+
+```powershell
+Remove-Item -Recurse $HOME\.config\openalgo
+```
+
+```bash
+rm -r ~/.config/openalgo
+```
+
+The first line is for Windows, the second for macOS and Linux. The API key itself stays valid until you make a new one in OpenAlgo. Nothing changes on the server: open orders, positions and strategies go on.
+
+## Agent Skill
+
+The installer also writes a small text file, the [agent skill](ai-agents.md#the-agent-skill), for the coding agents it finds on your computer. If you do not use coding agents, there is nothing to do. To install without it:
+
+```powershell
+$env:OPENALGO_NO_SKILL = "1"; irm https://raw.githubusercontent.com/marketcalls/openalgo-cli/main/install.ps1 | iex
+```
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/marketcalls/openalgo-cli/main/install.sh | OPENALGO_NO_SKILL=1 sh
+```
+
+## Installer Settings
+
+Set these variables in the same way:
+
+| Variable | Purpose |
 |---|---|
-| Install script (`install.sh` or `install.ps1`) | Re-runs the install script with `OPENALGO_INSTALL_DIR` set to the current binary's directory |
-| Go | `go install github.com/marketcalls/openalgo-cli/cmd/openalgo@latest` |
-| Homebrew | `brew upgrade marketcalls/tap/openalgo-cli` |
+| `OPENALGO_CLI_VERSION` | Version to install, for example `v0.1.0`. Default: the latest |
+| `OPENALGO_INSTALL_DIR` | Folder to install to. Default: `%LOCALAPPDATA%\Programs\openalgo` on Windows; `/usr/local/bin` on macOS and Linux, or `~/.local/bin` when that is not writable |
+| `OPENALGO_NO_SKILL` | `1` leaves out the agent skill |
 
-## Troubleshooting
+### macOS 11
 
-| Symptom | Fix |
-|---|---|
-| `command not found: openalgo` | Add the install directory to `PATH`. For `go install`, that is `$(go env GOPATH)/bin`. |
-| Connection refused | The OpenAlgo server is not running, or the host is wrong. Run `openalgo doctor`. |
-| Exit code `2` on every command | The API key is missing, invalid, or belongs to another server. Regenerate it on the API Key page and run `openalgo profile login` again. |
-| 5xx errors on data or order commands | The broker session on the server has usually expired. Log in to the broker again from the OpenAlgo dashboard. |
+v0.0.3 is the last version for macOS 11. It has the commands, but not `openalgo tui` and `openalgo scalp`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/marketcalls/openalgo-cli/main/install.sh | OPENALGO_CLI_VERSION=v0.0.3 sh
+```
+
+## The Programs Are Not Signed
+
+The programs carry no signature of a publisher that Windows or macOS knows. The install scripts compare each download with the checksum of the release and stop when it does not match. Use them, or `openalgo update`, rather than a download with your browser.
+
+If you do download a file from the [releases page](https://github.com/marketcalls/openalgo-cli/releases), compare it with `checksums.txt` there. Your system can then refuse to open the program: see [macOS refuses to open the program](troubleshooting.md#macos-refuses-to-open-the-program).
+
+## Go and Source
+
+For developers. Only these ways need Go, version 1.26 or newer:
+
+```bash
+go install github.com/marketcalls/openalgo-cli/cmd/openalgo@latest
+```
+
+```bash
+git clone https://github.com/marketcalls/openalgo-cli.git
+cd openalgo-cli
+make build            # program at bin/openalgo
+```
+
+`go install` puts the program into `$(go env GOPATH)/bin`, usually `~/go/bin`. That folder must be on your `PATH`. It does not write the agent skill: run `openalgo skill install` if you want it. A Homebrew formula is not published yet.
+
+## Shell Completion
+
+With completion, the Tab key completes commands, flags and values such as `NSE` or `LIMIT`. `openalgo completion` prints the script for your shell, and its help says where to save it:
+
+```bash
+openalgo completion zsh --help
+openalgo completion bash --help
+openalgo completion fish --help
+openalgo completion powershell --help
+```
