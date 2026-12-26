@@ -99,7 +99,7 @@ These libraries and tools extend OpenAlgo support to popular trading platforms, 
 
 Two of these need a word of explanation:
 
-* **OpenAlgo Assist.** A free helper for ChatGPT, Claude, Cursor, Codex and other AI apps. It interviews you about a trading idea, builds a strategy test, indicator, scanner or alert with you, and explains it in simple words. It needs no login and never trades. See [OpenAlgo Assist](mcp/openalgo-assist.md).
+* **OpenAlgo Assist.** A free helper for ChatGPT, Claude, Cursor, Codex and other AI apps. It interviews you about a trading idea, builds a strategy test, indicator, scanner or alert with you, and explains it in simple words. It needs no login and never trades. See [OpenAlgo Assist](openalgo-assist.md).
 * **OpenAlgo Wireframe.** The design for OpenAlgo v3, the coming redesign of the web interface: every screen drawn for desktop, tablet and phone, with the design guide behind it. It is work in progress and not a program you can install. Nothing in OpenAlgo itself has changed yet.
 
 Two features also ship inside OpenAlgo Web itself:
@@ -143,7 +143,7 @@ Each SDK and integration has dedicated documentation that includes installation 
 * Amibroker Plugin: [https://docs.openalgo.in/trading-platform/amibroker/amibroker-plugin](https://docs.openalgo.in/trading-platform/amibroker/amibroker-plugin)
 * Chrome Extension: [https://docs.openalgo.in/trading-platform/chrome-extension](https://docs.openalgo.in/trading-platform/chrome-extension)
 * MCP / AI Agents: [https://docs.openalgo.in/mcp](https://docs.openalgo.in/mcp)
-* OpenAlgo Assist: [https://docs.openalgo.in/mcp/openalgo-assist](https://docs.openalgo.in/mcp/openalgo-assist)
+* OpenAlgo Assist: [https://docs.openalgo.in/openalgo-assist](https://docs.openalgo.in/openalgo-assist)
 * OpenAlgo CLI: [https://docs.openalgo.in/cli](https://docs.openalgo.in/cli)
 * Skills: [https://docs.openalgo.in/skills](https://docs.openalgo.in/skills)
 

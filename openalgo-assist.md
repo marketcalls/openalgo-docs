@@ -8,13 +8,13 @@ OpenAlgo Assist is a free helper that you add to an AI app you already use, such
 
 It also answers questions about OpenAlgo itself: installation, brokers, symbols, order types, the API, the SDKs, Flow, OpenScript, the Agent and the command line.
 
-<figure><img src="../.gitbook/assets/openalgo-assist.png" alt="OpenAlgo Assist: tell it your idea, build and test it. No login, never trades, India and crypto."><figcaption></figcaption></figure>
+<figure><img src=".gitbook/assets/openalgo-assist.png" alt="OpenAlgo Assist: tell it your idea, build and test it. No login, never trades, India and crypto."><figcaption></figcaption></figure>
 
 ## OpenAlgo Assist or the MCP Server of Your OpenAlgo
 
 Both connect to an AI app through the Model Context Protocol, and they do different jobs. You can use both together.
 
-| | OpenAlgo Assist | [MCP server of your OpenAlgo](README.md) |
+| | OpenAlgo Assist | [MCP server of your OpenAlgo](mcp/README.md) |
 | --- | --- | --- |
 | What it is for | Learning, planning, building and testing ideas | Asking about your account and trading by chat |
 | Where it runs | On our server, the same for everyone | In your own OpenAlgo |
@@ -40,7 +40,7 @@ Use the name `openalgo-assist`. Many people have the MCP server of their own Ope
 | **Antigravity CLI** | `agy mcp add --type http openalgo-assist https://mcp.openalgo.in/mcp` |
 | **ChatGPT, Claude on the web and desktop, Perplexity** | Add a custom connector in the settings, paste the address, and choose no login |
 | **Cursor, VS Code, Windsurf, Zed** | One button, or a few lines in the settings file |
-| **OpenAlgo's own [Agent](../new-features/agent/connectors.md)** | **Agent settings**, **Connectors**, **Add connector**, paste the address, choose **No sign-in** |
+| **OpenAlgo's own [Agent](new-features/agent/connectors.md)** | **Agent settings**, **Connectors**, **Add connector**, paste the address, choose **No sign-in** |
 
 The steps for each app, with buttons and text to copy, are on [openalgo.in/assist](https://openalgo.in/assist). Some apps allow connectors of your own only in certain plans.
 
@@ -66,9 +66,11 @@ It asks one question at a time. When you do not know an answer, say "you choose"
 More things to ask:
 
 * I am new to OpenAlgo. How do I install it, and what can I build first?
-* Write a Supertrend backtest for SBIN with costs, and show me how to judge the result.
+* Build a NIFTY options strategy: when Supertrend and VWAP on the 5 minute future start to agree, buy the at-the-money call or put. Size it by risk and count all costs.
+* Now optimize it, walk it forward and run a Monte Carlo test.
 * Write a Donchian breakout backtest for Bitcoin with fees, and test it on data it has not seen.
-* Build a Flow that sends me a Telegram message when RELIANCE crosses above 1500.
+* Build a Flow that sends me a Telegram message when the NIFTY at-the-money straddle falls below 1 percent of NIFTY. No orders.
+* Write an OpenScript indicator with Supertrend and VWAP bands, and check that it compiles.
 * Convert this Pine Script indicator to OpenScript and check that it compiles.
 * Explain the difference between MIS, CNC and NRML with an example.
 * Here is my backtest result. Explain it. Can I trust it?
@@ -96,4 +98,4 @@ Our server receives the question that your AI app sends to it, answers it and do
 | The AI answers without using it | Begin your question with "Use OpenAlgo Assist" |
 | "Too many requests" | Wait a minute and ask again |
 
-For help from other traders, see [Community Support](../community-support.md).
+For help from other traders, see [Community Support](community-support.md).

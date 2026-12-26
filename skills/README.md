@@ -39,7 +39,7 @@ Both let an AI agent work with OpenAlgo, and they solve different halves of the 
 | Needs OpenAlgo running | Only when the generated code runs | Yes, for every call |
 | Good for | Building and backtesting strategies, dashboards, and scanners | Asking about positions, quotes, and Greeks, and placing orders conversationally |
 
-If you do not want to install anything, [OpenAlgo Assist](../mcp/openalgo-assist.md) brings much of the same knowledge to ChatGPT, Claude and other AI apps through one web address. It never trades.
+If you do not want to install anything, [OpenAlgo Assist](../openalgo-assist.md) brings much of the same knowledge to ChatGPT, Claude and other AI apps through one web address. It never trades.
 
 They compose. A common setup is Skills installed for writing strategy code and MCP connected for inspecting the account while you write it.
 

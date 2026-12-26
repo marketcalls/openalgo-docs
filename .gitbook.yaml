@@ -1,0 +1,9 @@
+root: ./
+
+structure:
+  readme: README.md
+  summary: SUMMARY.md
+
+redirects:
+  openalgo-gpt: openalgo-assist.md
+  mcp/openalgo-assist: openalgo-assist.md
