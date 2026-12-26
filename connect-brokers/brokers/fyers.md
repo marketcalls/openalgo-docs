@@ -55,6 +55,10 @@ Until you choose a plan, requests are paced for Standard. Pacing a Prime account
 
 Symbols already streaming are never dropped to make room, a change of plan included. Fyers has no unsubscribe message on this feed, so a symbol you unsubscribe keeps counting until the feed reconnects, and the refusal says how many are held that way. The streaming limits live in `broker/fyers/fyers_ws_limits.toml`; restart OpenAlgo after editing it. A missing or invalid file stops the Fyers feed with an error that names the file.
 
+**50-level market depth.** Fyers streams 50 levels for NSE and NFO symbols: **1 symbol on Standard**, and on Prime 5 per connection, **15 in all**. A symbol past the limit gets 5 levels. Ask for it with `:50` after the symbol, such as `TCS:50`, or open `/websocket/test/50` on your OpenAlgo server. See [Depth levels](../../api-documentation/v1/websockets.md#depth-levels-5-20-30-50-and-200).
+
+**Long daily history of futures.** Fyers sends open interest only with candles from about January 2024. After 2.0.4.4, a daily chart that goes back further loads in full, with an open interest of zero on the older candles. Before that, such a request failed and the chart stayed empty.
+
 ### Save the Keys in OpenAlgo
 
 1. Open **Broker Configuration** (`/broker/config`) from the Select Broker page or from **Profile > Broker**.

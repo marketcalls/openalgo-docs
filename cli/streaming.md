@@ -30,7 +30,7 @@ Market data streams take symbols in one of two forms:
 | `--symbols` | Comma-separated `EXCHANGE:SYMBOL` list | `--symbols NSE:RELIANCE,NSE:SBIN,NSE_INDEX:NIFTY` |
 | `--symbol` with `--exchange` | A single symbol | `--symbol RELIANCE --exchange NSE` |
 
-`--exchange` also applies to bare symbols in `--symbols`. `stream depth` accepts `--depth` for the number of order book levels (`5`, `20`, `30`, or `50`, broker dependent; default `5`).
+`--exchange` also applies to bare symbols in `--symbols`. `stream depth` accepts `--depth` for the number of order book levels (`5`, `20`, `30`, `50`, or `200`, broker dependent; default `5`). On Fyers, ask for 50 levels in the symbol as well: `--symbols NSE:SBIN:50 --depth 50`. See [Depth levels](../api-documentation/v1/websockets.md#depth-levels-5-20-30-50-and-200).
 
 `--csv` does not work with streams, and `OPENALGO_OUTPUT=csv` does not change them. Use `--jq` to choose fields.
 

@@ -52,6 +52,12 @@ Integrating OpenAlgo with Upstox'sAPI opens up possibilities for automated tradi
 
 The screenshot is from a local installation with no keys saved yet. Your Redirect URL follows the address of your own OpenAlgo server.
 
+### 30-Level Market Depth
+
+With an **Upstox Plus** account, OpenAlgo streams 30 levels of market depth for NSE and NFO symbols, up to 50 symbols per connection. This came after 2.0.4.4. To see it, open `/websocket/test/30` on your OpenAlgo server.
+
+Upstox sends 5 levels on BSE, BFO, MCX and CDS, and any symbol past the 50th also gets 5. An account without Plus is meant to fall back to 5 levels; that has not been checked on a real account. For the request format, see [Depth levels](../../api-documentation/v1/websockets.md#depth-levels-5-20-30-50-and-200).
+
 ### Supported Exchanges
 
 OpenAlgo reads this plugin's exchange list from `broker/upstox/plugin.json` and serves it to the app, so symbol search, the Strategy Builder and the tools pages only offer what the plugin actually handles.

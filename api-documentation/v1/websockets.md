@@ -92,6 +92,39 @@ A single `symbol` and `exchange` pair can be sent instead of `symbols`. The ackn
 }
 ```
 
+### Depth levels: 5, 20, 30, 50 and 200
+
+Five levels are the default. More levels need a broker, and often a plan, that streams them. The 30 and 200-level feeds came after 2.0.4.4.
+
+| Levels | Broker and plan | Exchanges | Symbols at once | How to ask |
+|---|---|---|---|---|
+| 5 | Every broker that streams depth | As the broker allows | The broker's streaming limit | The default |
+| 20 | Dhan, Data APIs plan | NSE, NFO | 50 | `"depth": 20`, or `TCS:20` |
+| 30 | Upstox, Upstox Plus account | NSE, NFO | 50 per connection | `"depth": 30` |
+| 50 | Fyers | NSE, NFO | Standard: 1. Prime: 5 per connection, 15 in all | `TCS:50` |
+| 200 | Dhan, Data APIs Pro plan | NSE, NFO | 3 | `"depth": 200`, or `TCS:200` |
+
+A 200-level request on Dhan:
+
+```json
+{
+  "action": "subscribe",
+  "mode": "Depth",
+  "depth": 200,
+  "symbols": [
+    {"exchange": "NSE", "symbol": "TCS:200"}
+  ]
+}
+```
+
+* **When the level is not available**, these three brokers usually send fewer levels, not an error. Dhan sends 20 in place of 200 when three symbols already have it, the plan does not include it, or nothing arrives for 30 seconds. It sends 5 in place of 20 when nothing arrives for 30 seconds, but refuses a 51st 20-level symbol with an error. Upstox sends 5 past the 50th symbol, and is meant to do the same on an account without Plus, which has not been checked on a real account. Fyers sends 5 past the plan's limit. On other exchanges all three send 5. Another broker may refuse a level it does not have, with an error for that symbol.
+* **Check what you got.** `depth` in the subscribe reply is the level granted at that moment. A later fallback on Dhan or Upstox sends no new reply, so count the levels in `depth.buy` and `depth.sell`.
+* **On Fyers, use the `:50` suffix.** `"depth": 50` on a plain symbol streams 5 levels, although the reply repeats 50.
+* **A suffixed symbol is a subscription of its own.** Ticks arrive under `TCS:200`, and you unsubscribe with `TCS:200`. Upstox takes no suffix.
+* **Last price.** Dhan's 20 and 200-level ticks carry no `ltp`. Subscribe the plain symbol in LTP or Quote mode beside them. Upstox 30-level and Fyers 50-level ticks can carry it.
+
+To see a feed in the browser, open `/websocket/test/20`, `/30`, `/50` or `/200` on your OpenAlgo server.
+
 ## Market-Data Messages
 
 Ticks use a common wrapper. The nested `data` object is the normalized available broker payload. The outbound numeric `mode` is the client's subscribed mode, and higher-mode publications can be delivered to lower-mode subscribers.
@@ -120,7 +153,7 @@ Ticks use a common wrapper. The nested `data` object is the normalized available
 | Quote | 2 | LTP and quote fields the broker supplies |
 | Depth | 3 | Available quote fields and order-book levels |
 
-Depth availability and the number of levels depend on the active broker. Higher-mode broker ticks can satisfy subscribers to lower modes.
+Depth availability and the number of levels depend on the active broker; see [Depth levels](#depth-levels-5-20-30-50-and-200). Higher-mode broker ticks can satisfy subscribers to lower modes.
 
 ### Field availability
 
