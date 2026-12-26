@@ -6,7 +6,7 @@ description: A quant for your AI app that interviews you, builds with you and ex
 
 OpenAlgo Assist is a free helper that you add to an AI app you already use, such as ChatGPT, Claude, Cursor or Codex. Tell it a trading idea in your own words. It asks a few short questions, sums up the plan, builds the strategy test, indicator, scanner or alert with OpenAlgo, and explains it in simple words. It knows Indian markets and crypto.
 
-It also answers questions about OpenAlgo itself: installation, brokers, symbols, order types, the API, the SDKs, Flow, OpenScript, the Agent and the command line.
+It also answers questions about OpenAlgo itself: installation, brokers, symbols, order types, the [REST and WebSocket API](api-documentation/v1/README.md), the SDKs, Flow, OpenScript, the Agent and the command line.
 
 <figure><img src=".gitbook/assets/openalgo-assist.png" alt="OpenAlgo Assist: tell it your idea, build and test it. No login, never trades, India and crypto."><figcaption></figcaption></figure>
 
@@ -73,6 +73,9 @@ More things to ask:
 * Write an OpenScript indicator with Supertrend and VWAP bands, and check that it compiles.
 * Convert this Pine Script indicator to OpenScript and check that it compiles.
 * Explain the difference between MIS, CNC and NRML with an example.
+* Show me the API request for the NIFTY option chain and what comes back. I use Postman, no SDK.
+* Which fields does the place order API take, and which ones are required?
+* My API request returns "Invalid openalgo apikey", but the key is right. Why?
 * Here is my backtest result. Explain it. Can I trust it?
 
 ## What It Does Not Do
