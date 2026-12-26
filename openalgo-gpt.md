@@ -6,6 +6,10 @@ OpenAlgo GPT is an AI assistant built to help traders, investors, algo trading l
 
 It is designed for both non-coders and coders. If you are a trader with a strategy idea, you can explain it in simple words. If you are a developer, you can use it to generate cleaner OpenAlgo code, improve existing scripts, debug issues, and speed up strategy development.
 
+{% hint style="info" %}
+Do you use Claude, Cursor, Codex or another AI app, or do you want a helper that interviews you, checks its code and works from the current documentation? See [OpenAlgo Assist](mcp/openalgo-assist.md).
+{% endhint %}
+
 You can access OpenAlgo GPT here:
 
 [https://chatgpt.com/g/g-WK6vMYtbS-openalgo/](https://chatgpt.com/g/g-WK6vMYtbS-openalgo/)

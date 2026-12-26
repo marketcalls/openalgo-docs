@@ -251,6 +251,7 @@
 * [MCP](mcp/README.md)
   * [Remote MCP](mcp/remote-mcp.md)
   * [Tool References](mcp/tool-references.md)
+  * [OpenAlgo Assist](mcp/openalgo-assist.md)
 * [OpenAlgo CLI](cli/README.md)
   * [Installation](cli/installation.md)
   * [Authentication and Profiles](cli/authentication.md)

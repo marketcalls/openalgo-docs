@@ -159,4 +159,5 @@ Some connectors ship their own view with a tool, such as Excalidraw's diagram ca
 * [Bots](bots.md) for limiting a bot to some connectors.
 * [Connector Views (MCP Apps)](connector-views.md) for a connector's own view in the chat.
 * [Connector Guide for MCP Vendors](connector-guide-for-vendors.md) for providers who want their MCP server listed in OpenAlgo.
+* [OpenAlgo Assist](../../mcp/openalgo-assist.md), a connector for learning OpenAlgo and for planning, building and testing ideas. Add `https://mcp.openalgo.in/mcp` with **No sign-in**.
 * [MCP](../../mcp/README.md) for the opposite direction: OpenAlgo as an MCP server that an outside AI app calls.

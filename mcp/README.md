@@ -13,6 +13,10 @@ OpenAlgo exposes trading, account, market-data, calendar, and research functions
 
 Enabling Remote MCP does not change the local stdio setup.
 
+{% hint style="info" %}
+This server works with your own account and can place orders if you allow it. If you want help to learn OpenAlgo, or to plan, build and test an idea, add [OpenAlgo Assist](openalgo-assist.md) instead. It needs no login and never trades. You can use both.
+{% endhint %}
+
 ## Prerequisites
 
 1. Run OpenAlgo and complete broker authentication.

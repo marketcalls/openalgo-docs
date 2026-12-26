@@ -77,6 +77,7 @@ These libraries and tools extend OpenAlgo support to popular trading platforms, 
 | **AI Agents**          | [https://github.com/marketcalls/TradingAgent](https://github.com/marketcalls/TradingAgent)           |
 | **AlgoMirror**         | [https://github.com/marketcalls/algomirror](https://github.com/marketcalls/algomirror)               |
 | **MCP**                | [https://openalgo.in/mcp](https://openalgo.in/mcp)                                                   |
+| **OpenAlgo Assist**    | [https://github.com/marketcalls/openalgo-assist](https://github.com/marketcalls/openalgo-assist)     |
 | **OpenAlgo CLI**       | [https://github.com/marketcalls/openalgo-cli](https://github.com/marketcalls/openalgo-cli)           |
 | **Indicator Skills**   | [https://openalgo.in/skills](https://openalgo.in/skills)                                             |
 | **Backtesting Skills** | [https://openalgo.in/skills](https://openalgo.in/skills)                                             |
@@ -94,6 +95,12 @@ These libraries and tools extend OpenAlgo support to popular trading platforms, 
 | **OpenScript**         | [https://github.com/marketcalls/openscript](https://github.com/marketcalls/openscript)               |
 | **OpenGreeks**         | [https://github.com/marketcalls/opengreeks](https://github.com/marketcalls/opengreeks)               |
 | **OpenBull**           | [https://github.com/marketcalls/openbull](https://github.com/marketcalls/openbull)                   |
+| **OpenAlgo Wireframe** | [https://github.com/marketcalls/openalgo-wireframe](https://github.com/marketcalls/openalgo-wireframe) |
+
+Two of these need a word of explanation:
+
+* **OpenAlgo Assist.** A free helper for ChatGPT, Claude, Cursor, Codex and other AI apps. It interviews you about a trading idea, builds a strategy test, indicator, scanner or alert with you, and explains it in simple words. It needs no login and never trades. See [OpenAlgo Assist](mcp/openalgo-assist.md).
+* **OpenAlgo Wireframe.** The design for OpenAlgo v3, the coming redesign of the web interface: every screen drawn for desktop, tablet and phone, with the design guide behind it. It is work in progress and not a program you can install. Nothing in OpenAlgo itself has changed yet.
 
 Two features also ship inside OpenAlgo Web itself:
 
@@ -136,6 +143,7 @@ Each SDK and integration has dedicated documentation that includes installation 
 * Amibroker Plugin: [https://docs.openalgo.in/trading-platform/amibroker/amibroker-plugin](https://docs.openalgo.in/trading-platform/amibroker/amibroker-plugin)
 * Chrome Extension: [https://docs.openalgo.in/trading-platform/chrome-extension](https://docs.openalgo.in/trading-platform/chrome-extension)
 * MCP / AI Agents: [https://docs.openalgo.in/mcp](https://docs.openalgo.in/mcp)
+* OpenAlgo Assist: [https://docs.openalgo.in/mcp/openalgo-assist](https://docs.openalgo.in/mcp/openalgo-assist)
 * OpenAlgo CLI: [https://docs.openalgo.in/cli](https://docs.openalgo.in/cli)
 * Skills: [https://docs.openalgo.in/skills](https://docs.openalgo.in/skills)
 

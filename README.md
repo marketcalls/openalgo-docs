@@ -36,6 +36,7 @@ OpenAlgo is more than the application you install:
 
 * **SDKs and integrations** in eight languages and for the tools traders already use, collected in the [Mini FOSS Universe](mini-foss-universe.md).
 * **AI tools**: connect Claude, ChatGPT, Cursor and other assistants to your account through the [MCP server](mcp/README.md), or give them ready-made trading [Skills](skills/README.md) for charting, scanning and backtesting.
+* **A quant to talk to**: [OpenAlgo Assist](mcp/openalgo-assist.md) works inside the AI app you already use. It interviews you about a trading idea, builds it with you and explains it in simple words. It is free, needs no login and never trades.
 * **Free learning**: market and trading courses on [openalgo.in/learn](https://openalgo.in/learn), from fundamentals to options, Python and quant.
 * **An open community**: everything is AGPL-3.0 licensed, developed in public, and shaped by the traders who use it. See [Community Support](community-support.md).
 
