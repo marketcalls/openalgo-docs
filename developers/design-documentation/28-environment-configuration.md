@@ -220,7 +220,7 @@ LOGIN_RATE_LIMIT_HOUR = '25 per hour'
 RESET_RATE_LIMIT = '15 per hour'
 
 # API rate limits
-API_RATE_LIMIT = '50 per second'
+API_RATE_LIMIT = '100 per second'
 ORDER_RATE_LIMIT = '10 per second'
 SMART_ORDER_RATE_LIMIT = '10 per second'
 

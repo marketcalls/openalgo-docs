@@ -99,6 +99,7 @@ curl -X POST http://127.0.0.1:5000/api/v1/closeposition \
 - Use with caution - there is no confirmation prompt
 - The operation affects **all positions** across all exchanges
 - For selective closing, use individual orders instead
+- **Semi-Auto mode** blocks this endpoint in live mode. The answer is HTTP 403, `Close position operation is not allowed in Semi-Auto mode. Please switch to Auto mode to close positions.`, and nothing is queued in the Action Center. Switch to Auto mode, or close the positions in OpenAlgo in the browser. Analyzer mode is not affected
 - **Rate limit**: `API_RATE_LIMIT`, not `ORDER_RATE_LIMIT`
 
 ## Use Cases

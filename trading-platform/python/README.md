@@ -2013,23 +2013,21 @@ print(response)
     {'closed_exchanges': ['NSE', 'BSE', 'NFO', 'BFO', 'CDS', 'BCD', 'MCX'
       ], 'date': '2026-01-26', 'description': 'Republic Day', 'holiday_type': 'TRADING_HOLIDAY', 'open_exchanges': []
     },
-    {'closed_exchanges': [], 'date': '2026-02-19', 'description': 'Chhatrapati Shivaji Maharaj Jayanti', 'holiday_type': 'SETTLEMENT_HOLIDAY', 'open_exchanges': []
-    },
     {'closed_exchanges': ['NSE', 'BSE', 'NFO', 'BFO', 'CDS', 'BCD'
-      ], 'date': '2026-03-10', 'description': 'Holi', 'holiday_type': 'TRADING_HOLIDAY', 'open_exchanges': [
-        {'end_time': 1741677900000, 'exchange': 'MCX', 'start_time': 1741624200000
+      ], 'date': '2026-03-03', 'description': 'Holi', 'holiday_type': 'TRADING_HOLIDAY', 'open_exchanges': [
+        {'end_time': 1772562300000, 'exchange': 'MCX', 'start_time': 1772537400000
         }
       ]
     },
     {'closed_exchanges': ['NSE', 'BSE', 'NFO', 'BFO', 'CDS', 'BCD'
-      ], 'date': '2026-03-20', 'description': 'Id-Ul-Fitr (Ramadan)', 'holiday_type': 'TRADING_HOLIDAY', 'open_exchanges': [
-        {'end_time': 1742541900000, 'exchange': 'MCX', 'start_time': 1742488200000
+      ], 'date': '2026-03-26', 'description': 'Shri Ram Navami', 'holiday_type': 'TRADING_HOLIDAY', 'open_exchanges': [
+        {'end_time': 1774549500000, 'exchange': 'MCX', 'start_time': 1774524600000
         }
       ]
     },
     {'closed_exchanges': ['NSE', 'BSE', 'NFO', 'BFO', 'CDS', 'BCD'
-      ], 'date': '2026-03-25', 'description': 'Holi (Dhuleti)', 'holiday_type': 'TRADING_HOLIDAY', 'open_exchanges': [
-        {'end_time': 1742973900000, 'exchange': 'MCX', 'start_time': 1742920200000
+      ], 'date': '2026-03-31', 'description': 'Shri Mahavir Jayanti', 'holiday_type': 'TRADING_HOLIDAY', 'open_exchanges': [
+        {'end_time': 1774981500000, 'exchange': 'MCX', 'start_time': 1774956600000
         }
       ]
     }
@@ -2050,15 +2048,19 @@ print(response)
     },
     {'end_time': 1766138400000, 'exchange': 'BSE', 'start_time': 1766115900000
     },
-    {'end_time': 1766138400000, 'exchange': 'NFO', 'start_time': 1766115900000
+    {'end_time': 1766139300000, 'exchange': 'NFO', 'start_time': 1766115900000
     },
-    {'end_time': 1766138400000, 'exchange': 'BFO', 'start_time': 1766115900000
+    {'end_time': 1766139300000, 'exchange': 'BFO', 'start_time': 1766115900000
     },
     {'end_time': 1766168700000, 'exchange': 'MCX', 'start_time': 1766115000000
     },
     {'end_time': 1766143800000, 'exchange': 'BCD', 'start_time': 1766115000000
     },
     {'end_time': 1766143800000, 'exchange': 'CDS', 'start_time': 1766115000000
+    },
+    {'end_time': 1766168700000, 'exchange': 'NCO', 'start_time': 1766115000000
+    },
+    {'end_time': 1766168999000, 'exchange': 'CRYPTO', 'start_time': 1766082600000
     }
   ], 'status': 'success'
 }

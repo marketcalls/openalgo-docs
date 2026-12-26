@@ -15,7 +15,7 @@ These limits help prevent brute-force login attempts and secure user accounts.
 
 ## API Rate Limits
 
-OpenAlgo implements differentiated rate limiting for various types of operations:
+OpenAlgo implements differentiated rate limiting for various types of operations. On `/api/v1` every endpoint has its own counter, also when several endpoints have the same limit: ten calls to `/api/v1/placeorder` do not use up the allowance of `/api/v1/modifyorder` or `/api/v1/cancelorder`. The counter is kept per caller IP as OpenAlgo sees it. On a server installed behind nginx or another reverse proxy every caller has the same address, so all your machines and scripts share one allowance per endpoint.
 
 ### Order Management APIs
 
@@ -47,7 +47,7 @@ OpenAlgo implements differentiated rate limiting for various types of operations
 
 | Scope | Limit | Description |
 |-------|-------|-------------|
-| Per Second | 50 per second | All other API endpoints including market data |
+| Per Second | 100 per second | All other API endpoints including market data |
 
 **Applies to most other API endpoints including:**
 - Market data APIs (quotes, multiquotes, depth, history, ticker, intervals)
@@ -75,7 +75,9 @@ Several resources do not use `API_RATE_LIMIT`. Each reads its own environment va
 
 `/api/v1/multioptiongreeks` uses `API_RATE_LIMIT`, not `GREEKS_RATE_LIMIT`. `/api/v1/portfolio/benchmarks` also uses `API_RATE_LIMIT`.
 
-Note that the in-code fallback for `API_RATE_LIMIT` itself is `10 per second`, lower than the `50 per second` that `.sample.env` ships. If `API_RATE_LIMIT` is absent from your `.env`, the effective limit is 10 per second, not 50.
+The `100 per second` comes from `.sample.env` and applies to installations made from 28 August 2026 on. An older installation keeps the `50 per second` that is already in its `.env`, and a container that generates its own `.env` also starts with `50 per second`. `SMART_ORDER_RATE_LIMIT` was `2 per second` until 6 April 2026; an installation from before that date keeps it until you change the line in `.env`.
+
+Keep these lines in your `.env`: OpenAlgo does not start when `API_RATE_LIMIT`, `ORDER_RATE_LIMIT`, `SMART_ORDER_RATE_LIMIT`, `WEBHOOK_RATE_LIMIT` or `STRATEGY_RATE_LIMIT` is missing or malformed.
 
 ### Webhook APIs
 
@@ -135,7 +137,7 @@ LOGIN_RATE_LIMIT_HOUR="25 per hour"
 RESET_RATE_LIMIT="15 per hour"
 
 # API rate limits
-API_RATE_LIMIT="50 per second"
+API_RATE_LIMIT="100 per second"
 ORDER_RATE_LIMIT="10 per second"
 SMART_ORDER_RATE_LIMIT="10 per second"
 WEBHOOK_RATE_LIMIT="100 per minute"
@@ -159,17 +161,19 @@ If a client exceeds any configured rate limit:
 
 Clients should not require a `Retry-After` header because header emission is not explicitly enabled in `limiter.py`.
 
-A `429` can also originate at the broker or from a gthread broker queue/guard refusal before sending. The application limiter response below includes a fixed `retry_after: 60` hint; it is not a calculation of every route's remaining window. Bodies and retry conditions differ. See [order outcomes](README.md#order-outcomes-and-retries).
+A `429` can also originate at the broker or from a gthread broker queue/guard refusal before sending. Bodies and retry conditions differ, so check the status code first and not the body. See [order outcomes](README.md#order-outcomes-and-retries).
 
 ## Error Response
 
+On `/api/v1` the body of the limiter's `429` holds only the limit that was reached:
+
 ```json
 {
-  "status": "error",
-  "message": "Rate limit exceeded. Please slow down your requests.",
-  "retry_after": 60
+  "message": "100 per 1 second"
 }
 ```
+
+It has no `status` and no `retry_after` field, and there is no `Retry-After` header. Wait until the window of that limit has room again: about one second for a limit per second, up to a minute for a limit per minute.
 
 ## Security Impact
 
@@ -206,7 +210,7 @@ Rate limit counters are stored in memory (`memory://`), which means:
 
 ### Key Function
 
-Rate limits are applied per IP address using `get_remote_address` as the key function. Each unique IP address has its own rate limit counter. The device sign-in and chart sync endpoints above are the exception: they use their own keys.
+Rate limits are applied per IP address using `get_remote_address` as the key function. Each IP address that OpenAlgo sees has its own rate limit counter; behind a reverse proxy that is one address for all callers. The device sign-in and chart sync endpoints above are the exception: they use their own keys.
 
 ## Recommendations
 

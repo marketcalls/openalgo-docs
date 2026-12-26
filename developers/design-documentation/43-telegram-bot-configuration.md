@@ -7,7 +7,7 @@
 | `blueprints/telegram.py` | Session-authenticated React UI APIs for config, lifecycle, users, analytics, explicit sends. Blueprint `telegram_bp`, `url_prefix="/telegram"` |
 | `restx_api/telegram_bot.py` | API-key REST management and direct notification resources |
 | `services/telegram_bot_service.py` | Bot initialization, polling, commands, lifecycle |
-| `services/telegram_alert_service.py` | Synchronous HTTP delivery, async executor, retry queue, formatting |
+| `services/telegram_alert_service.py` | Synchronous HTTP delivery, async executor, record of failed messages (not sent again), formatting |
 | `database/telegram_db.py` | Encrypted config, linked users, preferences, notifications/stats. Models `TelegramUser` (`telegram_users`), `BotConfig` (`bot_config`), `CommandLog` (`command_logs`), `NotificationQueue` (`notification_queue`), `UserPreference` (`user_preferences`) |
 | `subscribers/telegram_subscriber.py` | EventBus-to-alert mapping |
 
@@ -17,7 +17,7 @@ The React pages live under `frontend/src/pages/telegram/` and use `frontend/src/
 
 The bot configuration persists an encrypted token, polling/webhook settings, and `is_active`. Start initializes the bot and starts polling when configured. Stop updates the persisted active state and stops the service.
 
-`is_active` is the source of truth for automatic-alert gating. Order-event alerts and Flow Telegram nodes skip delivery when the bot is stopped. Explicit UI test/send/broadcast actions and `/api/v1/telegram/notify` intentionally bypass this gate because they are direct human/API requests.
+`is_active` is the source of truth for automatic-alert gating. Order-event alerts and Flow Telegram nodes skip delivery when the bot is stopped. Explicit UI test, send and broadcast actions intentionally bypass this gate because a person starts them. `/api/v1/telegram/notify` follows the gate: while the bot is stopped it answers HTTP 409 and sends nothing.
 
 ## EventBus Alerts
 
@@ -51,7 +51,7 @@ On the session-authenticated blueprint, `TELEGRAM_MESSAGE_RATE_LIMIT` (default `
 
 Neither `TELEGRAM_RATE_LIMIT` nor `TELEGRAM_MESSAGE_RATE_LIMIT` nor `TELEGRAM_WEBHOOK_SECRET` appears in `.sample.env`; each falls back to the default written in code.
 
-Telegram's upstream limits and transient errors are handled separately by delivery/retry behavior.
+A message that Telegram does not accept is recorded in `notification_queue`. Nothing reads that table to send it again.
 
 ## Commands And Charts
 

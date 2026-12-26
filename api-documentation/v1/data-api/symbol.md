@@ -49,6 +49,7 @@ curl -X POST http://127.0.0.1:5000/api/v1/symbol \
     "strike": -0.01,
     "lotsize": 1,
     "tick_size": 0.05,
+    "freeze_qty": 0,
     "token": "2885"
   }
 }
@@ -119,7 +120,7 @@ These three fields are the complete `SymbolSchema`. Any other field returns HTTP
 | strike | number | Strike price for options (-0.01 for non-options) |
 | lotsize | number | Lot size for F&O (1 for equity) |
 | tick_size | number | Minimum price movement |
-| freeze_qty | number | Maximum quantity per order (for F&O) |
+| freeze_qty | number | Maximum quantity per order (for F&O). `0` means that OpenAlgo knows no limit for this symbol, not that the limit is zero. OpenAlgo comes with limits for NFO only, so cash symbols and other exchanges give `0` unless a limit was added on the Freeze Quantities page |
 | token | string | Broker-specific instrument token |
 
 ## Notes

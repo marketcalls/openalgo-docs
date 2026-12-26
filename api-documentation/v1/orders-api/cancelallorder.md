@@ -126,6 +126,7 @@ There is no `reason` key on either shape. The live broker mappers only record wh
 - The API returns success even if some orders fail to cancel
 - The **strategy** value is used for event logging and tracking; it does not filter which orders are cancelled. Every eligible open order is cancelled regardless of which strategy placed it.
 - This is a **bulk operation** - use with caution in production
+- **Semi-Auto mode** blocks this endpoint in live mode. The answer is HTTP 403, `Cancel all orders operation is not allowed in Semi-Auto mode. Please switch to Auto mode to cancel orders.`, and nothing is queued in the Action Center. Switch to Auto mode, or cancel the orders in OpenAlgo in the browser. Analyzer mode is not affected
 - **Rate limit**: `API_RATE_LIMIT`, not `ORDER_RATE_LIMIT`
 
 ## Use Cases

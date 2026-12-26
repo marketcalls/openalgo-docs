@@ -65,6 +65,7 @@ curl -X POST http://127.0.0.1:5000/api/v1/cancelgttorder \
 - OCO cancellation is broker-dependent. Angel decodes the composite ID and cancels independent rules sequentially; failure can leave one active. Verify the book before considering both cancelled.
 - Cancellation is broker-side; once acknowledged, the trigger is removed and won't appear in subsequent default `GTTOrderBook` calls, which list active triggers only; history is visible with `status: all` only where the broker mapper supplies it.
 - **Idempotency**: cancelling an already-cancelled trigger returns the broker's native response, which may be either `success` or an error like "Trigger not found" depending on the broker.
+- **Semi-Auto mode** blocks GTT cancel through the API in live mode, as it blocks GTT modify. The answer is HTTP 403, `Cancel GTT order is not allowed in Semi-Auto mode. Switch to Auto mode.`, and nothing is queued in the Action Center. Switch to Auto mode, or cancel the GTT in OpenAlgo in the browser.
 - **Analyzer (sandbox) mode** cancels the sandbox trigger, releases its reserved margin and answers with `"mode": "analyze"`. Cancelling a trigger that is no longer active is a 404: `No active GTT with trigger_id '...'`.
 
 ## Error Scenarios

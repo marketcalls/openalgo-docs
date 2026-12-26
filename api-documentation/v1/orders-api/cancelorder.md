@@ -65,8 +65,9 @@ curl -X POST http://127.0.0.1:5000/api/v1/cancelorder \
 - Only **open/pending orders** can be cancelled
 - Completed orders cannot be cancelled
 - Orders that are being processed (in transit) may not be cancellable
-- If the order is already cancelled, the API returns success
+- Do not rely on the answer for an order that is already cancelled. Analyzer mode returns HTTP 400, `Cannot cancel order in cancelled status`. In live mode the result comes from the broker and can be an error or a success. Check the order with [OrderStatus](./orderstatus.md)
 - For AMO (After Market Orders), cancellation rules may differ
+- **Semi-Auto mode** blocks this endpoint in live mode. The answer is HTTP 403, `Cancel order operation is not allowed in Semi-Auto mode. Please switch to Auto mode to cancel orders.`, and nothing is queued in the Action Center. Switch to Auto mode, or cancel the order in OpenAlgo in the browser. Analyzer mode is not affected
 
 ## Error Scenarios
 

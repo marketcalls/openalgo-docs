@@ -87,10 +87,10 @@ curl -X POST http://127.0.0.1:5000/api/v1/positionbook \
 | symbol | string | Trading symbol |
 | exchange | string | Exchange code |
 | product | string | MIS, CNC, NRML |
-| quantity | string | Net position quantity |
-| average_price | string | Average entry price |
-| ltp | string | Last traded price |
-| pnl | string | Profit/Loss |
+| quantity | number or string | Net position quantity. The type depends on the broker, so convert it before you calculate |
+| average_price | number or string | Average entry price. The type depends on the broker; a number in sandbox mode |
+| ltp | number or string | Last traded price. The type depends on the broker, and some brokers (5paisa, Firstock, Tradejini) do not send this field. Always there, and a number, in sandbox mode |
+| pnl | number or string | Profit/Loss. The type depends on the broker, and some brokers (5paisa, Tradejini) do not send this field. Always there, and a number, in sandbox mode |
 | average_price_basis | string | Optional qualification when the average/P&L are not measured from entry cost |
 
 ## When the Entry Price Is Not Available

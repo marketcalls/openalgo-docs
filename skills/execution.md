@@ -129,7 +129,7 @@ Every SDK endpoint has a dedicated reference with **Request / Success-Response /
 | **Symbol Format**           | Equity (`RELIANCE`), Futures (`NIFTY30JUN26FUT`), Options (`NIFTY30JUN2626500CE`) + full index symbol lists (NSE\_INDEX, BSE\_INDEX, GLOBAL\_INDEX, MCX\_INDEX)                |
 | **F\&O Lot Sizes**          | Bundled `LotSize.csv` (Apr / May / Jun 2026 SEBI snapshot); live `client.symbol(...).lotsize` for authoritative value                                                          |
 | **Order Constants**         | Exchange / Product / Price-type / Action / Validity / Offset / WS mode / Verbose level, all enums                                                                             |
-| **Rate Limits**             | Order APIs 10/sec, smart orders 2/sec, general 50/sec, webhooks 100/min, retry-on-429 helper                                                                                  |
+| **Rate Limits**             | Order APIs and smart orders 10/sec, general 100/sec, webhooks 100/min, retry-on-429 helper                                                                                  |
 | **Common Workflows**        | 10 end-to-end response-chained recipes covering the canonical patterns                                                                                                         |
 | **Error Codes**             | Common SDK errors and step-by-step fixes (invalid key, session expired, lot violation, insufficient margin, etc.)                                                              |
 
@@ -459,7 +459,7 @@ Each subfolder is self-contained, script, generated data, plots, logs. The user 
 
 **Rate-Limit Handling**
 
-Order APIs are capped at 10/sec (smart orders 2/sec); general data APIs at 50/sec. The helper layer retries transparently:
+Order APIs are capped at 10/sec, smart orders as well (2/sec in installations from before 6 April 2026); general data APIs at 100/sec (50/sec in installations from before 28 August 2026). An existing installation keeps the values in its `.env`. The helper layer retries transparently:
 
 ```python
 from scripts.orders import place_with_retry, modify_with_retry, cancel_with_retry

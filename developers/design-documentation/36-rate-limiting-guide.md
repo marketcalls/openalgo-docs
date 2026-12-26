@@ -60,10 +60,10 @@ The number that applies when a key is absent from `.env` is the second argument 
 
 | Default in code | Modules |
 |---|---|
-| `50 per second` | `blueprints/admin.py`, `blueprints/orders.py`, `blueprints/sandbox.py`, `restx_api/margin.py` |
-| `10 per second` | the other 32 `restx_api/*.py` modules, including `quotes.py`, `orderbook.py`, `holdings.py`, `funds.py`, `depth.py`, `history.py` and `cancel_all_order.py` |
+| `50 per second` | `blueprints/admin.py`, `blueprints/orders.py`, `blueprints/sandbox.py`, `restx_api/margin.py`, `restx_api/charges.py` |
+| `10 per second` | the other 34 `restx_api/*.py` modules, including `quotes.py`, `orderbook.py`, `holdings.py`, `funds.py`, `depth.py`, `history.py` and `cancel_all_order.py` |
 
-Because `.sample.env` sets `API_RATE_LIMIT="100 per second"`, a standard install gets 100/sec everywhere. Removing the key from `.env` silently drops most data endpoints to 10/sec. Keep the key present.
+Because `.sample.env` sets `API_RATE_LIMIT="100 per second"`, a standard install gets 100/sec everywhere. The fallback has no effect on a running install: `API_RATE_LIMIT` is a required variable, and `utils/env_check.py` stops the start when it is missing. It matters only for code that imports a module without that check, such as a test.
 
 ### Additional Rate Limit Variables
 
@@ -217,6 +217,8 @@ def rate_limit_exceeded(e):
     return redirect('/rate-limited')
 ```
 
+Requests to `/api/v1` do not reach this handler: Flask-RESTX answers them first, with only the limit that was reached, for example `{"message": "100 per 1 second"}`, and without a `Retry-After` header.
+
 ### Client-Side Handling
 
 ```python
@@ -235,9 +237,9 @@ def place_order_with_retry(order_data, max_retries=3):
         )
 
         if response.status_code == 429:
-            retry_after = response.json().get('retry_after', 60)
-            print(f"Rate limited. Waiting {retry_after}s...")
-            time.sleep(retry_after)
+            # /api/v1 sends no waiting time. The order limit counts per second.
+            print("Rate limited. Waiting 1s...")
+            time.sleep(1)
             continue
 
         return response
@@ -254,7 +256,7 @@ def place_order_with_retry(order_data, max_retries=3):
 | `/api/v1/placeorder` | ORDER_RATE_LIMIT | 10/sec |
 | `/api/v1/modifyorder` | ORDER_RATE_LIMIT | 10/sec |
 | `/api/v1/cancelorder` | ORDER_RATE_LIMIT | 10/sec |
-| `/api/v1/cancelallorder` | API_RATE_LIMIT | 100/sec (10/sec if the key is unset) |
+| `/api/v1/cancelallorder` | API_RATE_LIMIT | 100/sec |
 | `/api/v1/placesmartorder` | SMART_ORDER_RATE_LIMIT | 10/sec |
 | `/api/v1/quotes` | API_RATE_LIMIT | 100/sec |
 | `/api/v1/multiquotes` | API_RATE_LIMIT | 100/sec |

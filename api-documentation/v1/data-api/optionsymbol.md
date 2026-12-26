@@ -130,7 +130,7 @@ These eight fields are the complete `OptionSymbolSchema`. Any other field return
 | exchange | string | Options exchange (NFO/BFO) |
 | lotsize | number | Lot size for the option |
 | tick_size | number | Minimum price movement |
-| freeze_qty | number | Maximum quantity per order |
+| freeze_qty | number | Maximum quantity per order. `0` means that OpenAlgo knows no limit for this symbol, not that the limit is zero. BFO options give `0` unless a limit was added on the Freeze Quantities page |
 | underlying_ltp | number | Current underlying price |
 
 ## Understanding Offset

@@ -1048,7 +1048,7 @@ let response = client.instruments(Some("NSE")).await?;
 println!("{:?}", response);
 ```
 
-`/instruments` is the one v1 market-data endpoint that is a GET rather than a POST; it takes `apikey`, an optional `exchange` and an optional `format` (`json` or `csv`) as query parameters. Passing `None` for the exchange makes the SDK loop over every supported exchange and combine the results client-side.
+`/instruments` is a GET rather than a POST, like `/ticker`; it takes `apikey`, `exchange` and an optional `format` (`json` or `csv`) as query parameters. Passing `None` for the exchange makes the SDK loop over every supported exchange and combine the results client-side.
 
 **Instruments Response**
 
@@ -1312,13 +1312,6 @@ println!("{:?}", response);
       "description": "Republic Day",
       "holiday_type": "TRADING_HOLIDAY",
       "open_exchanges": []
-    },
-    {
-      "closed_exchanges": [],
-      "date": "2026-02-19",
-      "description": "Chhatrapati Shivaji Maharaj Jayanti",
-      "holiday_type": "SETTLEMENT_HOLIDAY",
-      "open_exchanges": []
     }
   ],
   "status": "success"
@@ -1339,11 +1332,13 @@ println!("{:?}", response);
   "data": [
     {"end_time": 1766138400000, "exchange": "NSE", "start_time": 1766115900000},
     {"end_time": 1766138400000, "exchange": "BSE", "start_time": 1766115900000},
-    {"end_time": 1766138400000, "exchange": "NFO", "start_time": 1766115900000},
-    {"end_time": 1766138400000, "exchange": "BFO", "start_time": 1766115900000},
+    {"end_time": 1766139300000, "exchange": "NFO", "start_time": 1766115900000},
+    {"end_time": 1766139300000, "exchange": "BFO", "start_time": 1766115900000},
     {"end_time": 1766168700000, "exchange": "MCX", "start_time": 1766115000000},
     {"end_time": 1766143800000, "exchange": "BCD", "start_time": 1766115000000},
-    {"end_time": 1766143800000, "exchange": "CDS", "start_time": 1766115000000}
+    {"end_time": 1766143800000, "exchange": "CDS", "start_time": 1766115000000},
+    {"end_time": 1766168700000, "exchange": "NCO", "start_time": 1766115000000},
+    {"end_time": 1766168999000, "exchange": "CRYPTO", "start_time": 1766082600000}
   ],
   "status": "success"
 }

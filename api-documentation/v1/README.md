@@ -261,7 +261,7 @@ A gthread broker-queue refusal is different: the request is refused before sendi
 
 ## Rate Limits
 
-Defaults from `.sample.env` are `API_RATE_LIMIT="50 per second"`, `ORDER_RATE_LIMIT="10 per second"`, and `SMART_ORDER_RATE_LIMIT="10 per second"`. Option Greeks, portfolio, SIP, Sector Rotation, Telegram, and WhatsApp resources each read their own variable, none of which appears in `.sample.env`, so their in-code fallbacks apply on a stock install. Slack and Discord notify are fixed at 30 per minute each and have no setting. All values are deployment configuration and may contain compound semicolon-separated limits. See [rate limiting](./rate-limiting.md).
+Defaults from `.sample.env` are `API_RATE_LIMIT="100 per second"` (50 in installations from before 28 August 2026), `ORDER_RATE_LIMIT="10 per second"`, and `SMART_ORDER_RATE_LIMIT="10 per second"` (2 in installations from before 6 April 2026). Option Greeks, portfolio, SIP, Sector Rotation, Telegram, and WhatsApp resources each read their own variable, none of which appears in `.sample.env`, so their in-code fallbacks apply on a stock install. Slack and Discord notify are fixed at 30 per minute each and have no setting. All values are deployment configuration and may contain compound semicolon-separated limits. See [rate limiting](./rate-limiting.md).
 
 ## Client Libraries
 

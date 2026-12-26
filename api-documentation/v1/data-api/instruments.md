@@ -1,6 +1,6 @@
 # Instruments
 
-Download the locally stored instrument master for every exchange or for one exchange. This is the only v1 market-data resource that returns CSV as an alternative to JSON.
+Download the locally stored instrument master of one exchange. For all contracts, send one request per exchange. This is the only v1 market-data resource that returns CSV as an alternative to JSON.
 
 ## Endpoint
 
@@ -83,7 +83,7 @@ curl --get 'http://127.0.0.1:5000/api/v1/instruments' \
   --output instruments_NSE.csv
 ```
 
-CSV responses use `Content-Type: text/csv` and a download filename of `instruments_<exchange>.csv` (or `instruments_all.csv`).
+CSV responses use `Content-Type: text/csv` and a download filename of `instruments_<exchange>.csv`.
 
 ## Errors
 

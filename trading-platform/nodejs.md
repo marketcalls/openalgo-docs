@@ -1142,7 +1142,7 @@ const response = await client.instruments({ exchange: "NSE" });
 console.log(response);
 ```
 
-`/instruments` is the one v1 market-data endpoint that is a GET rather than a POST. It takes `apikey`, an optional `exchange` and an optional `format` (`json` or `csv`) as query parameters:
+`/instruments` is a GET rather than a POST, like `/ticker`. It takes `apikey`, `exchange` and an optional `format` (`json` or `csv`) as query parameters:
 
 ```http
 GET http://127.0.0.1:5000/api/v1/instruments?apikey=<your_app_apikey>&exchange=NSE&format=json
@@ -1478,22 +1478,15 @@ console.log(response);
       "open_exchanges": []
     },
     {
-      "closed_exchanges": [],
-      "date": "2026-02-19",
-      "description": "Chhatrapati Shivaji Maharaj Jayanti",
-      "holiday_type": "SETTLEMENT_HOLIDAY",
-      "open_exchanges": []
-    },
-    {
       "closed_exchanges": ["NSE", "BSE", "NFO", "BFO", "CDS", "BCD"],
-      "date": "2026-03-10",
+      "date": "2026-03-03",
       "description": "Holi",
       "holiday_type": "TRADING_HOLIDAY",
       "open_exchanges": [
         {
-          "end_time": 1741677900000,
+          "end_time": 1772562300000,
           "exchange": "MCX",
-          "start_time": 1741624200000
+          "start_time": 1772537400000
         }
       ]
     }
@@ -1516,11 +1509,13 @@ console.log(response);
   "data": [
     { "end_time": 1766138400000, "exchange": "NSE", "start_time": 1766115900000 },
     { "end_time": 1766138400000, "exchange": "BSE", "start_time": 1766115900000 },
-    { "end_time": 1766138400000, "exchange": "NFO", "start_time": 1766115900000 },
-    { "end_time": 1766138400000, "exchange": "BFO", "start_time": 1766115900000 },
+    { "end_time": 1766139300000, "exchange": "NFO", "start_time": 1766115900000 },
+    { "end_time": 1766139300000, "exchange": "BFO", "start_time": 1766115900000 },
     { "end_time": 1766168700000, "exchange": "MCX", "start_time": 1766115000000 },
     { "end_time": 1766143800000, "exchange": "BCD", "start_time": 1766115000000 },
-    { "end_time": 1766143800000, "exchange": "CDS", "start_time": 1766115000000 }
+    { "end_time": 1766143800000, "exchange": "CDS", "start_time": 1766115000000 },
+    { "end_time": 1766168700000, "exchange": "NCO", "start_time": 1766115000000 },
+    { "end_time": 1766168999000, "exchange": "CRYPTO", "start_time": 1766082600000 }
   ],
   "status": "success"
 }

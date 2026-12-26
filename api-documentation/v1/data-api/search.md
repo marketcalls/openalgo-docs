@@ -103,7 +103,7 @@ These three fields are the complete `SearchSchema`. Any other field returns HTTP
 | strike | number | Strike price |
 | lotsize | number | Lot size |
 | tick_size | number | Tick size |
-| freeze_qty | number | Maximum quantity per order |
+| freeze_qty | number | Maximum quantity per order. `0` means that OpenAlgo knows no limit for this symbol, not that the limit is zero |
 | token | string | Broker-specific token |
 
 ## Search Tips

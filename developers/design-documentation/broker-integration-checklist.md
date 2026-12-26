@@ -20,7 +20,7 @@ Schemas are split by domain:
 | `restx_api/data_schemas.py` | Quotes, history, symbols, calendar, Greeks, instruments |
 | `restx_api/account_schema.py` | Account, analyzer, ping, chart, P&L |
 
-Unknown fields are excluded by most schemas. `ChartSchema` explicitly includes unknown fields because chart preferences are extensible.
+Most schemas reject unknown fields with HTTP 400. The place and modify GTT schemas ignore them. `ChartSchema` explicitly includes unknown fields because chart preferences are extensible.
 
 ## Authentication And CSRF
 
@@ -38,12 +38,12 @@ Every registered pair is mapped in `utils/device_auth/api_scope_map.py`: 17 `wri
 
 | Class | Default | Examples |
 |---|---|---|
-| `API_RATE_LIMIT` | 50/second from `.sample.env` | Market data, account reads, chart, analyzer |
+| `API_RATE_LIMIT` | 100/second from `.sample.env` | Market data, account reads, chart, analyzer |
 | `ORDER_RATE_LIMIT` | 10/second | Place/modify/cancel and options/GTT writes |
 | `SMART_ORDER_RATE_LIMIT` | 10/second | Position-aware smart order |
 | Endpoint-specific | Varies | Greeks (30/minute), SIP and portfolio backtests (10/minute), tearsheet (5/minute), Telegram and WhatsApp (30/minute) |
 
-All are environment/configuration values; compound limits joined by semicolons are supported. Note that most `restx_api` modules fall back to `10 per second` for `API_RATE_LIMIT` when the key is absent from `.env`, not to the `50 per second` shown in `.sample.env`. See [36 Rate Limiting](36-rate-limiting-guide.md).
+All are environment/configuration values; compound limits joined by semicolons are supported. The five limits for API, order, smart order, webhook and strategy calls are required: OpenAlgo does not start when one is missing from `.env`, so the `10 per second` written as a fallback in most `restx_api` modules never applies on a running install. See [36 Rate Limiting](36-rate-limiting-guide.md).
 
 ## Mode Routing
 

@@ -102,7 +102,7 @@ The right panel shows:
 * **Modify Order**: Modify existing order parameters
 * **Cancel Order**: Cancel a specific order
 * **Cancel All Orders**: Cancel all pending orders
-* **Close Position**: Close all positions for a strategy
+* **Close Position**: Close all open positions of the account, including those of other strategies and manual trades. The `strategy` field is only a label
 * **Order Status**: Get status of a specific order
 * **Open Position**: Check open position for a symbol
 
@@ -142,7 +142,7 @@ The right panel shows:
 The API Playground is built using the same endpoint definitions as:
 
 * Postman Collection (`collections/postman/openalgo.postman_collection.json`)
-* Bruno Collection (`collections/openalgo/*.bru`)
+* Bruno Collection (`collections/openalgo/IN_stock/*.bru` and `collections/openalgo/crypto/*.bru`)
 
 This ensures consistency across all testing tools.
 

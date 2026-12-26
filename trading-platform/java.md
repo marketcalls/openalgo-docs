@@ -821,7 +821,7 @@ JsonObject response = client.instruments();
 System.out.println("Status: " + response.get("status").getAsString());
 ```
 
-`/instruments` is the one v1 market-data endpoint that is a GET rather than a POST. It takes `apikey`, an optional `exchange` and an optional `format` (`json` or `csv`) as query parameters, and the SDK issues that GET for you.
+`/instruments` is a GET rather than a POST, like `/ticker`. It takes `apikey`, `exchange` and an optional `format` (`json` or `csv`) as query parameters, and the SDK issues that GET for you.
 
 **Instruments Response**
 

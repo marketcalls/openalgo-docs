@@ -122,7 +122,7 @@ curl -X POST http://127.0.0.1:5000/api/v1/margin \
 - Between **1 and 50 positions** per request
 - Margin calculation includes **hedging benefits** for spread positions
 - Actual margin may vary slightly due to real-time price changes
-- Brokers without a `margin_api` module return HTTP 501 with a "not supported" message
+- A broker that offers no margin calculation returns HTTP 501. A broker for which OpenAlgo has no `margin_api` module at all (CoinDCX, HDFC Securities, Nuvama and Rupeezy) returns HTTP 404 with "Margin calculation not supported for broker". Both bodies have `"status": "error"` and a `message` with the reason
 - Use this for **pre-trade validation** to check if sufficient margin exists
 
 ## Use Cases

@@ -2067,28 +2067,21 @@ Print(r.Pretty());
       "open_exchanges": []
     },
     {
-      "date": "2026-02-19",
-      "description": "Chhatrapati Shivaji Maharaj Jayanti",
-      "holiday_type": "SETTLEMENT_HOLIDAY",
-      "closed_exchanges": [],
-      "open_exchanges": []
-    },
-    {
-      "date": "2026-03-10",
+      "date": "2026-03-03",
       "description": "Holi",
       "holiday_type": "TRADING_HOLIDAY",
       "closed_exchanges": ["NSE", "BSE", "NFO", "BFO", "CDS", "BCD"],
       "open_exchanges": [
         {
           "exchange": "MCX",
-          "start_time": 1741624200000,
-          "end_time": 1741677900000
+          "start_time": 1772537400000,
+          "end_time": 1772562300000
         }
       ]
     },
     {
-      "date": "2026-08-15",
-      "description": "Independence Day",
+      "date": "2026-12-25",
+      "description": "Christmas",
       "holiday_type": "TRADING_HOLIDAY",
       "closed_exchanges": ["NSE", "BSE", "NFO", "BFO", "CDS", "BCD", "MCX"],
       "open_exchanges": []
@@ -2129,12 +2122,12 @@ Print(r.Pretty());
     {
       "exchange": "NFO",
       "start_time": 1766115900000,
-      "end_time": 1766139000000
+      "end_time": 1766139300000
     },
     {
       "exchange": "BFO",
       "start_time": 1766115900000,
-      "end_time": 1766139000000
+      "end_time": 1766139300000
     },
     {
       "exchange": "MCX",

@@ -118,7 +118,7 @@ These eleven fields are the complete public `OrderSchema`. Any other field retur
 | Field | Type | Description |
 |-------|------|-------------|
 | status | string | "success" or "error" |
-| orderid | string | Unique order ID from broker (on success) |
+| orderid | string or null | Unique order ID from the broker. Can be `null` even when `status` is "success", and is absent when the order was queued for approval; see [Approval and execution outcomes](#approval-and-execution-outcomes) |
 | message | string | Error message (on error) |
 | mode | string | `"analyze"` for sandbox execution, `"semi_auto"` when queued for approval; absent on the ordinary live placement result |
 
@@ -127,6 +127,8 @@ These eleven fields are the complete public `OrderSchema`. Any other field retur
 In Semi-Auto mode this request can return HTTP `200`, `status: "success"`, `mode: "semi_auto"` and `pending_order_id` after queuing for Action Center approval. It has not yet placed a broker order. In Auto/analyzer execution, inspect the placement result and confirm fills separately. See [order outcomes and retries](../README.md#order-outcomes-and-retries).
 
 A detected lost broker reply can return `502` after the order may have been sent. Check broker order/position books before retrying. A gthread broker-queue refusal returns `429` before sending; it is a different outcome.
+
+With some brokers a refused order can come back as `status: "success"` with `orderid: null`. Count an order as placed only when `orderid` has a value. If it is `null`, no order ID came back and the broker has most likely refused the order: check the broker's order book before you send it again. The OpenAlgo log shows the reason for some brokers only; others write the broker's reply to the log only with `LOG_LEVEL='DEBUG'`, or not at all.
 
 A queued approval response looks like this; `pending_order_id` is not a broker order ID:
 

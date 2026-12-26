@@ -99,7 +99,7 @@ OpenAlgo splits its data across several SQLite databases so that heavy write pat
 | API requests | API key resolved server-side, never a broker token from the client; a signed-in phone or TV sends a short-lived, scoped token instead, and the server uses the API key for it |
 | Key storage | Argon2 hashing plus a separately encrypted retrieval copy |
 | Browser | CORS policy, CSP headers, CSRF tokens |
-| Throughput | Per-endpoint rate limits, defaulting to 50 requests per second overall and 10 per second for orders |
+| Throughput | Per-endpoint rate limits, defaulting to 100 requests per second overall and 10 per second for orders |
 | Strategies | Hosted scripts run in isolated processes |
 | Audit | Full request and order audit trail |
 

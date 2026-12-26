@@ -87,7 +87,7 @@ Historical data lives in DuckDB, everything else in SQLite. The `db/` directory 
 LOGIN_RATE_LIMIT_MIN = "5 per minute"
 LOGIN_RATE_LIMIT_HOUR = "25 per hour"
 RESET_RATE_LIMIT = "15 per hour"
-API_RATE_LIMIT="50 per second"
+API_RATE_LIMIT="100 per second"
 ORDER_RATE_LIMIT="10 per second"
 SMART_ORDER_RATE_LIMIT="10 per second"
 WEBHOOK_RATE_LIMIT="100 per minute"
@@ -113,7 +113,7 @@ Set to `'TRUE'` and point `HOST_SERVER` at your Ngrok domain if you tunnel the i
 
 ### Broker allowlist
 
-`VALID_BROKERS` is a comma-separated list of enabled broker plugin keys. The release template enables all 38:
+`VALID_BROKERS` is a comma-separated list of enabled broker plugin keys. The release template enables all 40:
 
 ```dotenv
 VALID_BROKERS = 'fivepaisa,fivepaisaxts,aliceblue,angel,arrow,coindcx,compositedge,dhan,dhan_sandbox,definedge,deltaexchange,firstock,flattrade,fyers,groww,hdfcsecurities,hdfcsky,ibulls,iifl,iiflcapital,indmoney,jainamxts,kotak,motilal,mstock,nubra,nuvama,paytm,pocketful,rmoney,rupeezy,sahi,samco,shoonya,tradejini,tradesmart,upstox,wisdom,zebu,zerodha'

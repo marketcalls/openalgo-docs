@@ -102,6 +102,8 @@ curl -X POST http://127.0.0.1:5000/api/v1/holdings \
 | quantity | number | Number of shares held |
 | pnl | number | Profit/Loss in currency |
 | pnlpercent | number | Profit/Loss percentage |
+| average_price | number | Optional: average buy price. Always there in sandbox mode; in live mode it depends on the broker, and about half of them send it. `0` means that the broker gave no buy price, not that the shares were free: Nuvama always gives `0`, and its `pnl` is then `0` too |
+| ltp | number | Optional: last traded price. Always there in sandbox mode; in live mode it depends on the broker |
 
 ### Statistics Object Fields
 

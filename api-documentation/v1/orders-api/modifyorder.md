@@ -103,6 +103,7 @@ All twelve fields are required by `ModifyOrderSchema`, with no defaults, and any
 
 - Only **open/pending orders** can be modified
 - Completed, cancelled, or rejected orders cannot be modified
+- **Semi-Auto mode** blocks this endpoint in live mode. The answer is HTTP 403, `Modify order operation is not allowed in Semi-Auto mode. Please switch to Auto mode to modify orders.`, and nothing is queued in the Action Center. Switch to Auto mode, or modify the order in OpenAlgo in the browser. Analyzer mode is not affected
 - Some brokers may have restrictions on modification frequency
 - The order must be in a **modifiable state** (not in transit)
 - If you need to change action (BUY/SELL), cancel and place a new order

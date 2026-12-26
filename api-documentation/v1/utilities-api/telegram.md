@@ -31,7 +31,9 @@ curl -X POST 'http://127.0.0.1:5000/api/v1/telegram/notify' \
   }'
 ```
 
-`username` must already be linked to a Telegram ID. With the default asynchronous path, HTTP 200 means queued, not confirmed delivered. `wait_for_delivery: true` waits for an immediate attempt; a failed attempt is queued for retry and still returns a queued success message.
+`username` must already be linked to a Telegram ID. With the default asynchronous path, HTTP 200 means queued, not confirmed delivered. `wait_for_delivery: true` waits for one immediate attempt. Only the message `Notification sent successfully` means that Telegram accepted it. `Notification queued for delivery` then means that the attempt failed, although `status` is `success` and the HTTP code is 200.
+
+A failed message is not sent again, in either mode. OpenAlgo records it in its `notification_queue` table, and nothing reads that table to retry it. Send the message again yourself; use `wait_for_delivery: true` when you need to know that an attempt failed.
 
 ## Webhook Authentication
 
